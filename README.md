@@ -205,3 +205,11 @@ San Juan no se incorporó en esta tanda: el enlace directo del inventario de la 
 
 - **Santiago del Estero — Acta 14 (31/10/2025):** 828.479 electores, 606.179 votos emitidos (73,17%), 4.728 mesas. Senado: 585.393 afirmativos, 10.475 blancos y 10.311 nulos. Diputados: 564.752 afirmativos, 33.390 blancos y 8.037 nulos. Las siete agrupaciones de cada categoría concilian exactamente.
 - **Tierra del Fuego — Acta 8 (30/10/2025):** 154.189 electores, 108.565 votantes (70,41%), 455 mesas. Senado: 101.332 afirmativos, 2.707 blancos y 4.526 nulos. Diputados: 96.804 afirmativos, 7.648 blancos y 4.113 nulos. Los 239 recurridos válidos y 5 impugnados válidos están incluidos en los afirmativos; no se suman aparte. Las agrupaciones concilian en ambas categorías.
+
+### Estado de cobertura luego de la tanda Santiago del Estero / Tierra del Fuego
+
+- 16 distritos con transcripción conciliada y validada contra el acta.
+- 5 distritos con transcripción y discrepancia documental que requiere revisión: Corrientes, La Rioja, Misiones, Neuquén y Santa Fe.
+- 3 distritos pendientes de transcripción: Ciudad Autónoma de Buenos Aires, San Juan y Tucumán.
+
+Los PDFs de Santiago del Estero y Tierra del Fuego se revisaron visualmente, incluyendo las páginas con cuadros de resultados y la consulta definitiva firmada. No se usaron los formularios vacíos de actas de mesa como sustituto de resultados definitivos.
