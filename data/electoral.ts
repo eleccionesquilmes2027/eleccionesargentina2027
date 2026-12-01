@@ -91,6 +91,16 @@ export const electionRecords = [
     resultType: "partial-definitive",
     sourceIds: ["cne-2023", "cne-2023-def"],
   },
+  {
+    year: 2023,
+    date: "2023-11-19",
+    name: "Elección presidencial — segunda vuelta (balotaje)",
+    stage: "Segunda vuelta",
+    categories: ["Presidente y vicepresidente"],
+    resultStatus: "Resultados presidenciales definitivos incorporados",
+    resultType: "definitive",
+    sourceIds: ["cne-2023"],
+  },
 ];
 
 export const presidential2023 = {
