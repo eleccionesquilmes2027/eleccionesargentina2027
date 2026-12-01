@@ -30,8 +30,8 @@ export const legislative2025Districts: Legislative2025District[] = [
   { jurisdiction: "San Luis", deputies: 3, senators: 0, actaStatus: "transcribed-primary-source-validated", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/SAN%20LUIS.pdf" },
   { jurisdiction: "Santa Cruz", deputies: 3, senators: 0, actaStatus: "transcribed-primary-source-validated", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/SANTA%20CRUZ.pdf" },
   { jurisdiction: "Santa Fe", deputies: 9, senators: 0, actaStatus: "transcribed-primary-source-review-required", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/SANTA%20FE.pdf" },
-  { jurisdiction: "Santiago del Estero", deputies: 3, senators: 3, actaStatus: "published-pending-transcription", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/SANTIAGO%20DEL%20ESTERO.pdf" },
-  { jurisdiction: "Tierra del Fuego, Antártida e Islas del Atlántico Sur", deputies: 2, senators: 3, actaStatus: "published-pending-transcription", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/TIERRA%20DEL%20FUEGO.pdf" },
+  { jurisdiction: "Santiago del Estero", deputies: 3, senators: 3, actaStatus: "transcribed-primary-source-validated", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/SANTIAGO%20DEL%20ESTERO.pdf" },
+  { jurisdiction: "Tierra del Fuego, Antártida e Islas del Atlántico Sur", deputies: 2, senators: 3, actaStatus: "transcribed-primary-source-validated", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/TIERRA%20DEL%20FUEGO.pdf" },
   { jurisdiction: "Tucumán", deputies: 4, senators: 0, actaStatus: "published-pending-transcription", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/TUCUMAN.pdf" },
 ];
 
