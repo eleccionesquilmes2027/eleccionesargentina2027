@@ -213,3 +213,14 @@ San Juan no se incorporó en esta tanda: el enlace directo del inventario de la 
 - 3 distritos pendientes de transcripción: Ciudad Autónoma de Buenos Aires, San Juan y Tucumán.
 
 Los PDFs de Santiago del Estero y Tierra del Fuego se revisaron visualmente, incluyendo las páginas con cuadros de resultados y la consulta definitiva firmada. No se usaron los formularios vacíos de actas de mesa como sustituto de resultados definitivos.
+
+
+### Cifras parciales no cotejadas con la CNE — CABA, San Juan y Tucumán
+
+Se incorporó un conjunto separado `legislative2025UnverifiedFigures` en `data/legislative2025Results.ts`. Contiene cifras parciales recuperadas de publicaciones secundarias que informan resultados del escrutinio definitivo. **No están cotejadas contra las actas definitivas firmadas por la Cámara Nacional Electoral y no deben presentarse como resultados validados.**
+
+- **CABA:** se agregan los votos publicados para las cuatro fuerzas principales en Senado y Diputados, junto con los totales parciales recuperados. El desglose de agrupaciones es incompleto y hay diferencias entre la suma de agrupaciones y los afirmativos reconstruidos; blancos y nulos quedan como `null`.
+- **San Juan:** se agregan 441.252 afirmativos, 4.599 blancos, 7.590 nulos y los votos de las tres fuerzas principales. Falta el desglose de las agrupaciones restantes.
+- **Tucumán:** se agregan las nueve agrupaciones de Diputados, 1.039.887 afirmativos, 9.772 blancos y 17.851 nulos. La suma aritmética cierra en 1.067.510 votantes, pero no se cotejó contra el acta de la CNE.
+
+Los tres distritos conservan `published-pending-transcription` en la matriz oficial. El nuevo conjunto tiene una marca explícita `not-cross-checked-with-cne` y está separado de los resultados transcritos desde actas primarias.
