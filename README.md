@@ -99,3 +99,20 @@ La rama `feat/calendario-2027-y-datos-verificados` incorpora:
 - Boletín Oficial de Neuquén — [Decreto 1860/2026](https://boficial.neuquen.gov.ar/LeyesDecretosDetalle?Id=426435).
 - Portal Electoral de Chubut — [Decreto 1872/2026](https://electoralchubut.gob.ar/wp-content/uploads/2026/11/DTO-1872.pdf).
 - Salta — [Cronograma electoral 2027](https://electoralsalta.gob.ar/informacion/2027/cronograma.pdf).
+
+
+## Cobertura de las elecciones legislativas nacionales 2025
+
+Se incorporó `data/legislative2025.ts` con una matriz de los 24 distritos y las bancas sometidas a renovación, conforme al Decreto 335/2025:
+
+- 127 bancas de Diputados en los 24 distritos.
+- 24 bancas de Senado en 8 distritos: CABA, Chaco, Entre Ríos, Neuquén, Río Negro, Salta, Santiago del Estero y Tierra del Fuego.
+- La CNE publica las actas de escrutinio definitivo de los 24 distritos.
+- La matriz no contiene resultados por agrupación ni porcentajes: la transcripción estructurada y conciliación contra las actas siguen pendientes.
+
+La interfaz del histórico ahora muestra la matriz de cargos por distrito y los enlaces a la normativa y a las actas. No se debe interpretar el número de bancas a renovar como resultado electoral ni como composición partidaria.
+
+Fuentes:
+- [Decreto 335/2025 — texto oficial](https://www.argentina.gob.ar/normativa/nacional/decreto-335-2025-412945/texto).
+- [CNE — Actas definitivas de las elecciones generales 2025](https://www.electoral.gov.ar/nuevo/paginas/btn/actas2025.php).
+- [CNE — Consulta estadística de escrutinios definitivos y condiciones de uso](https://www.padron.gob.ar/publica/index.php).
