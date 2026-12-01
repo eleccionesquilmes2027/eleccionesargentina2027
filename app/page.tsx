@@ -1,42 +1,139 @@
- "use client";
-import {useMemo,useState} from "react";
-type Force={name:string;color:string;pct:number};
-const initial:Force[]=[{name:"Fuerza Federal",color:"#6684e8",pct:38},{name:"Unión Nacional",color:"#a17bd7",pct:29},{name:"Frente Popular",color:"#35a994",pct:18},{name:"Provincias Unidas",color:"#d99b43",pct:9},{name:"Otras fuerzas",color:"#8995a8",pct:6}];
-const groups=[["VISIÓN GENERAL","Panorama nacional","Actualidad","Mapa político"],["SISTEMA ELECTORAL","Elecciones","Histórico electoral","Simulador electoral","Comparador"],["PODER E INSTITUCIONES","Congreso Nacional","Partidos y alianzas","Gobiernos"],["OBSERVATORIOS","Economía y fiscal","Encuestas","Análisis con IA"],["PLATAFORMA","Fuentes y metodología","Administración"]];
-const provinces=["Buenos Aires","Catamarca","Chaco","Chubut","Córdoba","Corrientes","Entre Ríos","Formosa","Jujuy","La Pampa","La Rioja","Mendoza","Misiones","Neuquén","Río Negro","Salta","San Juan","San Luis","Santa Cruz","Santa Fe","Santiago del Estero","Tierra del Fuego","Tucumán","Ciudad Autónoma de Buenos Aires"];
-const desc:Record<string,string>={"Panorama nacional":"Una lectura integrada de la política, las instituciones y el sistema electoral argentino.","Actualidad":"Agenda pública, cronología y seguimiento de acontecimientos institucionales.","Mapa político":"Lectura territorial de las 24 jurisdicciones y sus autoridades.","Elecciones":"Calendario, categorías, resultados y reglas electorales por jurisdicción.","Histórico electoral":"Resultados históricos y evolución política con fuentes documentadas.","Simulador electoral":"Construí escenarios electorales y analizá sus consecuencias institucionales.","Comparador":"Contrastá escenarios y observá diferencias de votos, representación y mayorías.","Congreso Nacional":"Composición, legisladores, bloques, comisiones y actividad parlamentaria.","Partidos y alianzas":"Directorio de fuerzas políticas, alianzas, candidaturas y bloques.","Gobiernos":"Autoridades, gabinetes, políticas públicas y evolución de indicadores.","Economía y fiscal":"Presupuesto, ingresos, gastos, deuda e indicadores económicos.","Encuestas":"Estudios de opinión pública, ficha técnica y evolución temporal.","Análisis con IA":"Herramientas de consulta y análisis asistido, con fuentes y límites explícitos.","Fuentes y metodología":"Trazabilidad, validación, reglas de cálculo y documentación.","Administración":"Gestión controlada de datos, fuentes, usuarios, permisos y auditoría."};
-const fmt=(n:number)=>new Intl.NumberFormat("es-AR",{maximumFractionDigits:1}).format(n);
-function alloc(fs:Force[],n:number){const q=fs.filter(f=>f.pct>=3).flatMap(f=>Array.from({length:n},(_,i)=>({name:f.name,v:f.pct/(i+1)}))).sort((a,b)=>b.v-a.v).slice(0,n);return fs.filter(f=>f.pct>=3).map(f=>({...f,seats:q.filter(x=>x.name===f.name).length})).sort((a,b)=>b.seats-a.seats)}
-function Panel({title,children,tag}:{title:string;children:React.ReactNode;tag?:string}){return <section className="panel"><div className="panelhead"><b>{title}</b>{tag&&<small>{tag}</small>}</div>{children}</section>}
-function Table({heads,rows}:{heads:string[];rows:string[][]}){return <div className="tablewrap"><table><thead><tr>{heads.map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{rows.map((r,i)=><tr key={i}>{r.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody></table></div>}
-export default function Home(){
- const [active,setActive]=useState("Panorama nacional"),[forces,setForces]=useState(initial),[seats,setSeats]=useState(35),[scenario,setScenario]=useState("Escenario de prueba"),[saved,setSaved]=useState(""),[jur,setJur]=useState("Todas las jurisdicciones"),[filter,setFilter]=useState(""),[comp,setComp]=useState(["Base","Alternativo"]);
- const total=forces.reduce((a,f)=>a+f.pct,0),allocation=useMemo(()=>alloc(forces,seats),[forces,seats]);
- const change=(name:string,v:number)=>{setForces(a=>a.map(f=>f.name===name?{...f,pct:Math.max(0,Math.min(100,v))}:f));setSaved("")};
- const save=()=>{try{localStorage.setItem("argentina-2027",JSON.stringify({scenario,forces,seats}));setSaved("Guardado en este dispositivo.")}catch{setSaved("No se pudo guardar.")}};
- const exportJson=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({product:"ARGENTINA 2027",scenario,forces,seats,note:"Datos demostrativos ficticios"},null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download="argentina-2027-escenario.json";a.click();URL.revokeObjectURL(u)};
- const menu=(g:string)=>g.split("|");
- return <main className="shell"><aside className="side"><div className="brand"><b>A27</b><span>ARGENTINA <i>2027</i><small>CENTRO DE ANÁLISIS ELECTORAL</small></span></div>{groups.map(g=><div className="group" key={g[0]}><label>{g[0]}</label>{g.slice(1).map(x=><button key={x} className={active===x?"nav active":"nav"} onClick={()=>{setActive(x);setFilter("")}}>{x}</button>)}</div>)}<div className="sidefoot">● Boceto integral · v0.2</div></aside>
- <section className="main"><header><span>Argentina / {active}</span><b>ACCESO PÚBLICO</b></header><div className="content"><div className="eyebrow">CENTRO DE ANÁLISIS ELECTORAL</div><div className="title"><div><h1>{active}</h1><p>{desc[active]}</p></div><small>PROTOTIPO INTEGRAL · 01 DIC 2026</small></div><div className="notice"><b>Versión demostrativa.</b> Los nombres, porcentajes y cifras son ficticios. No representan datos oficiales, encuestas ni proyecciones.</div>
- {active==="Simulador electoral"||active==="Panorama nacional"?<><div className="metrics"><Metric v="24" l="Jurisdicciones"/><Metric v="2" l="Cámaras nacionales"/><Metric v="2023–25" l="Ciclos electorales"/><Metric v="0" l="Datasets oficiales cargados"/></div><h2>{active==="Panorama nacional"?"Centro de simulación electoral":"Constructor de escenarios"}</h2><p className="muted">Modificá porcentajes y observá una asignación matemática ilustrativa de bancas.</p><div className="grid"><Panel title="Configuración del escenario" tag="EDITABLE"><label>Nombre del escenario</label><input value={scenario} onChange={e=>setScenario(e.target.value)}/><h3>Porcentaje de votos</h3>{forces.map(f=><div className="force" key={f.name}><span><i style={{background:f.color}}/>{f.name}</span><input type="number" value={f.pct} onChange={e=>change(f.name,Number(e.target.value))}/><em>%</em></div>)}<div className="total">Total ingresado <b style={{color:Math.abs(total-100)<.01?"#219879":"#bd8834"}}>{fmt(total)}%</b></div><h3>Bancas a distribuir: {seats}</h3><input type="range" min="5" max="127" value={seats} onChange={e=>setSeats(+e.target.value)}/><div className="actions"><button onClick={save}>Guardar escenario</button><button className="secondary" onClick={exportJson}>Exportar JSON ↓</button></div><p className="muted">{saved}</p></Panel><div className="stack"><Panel title="Distribución de votos">{forces.map(f=><div className="barrow" key={f.name}><span>{f.name}</span><div><i style={{width:`${f.pct}%`,background:f.color}}/></div><b>{fmt(f.pct)}%</b></div>)}</Panel><Panel title="Asignación ilustrativa" tag="D’HONDT DEMO"><h2>{seats} bancas</h2>{allocation.map(f=><div className="seat" key={f.name}><i style={{background:f.color}}/><span>{f.name}</span><div><i style={{width:`${f.seats/seats*100}%`,background:f.color}}/></div><b>{f.seats}</b></div>)}<p className="muted">No aplica aún umbrales, magnitudes ni normativa de cada distrito electoral.</p></Panel></div></div></>:<Module active={active} jur={jur} setJur={setJur} filter={filter} setFilter={setFilter} comp={comp} setComp={setComp}/>}
- <div className="principles"><div><b>01 · Datos trazables</b><span>Fuente, fecha y estado de validación.</span></div><div><b>02 · Oficial ≠ simulado</b><span>Separación entre hechos y escenarios.</span></div><div><b>03 · Metodología abierta</b><span>Cálculos documentados y reproducibles.</span></div></div><footer>ARGENTINA 2027 <span>Plataforma independiente · Información pública</span><span>Versión 0.2.0</span></footer></div></section></main>
+"use client";
+
+import { useMemo, useState } from "react";
+
+type Force = { name: string; color: string; pct: number };
+type SavedScenario = { name: string; forces: Force[]; seats: number; createdAt: string };
+const initial: Force[] = [
+  { name: "Fuerza Federal", color: "#315b8a", pct: 38 },
+  { name: "Unión Nacional", color: "#9b7a56", pct: 29 },
+  { name: "Frente Popular", color: "#478477", pct: 18 },
+  { name: "Provincias Unidas", color: "#bd9250", pct: 9 },
+  { name: "Otras fuerzas", color: "#8993a2", pct: 6 },
+];
+const groups = [
+  ["INICIO", "Panorama nacional", "Actualidad", "Mapa político"],
+  ["SISTEMA ELECTORAL", "Elecciones", "Histórico electoral", "Simulador electoral", "Comparador"],
+  ["INSTITUCIONES", "Congreso Nacional", "Partidos y alianzas", "Gobiernos"],
+  ["OBSERVATORIOS", "Economía y fiscal", "Encuestas", "Análisis con IA"],
+  ["PLATAFORMA", "Fuentes y metodología", "Administración"],
+];
+const provinces = ["Buenos Aires","Catamarca","Chaco","Chubut","Córdoba","Corrientes","Entre Ríos","Formosa","Jujuy","La Pampa","La Rioja","Mendoza","Misiones","Neuquén","Río Negro","Salta","San Juan","San Luis","Santa Cruz","Santa Fe","Santiago del Estero","Tierra del Fuego","Tucumán","Ciudad Autónoma de Buenos Aires"];
+const descriptions: Record<string,string> = {
+  "Panorama nacional":"Una lectura federal de la política, las instituciones y el sistema electoral argentino.",
+  "Actualidad":"Agenda pública y seguimiento de acontecimientos institucionales.",
+  "Mapa político":"Información territorial de las 24 jurisdicciones argentinas.",
+  "Elecciones":"Calendario, categorías, resultados y reglas electorales.",
+  "Histórico electoral":"Evolución electoral con documentación y fuentes verificables.",
+  "Simulador electoral":"Construí escenarios hipotéticos y explorá sus consecuencias.",
+  "Comparador":"Contrastá escenarios y observá diferencias de votos y representación.",
+  "Congreso Nacional":"Composición, legisladores, bloques y actividad parlamentaria.",
+  "Partidos y alianzas":"Directorio de fuerzas políticas y alianzas electorales.",
+  "Gobiernos":"Autoridades ejecutivas y organización institucional.",
+  "Economía y fiscal":"Indicadores públicos, presupuesto y series económicas.",
+  "Encuestas":"Estudios de opinión con ficha técnica y trazabilidad.",
+  "Análisis con IA":"Consultas asistidas con fuentes y límites explícitos.",
+  "Fuentes y metodología":"Origen, validación, versiones y metodología de los datos.",
+  "Administración":"Gestión controlada de datos, fuentes, usuarios y auditoría."
+};
+const fmt = (n:number) => new Intl.NumberFormat("es-AR",{maximumFractionDigits:1}).format(n);
+function allocate(forces:Force[], seats:number) {
+  const eligible = forces.filter(f => f.pct >= 3);
+  const quotients = eligible.flatMap(f => Array.from({length:seats},(_,i)=>({name:f.name,value:f.pct/(i+1)}))).sort((a,b)=>b.value-a.value).slice(0,seats);
+  return eligible.map(f=>({...f,seats:quotients.filter(q=>q.name===f.name).length})).sort((a,b)=>b.seats-a.seats);
 }
-function Metric({v,l}:{v:string;l:string}){return <div className="metric"><b>{v}</b><span>{l}</span></div>}
-function Module({active,jur,setJur,filter,setFilter,comp,setComp}:{active:string;jur:string;setJur:(s:string)=>void;filter:string;setFilter:(s:string)=>void;comp:string[];setComp:(s:string[])=>void}){
- const rows=[["Presidencial","Nacional","2023","Histórico","Fuente pendiente"],["Diputados","Nacional","2025","Histórico","Fuente pendiente"],["Senado","Distritos renovados","2025","Histórico","Fuente pendiente"],["Gobernación","Provincias","Variable","Histórico","Cobertura en desarrollo"]];
- if(active==="Mapa político"||active==="Gobiernos")return <><div className="grid"><Panel title="Mapa federal" tag="24 JURISDICCIONES"><div className="mapshape">ARGENTINA<br/><small>REPRESENTACIÓN ESQUEMÁTICA</small></div></Panel><Panel title={active==="Gobiernos"?"Gobierno por jurisdicción":"Directorio de jurisdicciones"}><select value={jur} onChange={e=>setJur(e.target.value)}><option>Todas las jurisdicciones</option>{provinces.map(p=><option key={p}>{p}</option>)}</select><div className="list">{provinces.filter(p=>jur==="Todas las jurisdicciones"||p===jur).map(p=><div key={p}>{p}<small>Ficha pendiente de datos</small></div>)}</div></Panel></div><Panel title="Ficha territorial"><p>Autoridades ejecutivas, composición legislativa, calendario electoral, resultados, partidos, indicadores y fuentes.</p></Panel></>;
- if(active==="Elecciones"||active==="Histórico electoral")return <><Panel title={active==="Elecciones"?"Catálogo electoral":"Línea histórica electoral"} tag="FUENTES PENDIENTES"><input placeholder="Filtrar por año, categoría o jurisdicción…" value={filter} onChange={e=>setFilter(e.target.value)}/>{active==="Elecciones"?<Table heads={["Categoría","Ámbito","Año","Estado","Fuente"]} rows={rows.filter(r=>r.join(" ").toLowerCase().includes(filter.toLowerCase()))}/>:<div className="timeline">{["2025 · Elecciones legislativas","2023 · Presidenciales y legislativas","2019 · Presidenciales y legislativas","2015 · Presidenciales y legislativas","1983 · Retorno constitucional","Períodos anteriores · Reconstrucción documental"].map(x=><p key={x}>● &nbsp; {x} <small> · Cobertura a integrar</small></p>)}</div>}</Panel></>;
- if(active==="Comparador")return <Panel title="Comparación de escenarios" tag="HASTA CUATRO"><p>Seleccioná escenarios independientes para contrastarlos.</p><div className="checks">{["Base","Alternativo","Cambio de participación","Nueva alianza"].map(x=><label key={x}><input type="checkbox" checked={comp.includes(x)} disabled={!comp.includes(x)&&comp.length>=4} onChange={e=>setComp(e.target.checked?[...comp,x]:comp.filter(y=>y!==x))}/>{x}</label>)}</div><div className="metrics">{comp.map((x,i)=><Metric key={x} v={`Escenario ${i+1}`} l={x}/>)}</div><p>La comparación final incluirá votos, participación, resultados territoriales, bancas, mayorías, gobernaciones y legislaturas.</p></Panel>;
- const content:Record<string,{title:string;metrics:string[];text:string}>={
- "Congreso Nacional":{title:"Congreso · Diputados, Senado, bloques y actividad",metrics:["257 Diputados","72 Senadores","129 Quórum Diputados","37 Quórum Senado"],text:"Fichas de legisladores, mandatos, bloques, cambios de bloque, votaciones nominales, comisiones, proyectos, DNU, vetos y mayorías. Datos nominales pendientes de fuente oficial."},
- "Partidos y alianzas":{title:"Directorio político",metrics:["Partidos","Alianzas","Candidaturas","Bloques"],text:"Se distinguirá identidad electoral, alianzas por elección y representación parlamentaria actual e histórica."},
- "Economía y fiscal":{title:"Observatorio económico-fiscal",metrics:["Presupuesto","Ejecución","Ingresos","Deuda"],text:"Series temporales con unidad de medida, organismo fuente, fecha de actualización y metodología comparable."},
- "Encuestas":{title:"Observatorio de opinión pública",metrics:["0 estudios verificados","Ficha técnica","Series comparables","Consultoras"],text:"Cada encuesta tendrá fechas de campo, universo, muestra, método, cobertura, margen de error cuando corresponda y patrocinador."},
- "Actualidad":{title:"Centro de actualidad",metrics:["Nacional","Congreso","Gobierno","Provincias"],text:"Noticias clasificadas por tema, jurisdicción, protagonistas e importancia. Se distinguirán publicaciones periodísticas, comunicados y análisis propio."},
- "Análisis con IA":{title:"Centro de análisis asistido",metrics:["Consultas","Informes","Fuentes","Metodología"],text:"La IA deberá citar fuentes y separar hechos, cálculos, estimaciones, hipótesis y opiniones. La conexión aún no está implementada."},
- "Fuentes y metodología":{title:"Trazabilidad integral",metrics:["Fuente original","Fecha de captura","Validación","Historial de versiones"],text:"Registro de documentos, contradicciones, responsables, correcciones, estados de validación y versiones."},
- "Administración":{title:"Administración protegida",metrics:["Administrador principal","Roles modulares","Auditoría","Backups"],text:"La administración real requerirá autenticación, permisos por módulo y MFA. Esta pantalla no permite iniciar sesión ni modificar datos."}
- };
- const c=content[active]||{title:active,metrics:["Estructura","Datos","Análisis","Fuentes"],text:"Módulo previsto dentro de la plataforma integral."};
- return <><div className="metrics">{c.metrics.map(x=><Metric key={x} v={x.split(" ")[0]} l={x.substring(x.indexOf(" ")+1)||"Módulo"}/>)}</div><Panel title={c.title} tag="ESTRUCTURA PREPARADA"><div className="empty"><b>{active}</b><p>{c.text}</p><small>Sin dataset oficial conectado · No se presentan datos inventados como reales.</small></div></Panel></>;
+function Panel({title,tag,children}:{title:string;tag?:string;children:React.ReactNode}) {
+  return <section className="panel"><div className="panel-head"><h3>{title}</h3>{tag&&<span className="tag">{tag}</span>}</div>{children}</section>;
+}
+function Metric({value,label}:{value:string;label:string}) {
+  return <article className="metric"><span>{label}</span><strong>{value}</strong></article>;
+}
+function DataTable({heads,rows}:{heads:string[];rows:string[][]}) {
+  return <div className="table-scroll"><table><thead><tr>{heads.map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map((r,i)=><tr key={i}>{r.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody></table></div>;
+}
+export default function Home() {
+  const [active,setActive] = useState("Panorama nacional");
+  const [forces,setForces] = useState(initial);
+  const [seats,setSeats] = useState(35);
+  const [scenario,setScenario] = useState("Escenario de trabajo");
+  const [notice,setNotice] = useState("");
+  const [jurisdiction,setJurisdiction] = useState("Todas las jurisdicciones");
+  const [filter,setFilter] = useState("");
+  const [comparison,setComparison] = useState(["Escenario base","Alternativo"]);
+  const total = forces.reduce((sum,f)=>sum+f.pct,0);
+  const allocation = useMemo(()=>allocate(forces,seats),[forces,seats]);
+  const valid = Math.abs(total-100)<0.001;
+  const changeForce = (name:string,value:number) => {
+    setForces(current=>current.map(f=>f.name===name?{...f,pct:Math.max(0,Math.min(100,Number.isFinite(value)?value:0))}:f));
+    setNotice("");
+  };
+  const saveScenario = () => {
+    if(!valid){setNotice("Para guardar, los porcentajes deben sumar exactamente 100%.");return;}
+    try {
+      const current:SavedScenario[] = JSON.parse(localStorage.getItem("a27-scenarios")||"[]");
+      current.unshift({name:scenario,forces,seats,createdAt:new Date().toISOString()});
+      localStorage.setItem("a27-scenarios",JSON.stringify(current.slice(0,20)));
+      setNotice("Escenario guardado en este dispositivo.");
+    } catch { setNotice("No se pudo guardar el escenario en este dispositivo."); }
+  };
+  const exportScenario = () => {
+    const payload={product:"ARGENTINA 2027",kind:"simulated-scenario",scenario,forces,seats,createdAt:new Date().toISOString(),notice:"Datos hipotéticos. No son resultados oficiales ni proyecciones."};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
+    const link=document.createElement("a");link.href=url;link.download="argentina-2027-escenario.json";link.click();URL.revokeObjectURL(url);
+  };
+  return <main className="app-shell">
+    <aside className="sidebar">
+      <a className="brand" href="#" onClick={e=>{e.preventDefault();setActive("Panorama nacional")}}><span className="brand-mark">A<span>27</span></span><span className="brand-copy"><b>ARGENTINA 2027</b><small>CENTRO DE ANÁLISIS ELECTORAL</small></span></a>
+      <div className="sidebar-rule"/>
+      <div className="nav-scroll">{groups.map(group=><nav className="nav-group" key={group[0]}><p>{group[0]}</p>{group.slice(1).map(item=><button key={item} className={active===item?"nav-link selected":"nav-link"} onClick={()=>{setActive(item);setFilter("");}}><span className="nav-dot"/>{item}</button>)}</nav>)}</div>
+      <div className="sidebar-bottom"><span className="status-dot"/> Plataforma en desarrollo <small>VERSIÓN 0.3 · PROTOTIPO</small></div>
+    </aside>
+    <section className="workspace">
+      <header className="topbar"><div className="breadcrumb">Argentina <span>/</span> {active}</div><div className="topbar-right"><span className="public-label">ACCESO PÚBLICO</span><span className="avatar">A27</span></div></header>
+      <div className="page-content">
+        <div className="page-kicker">CENTRO DE ANÁLISIS ELECTORAL <span/> REPÚBLICA ARGENTINA</div>
+        <div className="page-heading"><div><h1>{active}</h1><p>{descriptions[active]}</p></div><div className="edition">EDICIÓN DIGITAL <b>2027</b></div></div>
+        <div className="integrity-banner"><span className="integrity-icon">i</span><p><b>Transparencia de datos.</b> Esta plataforma distingue información oficial, datos pendientes de validación y escenarios hipotéticos. Las cifras de demostración no representan encuestas ni resultados reales.</p></div>
+        {active==="Panorama nacional"||active==="Simulador electoral" ? <>
+          <div className="metric-grid"><Metric value="24" label="Jurisdicciones"/><Metric value="2" label="Cámaras nacionales"/><Metric value="1983—2025" label="Período histórico previsto"/><Metric value="0" label="Bases oficiales conectadas"/></div>
+          <div className="section-intro"><div><span className="section-index">01 / LABORATORIO ELECTORAL</span><h2>{active==="Panorama nacional"?"Explorador de escenarios":"Constructor de escenarios"}</h2><p>Modificá los supuestos y observá una distribución matemática ilustrativa.</p></div><span className="demo-pill">MODO DEMOSTRACIÓN</span></div>
+          <div className="simulator-grid">
+            <Panel title="Parámetros del escenario" tag="CONFIGURACIÓN">
+              <label className="field-label" htmlFor="scenario-name">Nombre del escenario</label><input id="scenario-name" className="text-input" value={scenario} onChange={e=>setScenario(e.target.value)}/>
+              <div className="subsection-title">Intención de voto hipotética <span>PORCENTAJE</span></div>
+              {forces.map(force=><div className="force-row" key={force.name}><span className="force-name"><i style={{background:force.color}}/>{force.name}</span><input aria-label={"Porcentaje de "+force.name} type="number" min="0" max="100" step="0.1" value={force.pct} onChange={e=>changeForce(force.name,Number(e.target.value))}/><b>%</b></div>)}
+              <div className="total-line"><span>Total ingresado</span><strong className={valid?"good":"warning"}>{fmt(total)}%</strong></div>
+              <div className="seat-control"><div><span className="field-label">Bancas a distribuir</span><strong>{seats}</strong></div><input aria-label="Cantidad de bancas" type="range" min="5" max="127" value={seats} onChange={e=>setSeats(Number(e.target.value))}/><div className="range-labels"><span>5</span><span>127</span></div></div>
+              <div className="button-row"><button className="primary-button" onClick={saveScenario}>Guardar escenario</button><button className="outline-button" onClick={exportScenario}>Exportar JSON ↓</button></div>
+              {notice&&<p className="inline-notice" role="status">{notice}</p>}
+            </Panel>
+            <div className="results-column">
+              <Panel title="Distribución de votos" tag="COMPOSICIÓN"><div className="stacked-bar">{forces.map(f=><i key={f.name} style={{width:Math.max(0,f.pct)+"%",background:f.color}} title={f.name+" "+fmt(f.pct)+"%"}/>)}</div>{forces.map(f=><div className="legend-row" key={f.name}><span><i style={{background:f.color}}/>{f.name}</span><b>{fmt(f.pct)}%</b></div>)}</Panel>
+              <Panel title="Asignación de bancas" tag="D’HONDT · ILUSTRATIVO"><div className="seat-total"><strong>{seats}</strong><span>bancas simuladas</span></div>{allocation.map(f=><div className="allocation-row" key={f.name}><span className="allocation-name"><i style={{background:f.color}}/>{f.name}</span><div className="allocation-track"><i style={{width:(f.seats/seats*100)+"%",background:f.color}}/></div><b>{f.seats}</b></div>)}<p className="method-note">Cálculo demostrativo. No contempla la totalidad de las reglas legales, umbrales y particularidades de cada elección y distrito.</p></Panel>
+            </div>
+          </div>
+        </> : <Module active={active} jurisdiction={jurisdiction} setJurisdiction={setJurisdiction} filter={filter} setFilter={setFilter} comparison={comparison} setComparison={setComparison}/>}
+        <section className="principles"><div><span>01</span><b>Datos trazables</b><p>Fuente, fecha de captura y estado de validación.</p></div><div><span>02</span><b>Integridad informativa</b><p>Separación entre hechos y simulaciones.</p></div><div><span>03</span><b>Metodología abierta</b><p>Cálculos documentados y reproducibles.</p></div></section>
+        <footer className="footer"><b>ARGENTINA 2027</b><span>Plataforma independiente · Información pública</span><span>Prototipo 0.3.0</span></footer>
+      </div>
+    </section>
+  </main>;
+}
+function Module({active,jurisdiction,setJurisdiction,filter,setFilter,comparison,setComparison}:{active:string;jurisdiction:string;setJurisdiction:(s:string)=>void;filter:string;setFilter:(s:string)=>void;comparison:string[];setComparison:(s:string[])=>void}) {
+  const electionRows=[["Presidencial","Nacional","2023","Histórico","Fuente pendiente"],["Diputados","Nacional","2025","Histórico","Fuente pendiente"],["Senado","Distritos renovados","2025","Histórico","Fuente pendiente"],["Gobernación","Provincias","Variable","Histórico","Cobertura en desarrollo"]];
+  if(active==="Mapa político"||active==="Gobiernos") return <><div className="two-column"><Panel title="Organización federal" tag="24 JURISDICCIONES"><div className="map-placeholder"><div className="map-silhouette">ARGENTINA</div><span>Representación territorial esquemática</span></div></Panel><Panel title="Directorio jurisdiccional"><label className="field-label" htmlFor="jurisdiction">Seleccionar jurisdicción</label><select className="text-input" id="jurisdiction" value={jurisdiction} onChange={e=>setJurisdiction(e.target.value)}><option>Todas las jurisdicciones</option>{provinces.map(p=><option key={p}>{p}</option>)}</select><div className="jurisdiction-list">{provinces.filter(p=>jurisdiction==="Todas las jurisdicciones"||p===jurisdiction).map(p=><div key={p}><b>{p}</b><span>Ficha pendiente de datos verificados</span></div>)}</div></Panel></div><Panel title="Ficha institucional"><p className="body-copy">Autoridades ejecutivas, composición legislativa, calendario electoral, resultados, partidos e indicadores, con fuentes documentales asociadas.</p></Panel></>;
+  if(active==="Elecciones"||active==="Histórico electoral") return <Panel title={active==="Elecciones"?"Catálogo de procesos electorales":"Archivo histórico electoral"} tag="DOCUMENTACIÓN PENDIENTE"><input className="text-input search-input" aria-label="Buscar elecciones" placeholder="Filtrar por año, categoría o jurisdicción…" value={filter} onChange={e=>setFilter(e.target.value)}/>{active==="Elecciones"?<DataTable heads={["Categoría","Ámbito","Año","Estado","Fuente"]} rows={electionRows.filter(r=>r.join(" ").toLowerCase().includes(filter.toLowerCase()))}/>:<div className="timeline">{["2025 · Elecciones legislativas","2023 · Presidenciales y legislativas","2019 · Presidenciales y legislativas","2015 · Presidenciales y legislativas","1983 · Retorno constitucional","Períodos anteriores · Reconstrucción documental"].map(x=><div key={x}><i/>{x}<span> Cobertura a integrar</span></div>)}</div>}</Panel>;
+  if(active==="Comparador") return <Panel title="Comparación de escenarios" tag="HASTA CUATRO"><p className="body-copy">Seleccioná escenarios para preparar una comparación de votos, participación y representación.</p><div className="comparison-options">{["Escenario base","Alternativo","Cambio de participación","Nueva alianza"].map(x=><label key={x}><input type="checkbox" checked={comparison.includes(x)} disabled={!comparison.includes(x)&&comparison.length>=4} onChange={e=>setComparison(e.target.checked?[...comparison,x]:comparison.filter(v=>v!==x))}/>{x}</label>)}</div><div className="metric-grid">{comparison.map((x,i)=><Metric key={x} value={"0"+(i+1)} label={x}/>)}</div><p className="method-note">La comparación cuantitativa estará disponible cuando existan escenarios guardados y datos de referencia.</p></Panel>;
+  const content:Record<string,{title:string;stats:string[];description:string}>={
+    "Congreso Nacional":{title:"Congreso de la Nación",stats:["257 Diputados","72 Senadores","129 Quórum Diputados","37 Quórum Senado"],description:"Fichas de representantes, mandatos, bloques, cambios de bloque, votaciones nominales, comisiones, proyectos, DNU, vetos y mayorías. La composición nominal requiere integración de fuentes oficiales."},
+    "Partidos y alianzas":{title:"Directorio de organizaciones políticas",stats:["Partidos","Alianzas","Candidaturas","Bloques"],description:"Identidad partidaria, alianzas por elección y representación parlamentaria actual e histórica, con vigencia y jurisdicción."},
+    "Economía y fiscal":{title:"Observatorio económico y fiscal",stats:["Presupuesto","Ejecución","Ingresos","Deuda"],description:"Series temporales con unidad de medida, organismo fuente, fecha de actualización y metodología comparable."},
+    "Encuestas":{title:"Observatorio de opinión pública",stats:["0 estudios verificados","Ficha técnica","Series comparables","Consultoras"],description:"Cada estudio deberá incluir fechas de campo, universo, muestra, método, cobertura, margen de error cuando corresponda y patrocinador."},
+    "Actualidad":{title:"Agenda institucional y actualidad",stats:["Nación","Congreso","Gobierno","Provincias"],description:"Seguimiento temático de publicaciones periodísticas, comunicados oficiales y análisis propio, siempre diferenciados."},
+    "Análisis con IA":{title:"Análisis asistido",stats:["Consultas","Informes","Fuentes","Metodología"],description:"La IA deberá citar fuentes, indicar incertidumbre y separar hechos, cálculos, estimaciones, hipótesis y opiniones. La conexión aún no está implementada."},
+    "Fuentes y metodología":{title:"Trazabilidad y metodología",stats:["Fuente original","Fecha de captura","Validación","Versiones"],description:"Registro documental, contradicciones, responsables, correcciones, estados de validación y versiones reproducibles."},
+    "Administración":{title:"Administración de la plataforma",stats:["Usuarios","Roles","Auditoría","Copias de seguridad"],description:"El panel operativo requerirá autenticación robusta, permisos por módulo y auditoría. Esta pantalla informativa no permite modificar datos."}
+  };
+  const data=content[active]||{title:active,stats:["Estructura","Datos","Análisis","Fuentes"],description:"Módulo previsto dentro de la plataforma integral."};
+  return <><div className="metric-grid">{data.stats.map((s,i)=><Metric key={s} value={s.split(" ")[0]} label={s.includes(" ")?s.slice(s.indexOf(" ")+1):"Módulo "+(i+1)}/>)}</div><Panel title={data.title} tag="MÓDULO EN DESARROLLO"><div className="empty-state"><span className="empty-mark">A27</span><h3>{active}</h3><p>{data.description}</p><small>Sin base oficial conectada · No se presentan datos inventados como reales.</small></div></Panel></>;
 }
