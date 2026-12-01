@@ -27,7 +27,7 @@ export const legislative2025Districts: Legislative2025District[] = [
   { jurisdiction: "Río Negro", deputies: 2, senators: 3, actaStatus: "published-pending-transcription", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/RIO%20NEGRO.pdf" },
   { jurisdiction: "Salta", deputies: 3, senators: 3, actaStatus: "published-pending-transcription", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/SALTA.pdf" },
   { jurisdiction: "San Juan", deputies: 3, senators: 0, actaStatus: "published-pending-transcription", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/SAN%20JUAN.pdf" },
-  { jurisdiction: "San Luis", deputies: 3, senators: 0, actaStatus: "published-pending-transcription", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/SAN%20LUIS.pdf" },
+  { jurisdiction: "San Luis", deputies: 3, senators: 0, actaStatus: "transcribed-primary-source-validated", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/SAN%20LUIS.pdf" },
   { jurisdiction: "Santa Cruz", deputies: 3, senators: 0, actaStatus: "published-pending-transcription", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/SANTA%20CRUZ.pdf" },
   { jurisdiction: "Santa Fe", deputies: 9, senators: 0, actaStatus: "transcribed-primary-source-review-required", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/SANTA%20FE.pdf" },
   { jurisdiction: "Santiago del Estero", deputies: 3, senators: 3, actaStatus: "published-pending-transcription", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/SANTIAGO%20DEL%20ESTERO.pdf" },
@@ -50,5 +50,5 @@ export const legislative2025DataStatus = {
   legalSourceUrl: "https://www.argentina.gob.ar/normativa/nacional/decreto-335-2025-412945/texto",
   officialActasPublished: true,
   structuredResultsTranscribed: "partial",
-  note: "La matriz documenta cargos sometidos a renovación según el Decreto 335/2025. Las 24 actas distritales tienen enlace directo a la fuente primaria. Entre Ríos, Córdoba y Jujuy cuentan con transcripciones conciliadas; Santa Fe y Neuquén tienen transcripciones con discrepancias documentales que requieren revisión; los otros 19 distritos siguen pendientes de transcripción. Las actas deben procesarse y validarse distrito por distrito antes de cargar cifras.",
+  note: "La matriz documenta cargos sometidos a renovación según el Decreto 335/2025. Las 24 actas distritales tienen enlace directo a la fuente primaria. Entre Ríos, Córdoba, Jujuy y San Luis cuentan con transcripciones conciliadas; Santa Fe y Neuquén tienen transcripciones con discrepancias documentales que requieren revisión; los otros 18 distritos siguen pendientes de transcripción. Las actas deben procesarse y validarse distrito por distrito antes de cargar cifras.",
 };
