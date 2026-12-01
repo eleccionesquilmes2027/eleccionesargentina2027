@@ -83,7 +83,7 @@ export default function Home() {
   };
   return <main className="app-shell">
     <aside className="sidebar">
-      <a className="brand" href="#" onClick={e=>{e.preventDefault();setActive("Panorama nacional")}}><span className="brand-mark">A<span>27</span></span><span className="brand-copy"><b>ARGENTINA 2027</b><small>CENTRO DE ANÁLISIS ELECTORAL</small></span></a>
+      <a className="brand" href="#" aria-label="Elecciones Argentina 2027 — inicio" onClick={e=>{e.preventDefault();setActive("Panorama nacional")}}><img className="brand-logo" src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027"/></a>
       <div className="sidebar-rule"/>
       <div className="nav-scroll">{groups.map(group=><nav className="nav-group" key={group[0]}><p>{group[0]}</p>{group.slice(1).map(item=><button key={item} className={active===item?"nav-link selected":"nav-link"} onClick={()=>{setActive(item);setFilter("");}}><span className="nav-dot"/>{item}</button>)}</nav>)}</div>
       <div className="sidebar-bottom"><span className="status-dot"/> Plataforma en desarrollo <small>VERSIÓN 0.3 · PROTOTIPO</small></div>
@@ -114,7 +114,7 @@ export default function Home() {
           </div>
         </> : <Module active={active} jurisdiction={jurisdiction} setJurisdiction={setJurisdiction} filter={filter} setFilter={setFilter} comparison={comparison} setComparison={setComparison}/>}
         <section className="principles"><div><span>01</span><b>Datos trazables</b><p>Fuente, fecha de captura y estado de validación.</p></div><div><span>02</span><b>Integridad informativa</b><p>Separación entre hechos y simulaciones.</p></div><div><span>03</span><b>Metodología abierta</b><p>Cálculos documentados y reproducibles.</p></div></section>
-        <footer className="footer"><b>ARGENTINA 2027</b><span>Plataforma independiente · Información pública</span><span>Prototipo 0.3.0</span></footer>
+        <footer className="footer"><img src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027" /><span>Plataforma independiente · Información pública</span><span>Prototipo 0.3.0</span></footer>
       </div>
     </section>
   </main>;
