@@ -85,3 +85,10 @@ Se agregan enlaces trazables a las nóminas oficiales de Diputados y Senado, dat
 El simulador legislativo incorpora el piso del 3% del padrón distrital y el método D'Hondt para Diputados, y el reparto 2–1 del Senado. Se explicitan las condiciones constitucionales de primera vuelta presidencial (más del 45%, o al menos 40% con más de 10 puntos de ventaja). Los resultados del simulador son escenarios hipotéticos: para convertirlos en una simulación distrital completa faltan seleccionar jurisdicción y conectar padrón y bancas oficiales por distrito.
 
 El mapa incorpora el selector federal de 24 jurisdicciones. Los resultados presidenciales 2023 aún no están transcritos por distrito en esta etapa; no se extrapolan cifras nacionales a las provincias. La nómina nominal de autoridades provinciales también queda pendiente de verificación individual con cada gobierno provincial. Estas limitaciones se muestran en la interfaz para no presentar datos incompletos como información confirmada.
+
+
+### Autoridades provinciales: primera carga verificada
+
+El directorio de autoridades muestra ahora una primera carga parcial de gobernadores contrastados en portales oficiales de sus respectivos gobiernos: Buenos Aires (Axel Kicillof), Corrientes (Juan Pablo Valdés), Chaco (Leandro Zdero) y Río Negro (Alberto Weretilneck). Cada registro incluye jurisdicción, cargo, fecha de verificación y enlace a la fuente institucional.
+
+Las otras 20 jurisdicciones siguen marcadas como pendientes. No se completan mediante recopilaciones periodísticas o bases de terceros: cada nombre se incorporará cuando exista una fuente primaria provincial verificable. La fecha de consulta de esta carga es 01/12/2026.
