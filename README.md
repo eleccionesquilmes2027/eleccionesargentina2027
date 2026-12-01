@@ -56,3 +56,23 @@ El proyecto usa exportación estática (`out`) para reducir dependencias de func
 
 ## Seguridad
 Las reglas Firestore incluidas bloquean escrituras y lecturas generales. No las abras para “hacer que funcione”. La configuración pública Firebase del frontend no es un secreto; las claves privadas, credenciales de servicio y contraseñas nunca deben publicarse en GitHub ni enviarse por chat.
+
+
+## Datos electorales verificados — primera integración
+
+La rama `feat/datos-electorales-verificados` incorpora un primer conjunto estructurado en `data/electoral.ts`:
+
+- Las 24 jurisdicciones argentinas (23 provincias y la Ciudad Autónoma de Buenos Aires).
+- Registro de procesos nacionales 2023 y 2025 con estado de cobertura explícito.
+- Resultados definitivos de la categoría presidencial de las elecciones generales del 22 de octubre de 2023, con participación, votos emitidos, afirmativos, blancos, nulos y votos por agrupación.
+- Registro de fuentes primarias de la Cámara Nacional Electoral y la Dirección Nacional Electoral.
+- Estado de calendario 2027: no se muestran fechas, candidaturas ni encuestas como confirmadas sin documentación oficial.
+
+**Criterio de publicación:** los resultados de 2025 tienen actas definitivas disponibles en la CNE, pero su transcripción y control de consistencia por distrito todavía están pendientes. El dataset DINE 2025 es de escrutinio provisorio y se mantiene identificado como tal. Los módulos no deben mezclar provisorios y definitivos ni tratar datos pendientes como cifras verificadas.
+
+Para la elección presidencial 2023, los porcentajes se expresan sobre votos afirmativos. La ficha identifica el escrutinio como definitivo y enlaza el portal oficial de actas de la CNE.
+
+
+### Segunda vuelta presidencial 2023
+
+Se incorpora como proceso independiente el balotaje del 19 de noviembre de 2023, con resultados definitivos nacionales de Javier Milei (14.554.560 votos; 55,65%) y Sergio Massa (11.598.720; 44,35%), más los totales de votos afirmativos, blancos, nulos, válidos y emitidos. La consolidación nacional se referencia a las actas definitivas de las Juntas Electorales Nacionales publicadas por la CNE; no se confunde con el escrutinio provisorio de la noche electoral.

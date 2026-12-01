@@ -111,3 +111,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 @media(max-width:1050px){.sidebar{width:230px;flex-basis:230px}.page-content{padding:27px 25px}.topbar{padding:0 25px}.allocation-row{grid-template-columns:100px minmax(35px,1fr) 18px}}
 @media(max-width:760px){.app-shell{display:block}.sidebar{width:100%;min-height:0;padding:13px 13px 10px}.brand{padding:0 4px 12px}.brand-logo{max-width:190px}.brand-mark{width:35px;height:35px}.sidebar-rule{margin-bottom:11px}.nav-scroll{display:flex;gap:16px;overflow-x:auto}.nav-group{flex:0 0 auto;margin:0 0 7px}.nav-group>p{display:none}.nav-link{width:auto;white-space:nowrap;padding:8px 9px;font-size:9px}.sidebar-bottom{display:none}.topbar{height:48px;padding:0 14px}.page-content{padding:20px 14px}.page-heading h1{font-size:24px}.edition{display:none}.simulator-grid,.two-column{grid-template-columns:1fr}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{padding:11px;min-height:68px}.metric strong{font-size:18px}.principles{grid-template-columns:1fr}.section-intro{align-items:flex-start}.demo-pill{margin-top:4px}.panel{padding:14px}.footer{align-items:flex-start;flex-direction:column;gap:6px}}
 @media(max-width:390px){.page-content{padding-left:10px;padding-right:10px}.page-heading h1{font-size:21px}.allocation-row{grid-template-columns:92px minmax(25px,1fr) 17px}.force-row{grid-template-columns:minmax(0,1fr) 58px 10px}.topbar-right{gap:7px}.public-label{font-size:7px}}
+
+.source-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 2px;border-bottom:1px solid #edf2f6}
+.source-row:last-child{border-bottom:0}
+.source-row b{display:block;color:#344b60;font-size:9px;font-weight:700}
+.source-row small{display:block;color:#8292a1;font-size:8px;line-height:1.55;margin-top:4px}
+.source-row a,.source-link{color:#2787b8;font-size:8px;font-weight:700;text-decoration:none;white-space:nowrap}
+.source-row a:hover,.source-link:hover{text-decoration:underline}
+.source-link{display:inline-block;margin-top:12px}
+@media(max-width:600px){.source-row{align-items:flex-start;flex-direction:column;gap:6px}.source-row a{white-space:normal}}
