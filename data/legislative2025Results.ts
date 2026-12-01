@@ -1010,3 +1010,109 @@ export const legislative2025DistrictResults: Legislative2025DistrictResult[] = [
     note: "Transcripción del Acta N.º 8 de la Junta Electoral Nacional de Tierra del Fuego, Antártida e Islas del Atlántico Sur (30/10/2025). Informa 455 mesas, 154.189 electores y 108.565 votantes (70,41%). Senado: 101.332 afirmativos, 2.707 blancos y 4.526 nulos. Diputados: 96.804 afirmativos, 7.648 blancos y 4.113 nulos. Los 239 votos recurridos válidos y 5 impugnados válidos son subconjuntos de los afirmativos, no se vuelven a sumar. Las agrupaciones de ambas categorías concilian exactamente y los totales cierran.",
   },
 ];
+
+// Cifras parciales recopiladas de publicaciones y documentos secundarios.
+// IMPORTANTE: no están cotejadas contra las actas definitivas firmadas por la CNE.
+// No usar como resultados validados ni mezclar con legislative2025Results.
+export type Legislative2025UnverifiedFigure = {
+  jurisdiction: string;
+  sourceStatus: "not-cross-checked-with-cne";
+  sourceNote: string;
+  voters: number | null;
+  categories: {
+    category: "Diputados nacionales" | "Senadores nacionales";
+    emitted: number | null;
+    affirmative: number | null;
+    blank: number | null;
+    nullVotes: number | null;
+    partyVotes: { name: string; votes: number }[];
+    partyVotesComplete: boolean;
+  }[];
+};
+
+export const legislative2025UnverifiedFigures: Legislative2025UnverifiedFigure[] = [
+  {
+    jurisdiction: "Ciudad Autónoma de Buenos Aires",
+    sourceStatus: "not-cross-checked-with-cne",
+    sourceNote: "Cifras parciales recuperadas de una consulta de resultados del PJN y una publicación periodística que cita el escrutinio definitivo. No cotejadas con el acta firmada de la CNE. El documento secundario informa 7.286 mesas, 2.695.520 electores, 65,18% de participación y 1.756.902 votantes. La suma de agrupaciones del cuadro consultado presenta diferencias frente a los afirmativos reconstruidos; se muestran solo las fuerzas con cifras corroboradas en la publicación y se omiten los totales no conciliados.",
+    voters: 1756902,
+    categories: [
+      {
+        category: "Senadores nacionales",
+        emitted: 1756902,
+        affirmative: 1693942,
+        blank: null,
+        nullVotes: null,
+        partyVotes: [
+          { name: "La Libertad Avanza", votes: 854122 },
+          { name: "Fuerza Patria", votes: 519119 },
+          { name: "Frente de Izquierda y de Trabajadores - Unidad", votes: 92657 },
+          { name: "Ciudadanos Unidos", votes: 86100 },
+        ],
+        partyVotesComplete: false,
+      },
+      {
+        category: "Diputados nacionales",
+        emitted: 1756902,
+        affirmative: 1651242,
+        blank: null,
+        nullVotes: null,
+        partyVotes: [
+          { name: "La Libertad Avanza", votes: 783585 },
+          { name: "Fuerza Patria", votes: 445340 },
+          { name: "Frente de Izquierda y de Trabajadores - Unidad", votes: 150523 },
+          { name: "Ciudadanos Unidos", votes: 99034 },
+        ],
+        partyVotesComplete: false,
+      },
+    ],
+  },
+  {
+    jurisdiction: "San Juan",
+    sourceStatus: "not-cross-checked-with-cne",
+    sourceNote: "Cifras parciales publicadas por medios locales al cierre del escrutinio definitivo; no cotejadas con el acta firmada de la CNE. Se recuperaron los totales de votos válidos, blancos y nulos, y los resultados de las tres fuerzas principales. Falta recuperar el desglose completo de agrupaciones, por lo que la suma partidaria no representa el total afirmativo.",
+    voters: 453441,
+    categories: [
+      {
+        category: "Diputados nacionales",
+        emitted: 453441,
+        affirmative: 441252,
+        blank: 4599,
+        nullVotes: 7590,
+        partyVotes: [
+          { name: "Fuerza San Juan", votes: 147918 },
+          { name: "Por San Juan", votes: 133329 },
+          { name: "La Libertad Avanza", votes: 111743 },
+        ],
+        partyVotesComplete: false,
+      },
+    ],
+  },
+  {
+    jurisdiction: "Tucumán",
+    sourceStatus: "not-cross-checked-with-cne",
+    sourceNote: "Desglose publicado por prensa local a partir del escrutinio definitivo. Las nueve agrupaciones suman 1.039.887 afirmativos; con 9.772 blancos y 17.851 nulos, el total coincide con 1.067.510 votantes. Estos cálculos aritméticos no sustituyen el cotejo con el acta firmada de la CNE.",
+    voters: 1067510,
+    categories: [
+      {
+        category: "Diputados nacionales",
+        emitted: 1067510,
+        affirmative: 1039887,
+        blank: 9772,
+        nullVotes: 17851,
+        partyVotes: [
+          { name: "Frente Tucumán Primero", votes: 526249 },
+          { name: "La Libertad Avanza", votes: 365024 },
+          { name: "Unidos por Tucumán", votes: 84085 },
+          { name: "Fuerza Republicana", votes: 22600 },
+          { name: "Frente de Izquierda y de Trabajadores - Unidad", votes: 17301 },
+          { name: "CREO", votes: 8537 },
+          { name: "Frente del Pueblo Unido", votes: 5973 },
+          { name: "Del Trabajo y del Pueblo", votes: 5593 },
+          { name: "Política para la Clase Obrera", votes: 4525 },
+        ],
+        partyVotesComplete: true,
+      },
+    ],
+  },
+];
