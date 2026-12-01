@@ -13,12 +13,12 @@ Primera entrega de interfaz ejecutable para el Centro de Análisis Electoral.
 
 ## Qué NO está terminado
 Esta entrega no es todavía el sistema electoral de producción:
-- No contiene datos electorales oficiales cargados.
+- La cobertura oficial es parcial: incorpora resultados presidenciales definitivos 2023 y metadatos de procesos 2025/2027; no equivale a una base completa de resultados por distrito y categoría.
 - No implementa reglas legales completas por categoría, distrito y elección.
 - La asignación D’Hondt es un ejemplo genérico y no debe usarse para inferir bancas reales.
 - No están implementados aún el panel de administración, la autenticación administrativa ni la base de datos operativa.
 - Firebase queda preparado para configuración, pero no está vinculado a un proyecto real.
-- Los módulos de Congreso, mapa, histórico y comparador son estructura visual inicial.
+- Los módulos de Congreso, mapa y comparador siguen en etapa de estructura; el histórico contiene resultados presidenciales 2023 y estados de cobertura para otros procesos.
 
 Los datos visibles son ficticios e ilustrativos. No son encuestas, resultados ni proyecciones.
 
@@ -50,7 +50,7 @@ El proyecto usa exportación estática (`out`) para reducir dependencias de func
 1. Modelo de datos oficial con fuente, fecha, validación y versión.
 2. Motor electoral argentino por normativa versionada: presidencial, Diputados, Senado y reglas provinciales.
 3. Pruebas unitarias y casos de control contra resultados oficiales.
-4. Importación de datasets y administración con autenticación y permisos.
+4. Importación de datasets oficiales por distrito y categoría, con controles de consistencia y administración con autenticación y permisos.
 5. Persistencia pública de datos validados y escenarios compartibles.
 6. Congreso, mapa y comparador con datos reales.
 
@@ -76,3 +76,26 @@ Para la elección presidencial 2023, los porcentajes se expresan sobre votos afi
 ### Segunda vuelta presidencial 2023
 
 Se incorpora como proceso independiente el balotaje del 19 de noviembre de 2023, con resultados definitivos nacionales de Javier Milei (14.554.560 votos; 55,65%) y Sergio Massa (11.598.720; 44,35%), más los totales de votos afirmativos, blancos, nulos, válidos y emitidos. La consolidación nacional se referencia a las actas definitivas de las Juntas Electorales Nacionales publicadas por la CNE; no se confunde con el escrutinio provisorio de la noche electoral.
+
+
+## Actualización de datos y calendario — 1 de diciembre de 2026
+
+La rama `feat/calendario-2027-y-datos-verificados` incorpora:
+
+- Calendario nacional 2027: 24 de octubre como fecha prevista por el artículo 53 del Código Electoral Nacional; la convocatoria formal sigue pendiente.
+- Estado de las PASO nacionales separado de la fecha general: su realización queda pendiente del trámite legislativo de la reforma electoral.
+- Primer registro de hitos provinciales de 2027 con estado documental diferenciado: decreto publicado, anuncio pendiente de formalización o fecha legal prevista.
+- Vínculos directos a los decretos oficiales de Neuquén (1860/2026) y Chubut (1872/2026), y al cronograma electoral oficial de Salta.
+- La CNE publica las actas de escrutinio definitivo 2025 para los 24 distritos. La consulta estadística por mesa/zona del sistema de escrutinio definitivo es una herramienta complementaria: el acta de cada Junta Electoral Nacional es el documento jurídicamente definitivo.
+- El dataset descargable de la DINE 2025 sigue siendo de escrutinio provisorio. No se utiliza para completar ni reemplazar cifras definitivas.
+
+**Pendiente de carga:** transcribir y validar las actas 2025 distrito por distrito y categoría por categoría; conciliar totales de votos, mesas y agrupaciones; incorporar metadatos de fuente, versión, fecha de captura y estado de validación. Hasta completar esa tarea, la interfaz informa cobertura pendiente en vez de mostrar totales no verificados.
+
+### Fuentes consultadas
+
+- CNE — [Actas de escrutinio definitivo, elecciones generales 2025](https://www.electoral.gov.ar/nuevo/paginas/btn/actas2025.php).
+- CNE — [Consulta estadística de escrutinios definitivos](https://www.padron.gob.ar/publica/index.php).
+- DINE — [Resultados provisionales 2025](https://datos.mininterior.gob.ar/dataset/elecciones_legislativas_2025).
+- Boletín Oficial de Neuquén — [Decreto 1860/2026](https://boficial.neuquen.gov.ar/LeyesDecretosDetalle?Id=426435).
+- Portal Electoral de Chubut — [Decreto 1872/2026](https://electoralchubut.gob.ar/wp-content/uploads/2026/11/DTO-1872.pdf).
+- Salta — [Cronograma electoral 2027](https://electoralsalta.gob.ar/informacion/2027/cronograma.pdf).
