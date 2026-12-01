@@ -22,10 +22,17 @@ export const partyRegistrySnapshot = {
   sourceUrl:"https://www.argentina.gob.ar/interior/observatorioelectoral/partidospoliticos",
   note:"El reconocimiento jurídico de un partido no equivale a integrar una alianza electoral. Las alianzas deben verificarse por distrito y proceso mediante las resoluciones de la Justicia Nacional Electoral.",
 };
+export const verifiedProvincialAuthorities = [
+  { jurisdiction:"Buenos Aires", office:"Gobernador", name:"Axel Kicillof", checkedAt:"2026-12-01", source:"https://mapadelestado.gba.gob.ar/autoridades/autoridades" },
+  { jurisdiction:"Corrientes", office:"Gobernador", name:"Juan Pablo Valdés", checkedAt:"2026-12-01", source:"https://www.corrientes.gob.ar/gobernador" },
+  { jurisdiction:"Chaco", office:"Gobernador", name:"Leandro Zdero", checkedAt:"2026-12-01", source:"https://www.chaco.gov.ar/" },
+  { jurisdiction:"Río Negro", office:"Gobernador", name:"Alberto Weretilneck", checkedAt:"2026-12-01", source:"https://rionegro.gov.ar/" },
+];
 export const provincialAuthoritiesStatus = {
   jurisdictions:24,
-  status:"Directorio provincial en construcción",
-  note:"No se completa la nómina de gobernadores con fuentes secundarias sin validación individual. Cada autoridad se publicará con cargo, período, sitio oficial y fecha de verificación.",
+  verified:verifiedProvincialAuthorities.length,
+  status:"Verificación parcial con fuentes oficiales provinciales",
+  note:"Se publican únicamente autoridades contrastadas en portales oficiales de sus gobiernos. Las demás jurisdicciones permanecen pendientes de verificación individual; no se completan con fuentes secundarias.",
 };
 export const mapCoverage = {
   jurisdictions:24,
