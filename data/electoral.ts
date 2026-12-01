@@ -61,6 +61,14 @@ export const officialSources = [
     status: "Fuente oficial · datos provisorios",
   },
   {
+    id: "decreto-335-2025",
+    name: "Decreto 335/2025 — Convocatoria y distribución de cargos",
+    institution: "Poder Ejecutivo Nacional · Boletín Oficial",
+    url: "https://www.argentina.gob.ar/normativa/nacional/decreto-335-2025-412945/texto",
+    scope: "Fecha de elección y bancas de Diputados y Senado sometidas a renovación por distrito.",
+    status: "Normativa oficial",
+  },
+  {
     id: "cne-2023-def",
     name: "Cámara Nacional Electoral — Actas definitivas 2023",
     institution: "Poder Judicial de la Nación",
