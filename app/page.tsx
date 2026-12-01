@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { election2027Status, electionRecords, jurisdictions, officialSources, presidential2023, presidentialRunoff2023 } from "../data/electoral";
+import { election2027Calendar, election2027Status, electionRecords, jurisdictions, officialSources, presidential2023, presidentialRunoff2023 } from "../data/electoral";
 
 type Force = { name: string; color: string; pct: number };
 type SavedScenario = { name: string; forces: Force[]; seats: number; createdAt: string };
@@ -96,7 +96,7 @@ export default function Home() {
         <div className="page-heading"><div><h1>{active}</h1><p>{descriptions[active]}</p></div><div className="edition">EDICIÓN DIGITAL <b>2027</b></div></div>
         <div className="integrity-banner"><span className="integrity-icon">i</span><p><b>Transparencia de datos.</b> Esta plataforma distingue información oficial, datos pendientes de validación y escenarios hipotéticos. Las cifras de demostración no representan encuestas ni resultados reales.</p></div>
         {active==="Panorama nacional"||active==="Simulador electoral" ? <>
-          <div className="metric-grid"><Metric value="24" label="Jurisdicciones"/><Metric value="2" label="Cámaras nacionales"/><Metric value="2023—2025" label="Procesos documentados"/><Metric value="1" label="Elección con cifras definitivas cargadas"/></div>
+          <div className="metric-grid"><Metric value="24" label="Jurisdicciones"/><Metric value="2" label="Cámaras nacionales"/><Metric value="2023—2025" label="Procesos documentados"/><Metric value="2" label="Etapas presidenciales 2023 con cifras definitivas"/></div>
           <div className="section-intro"><div><span className="section-index">01 / LABORATORIO ELECTORAL</span><h2>{active==="Panorama nacional"?"Explorador de escenarios":"Constructor de escenarios"}</h2><p>Modificá los supuestos y observá una distribución matemática ilustrativa.</p></div><span className="demo-pill">MODO DEMOSTRACIÓN</span></div>
           <div className="simulator-grid">
             <Panel title="Parámetros del escenario" tag="CONFIGURACIÓN">
