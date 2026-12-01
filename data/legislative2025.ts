@@ -2,7 +2,7 @@ export type Legislative2025District = {
   jurisdiction: string;
   deputies: number;
   senators: number;
-  actaStatus: "published-pending-transcription" | "transcribed-primary-source-validated";
+  actaStatus: "published-pending-transcription" | "transcribed-primary-source-validated" | "transcribed-primary-source-review-required";
   sourceUrl: string;
 };
 
@@ -29,7 +29,7 @@ export const legislative2025Districts: Legislative2025District[] = [
   { jurisdiction: "San Juan", deputies: 3, senators: 0, actaStatus: "published-pending-transcription", sourceUrl: cneActasUrl },
   { jurisdiction: "San Luis", deputies: 3, senators: 0, actaStatus: "published-pending-transcription", sourceUrl: cneActasUrl },
   { jurisdiction: "Santa Cruz", deputies: 3, senators: 0, actaStatus: "published-pending-transcription", sourceUrl: cneActasUrl },
-  { jurisdiction: "Santa Fe", deputies: 9, senators: 0, actaStatus: "published-pending-transcription", sourceUrl: cneActasUrl },
+  { jurisdiction: "Santa Fe", deputies: 9, senators: 0, actaStatus: "transcribed-primary-source-review-required", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/SANTA%20FE.pdf" },
   { jurisdiction: "Santiago del Estero", deputies: 3, senators: 3, actaStatus: "published-pending-transcription", sourceUrl: cneActasUrl },
   { jurisdiction: "Tierra del Fuego, Antártida e Islas del Atlántico Sur", deputies: 2, senators: 3, actaStatus: "published-pending-transcription", sourceUrl: cneActasUrl },
   { jurisdiction: "Tucumán", deputies: 4, senators: 0, actaStatus: "published-pending-transcription", sourceUrl: cneActasUrl },
@@ -50,5 +50,5 @@ export const legislative2025DataStatus = {
   legalSourceUrl: "https://www.argentina.gob.ar/normativa/nacional/decreto-335-2025-412945/texto",
   officialActasPublished: true,
   structuredResultsTranscribed: false,
-  note: "La matriz documenta cargos sometidos a renovación según el Decreto 335/2025. Entre Ríos ya cuenta con una transcripción de resultados definitivos y controles de conciliación; los otros 23 distritos siguen pendientes. Las actas deben procesarse y validarse distrito por distrito antes de cargar cifras.",
+  note: "La matriz documenta cargos sometidos a renovación según el Decreto 335/2025. Entre Ríos cuenta con una transcripción conciliada; Santa Fe tiene una transcripción parcial con una discrepancia interna del acta que requiere revisión; los otros 22 distritos siguen pendientes. Las actas deben procesarse y validarse distrito por distrito antes de cargar cifras.",
 };
