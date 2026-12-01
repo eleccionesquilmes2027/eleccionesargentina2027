@@ -173,3 +173,10 @@ Se incorporan las actas definitivas de ambas jurisdicciones, con los resultados 
 - **Chaco — Acta N.º 11 (31/10/2025):** 1.015.299 electores, 662.409 votantes (65,24%), 2.979 mesas. Senado: 636.663 afirmativos, 14.580 blancos y 11.166 nulos. Diputados: 584.643 afirmativos, 68.353 blancos y 9.413 nulos. Las diez agrupaciones de cada categoría concilian exactamente con sus afirmativos y ambas categorías cierran en 662.409 emitidos.
 
 Ambos distritos quedan en estado transcripto y conciliado, con enlace a sus actas primarias.
+
+### Nuevas transcripciones conciliadas: Catamarca y Chubut
+
+- **Catamarca — Acta N.º 17 (03/11/2025):** 348.002 electores, 235.296 votantes (67,61%), 1.470 mesas. Diputados: 220.737 afirmativos, 7.991 blancos y 6.568 nulos. Las nueve agrupaciones concilian exactamente con los afirmativos y el total emitido.
+- **Chubut — Acta N.º 05/2025 (04/11/2025):** 487.984 electores, 341.614 votantes (70,01%), 1.452 mesas. Diputados: 318.660 afirmativos, 8.391 blancos y 14.563 nulos. Las ocho agrupaciones concilian exactamente. El acta detalla 138 votos recurridos válidos y 14 impugnados válidos, incluidos dentro de los afirmativos y no sumados nuevamente.
+
+Ambas transcripciones quedan conciliadas contra sus actas originales.
