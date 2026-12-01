@@ -142,3 +142,13 @@ No se corrige silenciosamente la cifra del acta ni se oculta la discrepancia. An
 ### Inventario de actas oficiales por distrito — actualización
 
 Se enlazaron individualmente los 24 PDF de actas de escrutinio definitivo publicados por la Cámara Nacional Electoral. El enlace de cada jurisdicción apunta al documento original de su Junta Electoral Nacional. Esto completa el inventario documental, no la transcripción de resultados: Entre Ríos permanece conciliada, Santa Fe queda en revisión por una discrepancia del total afirmativo y los otros 22 distritos están pendientes de transcripción.
+
+### Nuevas transcripciones: Córdoba, Jujuy y Neuquén
+
+Se agregan las actas definitivas de Córdoba (03/11/2025), Jujuy (30/10/2025) y Neuquén (04/11/2025), con votos por agrupación y controles de conciliación.
+
+- **Córdoba:** Diputados; 2.036.177 emitidos, 1.953.503 afirmativos, 29.904 blancos y 52.770 nulos. Las 18 agrupaciones suman exactamente los afirmativos. El cuerpo del PDF dice Acta 21, aunque el título del archivo publicado por CNE la rotula Acta 22; queda anotado.
+- **Jujuy:** Diputados; 426.235 emitidos, 408.817 afirmativos, 4.415 blancos y 13.003 nulos. Las siete agrupaciones suman exactamente los afirmativos.
+- **Neuquén:** Diputados y Senado; las agrupaciones y totales de cada categoría concilian. El encabezado del acta informa 438.793 votantes, pero ambas categorías consignan 438.824 votos emitidos: diferencia de 31. Se conserva el dato del encabezado y queda marcado para revisión.
+
+La cobertura estructurada pasa a cinco distritos: tres transcripciones conciliadas nuevas/anteriores (Entre Ríos, Córdoba y Jujuy) más Neuquén y Santa Fe en revisión. Los 19 distritos restantes siguen pendientes.
