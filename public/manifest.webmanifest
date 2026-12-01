@@ -1,0 +1,17 @@
+{
+  "name": "Elecciones Argentina 2027",
+  "short_name": "Elecciones 2027",
+  "description": "Plataforma independiente de análisis electoral e institucional de Argentina.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#eaf7fd",
+  "theme_color": "#8bd3f4",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
