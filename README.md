@@ -180,3 +180,14 @@ Ambos distritos quedan en estado transcripto y conciliado, con enlace a sus acta
 - **Chubut — Acta N.º 05/2025 (04/11/2025):** 487.984 electores, 341.614 votantes (70,01%), 1.452 mesas. Diputados: 318.660 afirmativos, 8.391 blancos y 14.563 nulos. Las ocho agrupaciones concilian exactamente. El acta detalla 138 votos recurridos válidos y 14 impugnados válidos, incluidos dentro de los afirmativos y no sumados nuevamente.
 
 Ambas transcripciones quedan conciliadas contra sus actas originales.
+
+### Nueva tanda de actas: Formosa, La Pampa, La Rioja y Mendoza
+
+Se incorporan cuatro actas nacionales definitivas, con transcripción por agrupación y controles:
+
+- **Formosa — Acta 25 (18/11/2025):** 495.483 electores, 335.282 votantes (67,67%), 1.512 mesas ordinarias. Diputados: 327.855 afirmativos, 3.343 blancos y 4.084 nulos. Cinco agrupaciones; conciliación exacta.
+- **La Pampa — Acta Ocho (30/10/2025):** 306.139 electores, 209.377 votantes (68,39%), 915 mesas ordinarias. Diputados: 202.761 afirmativos, 2.595 blancos y 4.021 nulos. Cinco agrupaciones; conciliación exacta.
+- **La Rioja — Acta Catorce (30/10/2025):** 310.504 electores, 216.852 votantes (69,84%), 1.324 mesas. Diputados: el acta informa 208.354 afirmativos; la suma de las siete agrupaciones transcritas es 208.358. La diferencia es de cuatro votos; se conserva el total del acta y queda en revisión.
+- **Mendoza — Acta 22 (05/11/2025):** 1.555.582 electores, 1.067.366 votantes (68,65%), 4.445 mesas ordinarias. Diputados: 1.009.980 afirmativos, 26.099 blancos y 31.287 nulos. Ocho agrupaciones; conciliación exacta.
+
+Las cantidades de mesas indicadas son las ordinarias informadas en el acta; los cómputos incorporan separadamente los resultados de electores privados de libertad y residentes en el exterior cuando así lo señala la Junta.
