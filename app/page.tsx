@@ -39,6 +39,10 @@ const descriptions: Record<string,string> = {
   "Administración":"Gestión controlada de datos, fuentes, usuarios y auditoría."
 };
 const fmt = (n:number) => new Intl.NumberFormat("es-AR",{maximumFractionDigits:1}).format(n);
+function allocateSenate(forces:Force[]) {
+  const ranked=[...forces].sort((a,b)=>b.pct-a.pct);
+  return forces.map(f=>({...f,seats:ranked[0]?.name===f.name?2:ranked[1]?.name===f.name?1:0})).filter(f=>f.seats>0).sort((a,b)=>b.seats-a.seats);
+}
 function allocate(forces:Force[], seats:number, electorate:number, turnout:number) {
   const validVotes = electorate * turnout / 100;
   const eligible = forces.map(f=>({...f,votes:Math.round(validVotes*f.pct/100)})).filter(f=>f.votes >= electorate*0.03);
@@ -59,6 +63,7 @@ export default function Home() {
   const [forces,setForces] = useState(initial);
   const [seats,setSeats] = useState(35);
   const [electorate,setElectorate] = useState(1000000);
+  const [mode,setMode] = useState("Diputados");
   const [turnout,setTurnout] = useState(75);
   const [scenario,setScenario] = useState("Escenario de trabajo");
   const [notice,setNotice] = useState("");
@@ -66,7 +71,8 @@ export default function Home() {
   const [filter,setFilter] = useState("");
   const [comparison,setComparison] = useState(["Escenario base","Alternativo"]);
   const total = forces.reduce((sum,f)=>sum+f.pct,0);
-  const allocation = useMemo(()=>allocate(forces,seats,electorate,turnout),[forces,seats,electorate,turnout]);
+  const effectiveSeats = mode==="Senado" ? 3 : seats;
+  const allocation = useMemo(()=>mode==="Senado"?allocateSenate(forces):allocate(forces,seats,electorate,turnout),[forces,mode,seats,electorate,turnout]);
   const valid = Math.abs(total-100)<0.001;
   const changeForce = (name:string,value:number) => {
     setForces(current=>current.map(f=>f.name===name?{...f,pct:Math.max(0,Math.min(100,Number.isFinite(value)?value:0))}:f));
@@ -105,21 +111,24 @@ export default function Home() {
           <div className="simulator-grid">
             <Panel title="Parámetros del escenario" tag="CONFIGURACIÓN">
               <label className="field-label" htmlFor="scenario-name">Nombre del escenario</label><input id="scenario-name" className="text-input" value={scenario} onChange={e=>setScenario(e.target.value)}/>
+              <div className="subsection-title">Tipo de elección <span>REGLAS NACIONALES</span></div>
+              <label className="field-label" htmlFor="election-mode">Cámara / categoría</label><select id="election-mode" className="text-input" value={mode} onChange={e=>setMode(e.target.value)}><option>Diputados</option><option>Senado</option></select>
               <div className="subsection-title">Parámetros del distrito <span>REGLAS NACIONALES</span></div>
               <label className="field-label" htmlFor="electorate">Electores inscriptos en el padrón</label><input id="electorate" className="text-input" type="number" min="1" value={electorate} onChange={e=>setElectorate(Math.max(1,Number(e.target.value)||1))}/>
               <label className="field-label" htmlFor="turnout">Participación estimada (%)</label><input id="turnout" className="text-input" type="number" min="0" max="100" step="0.1" value={turnout} onChange={e=>setTurnout(Math.max(0,Math.min(100,Number(e.target.value)||0)))}/>
               <div className="subsection-title">Intención de voto hipotética <span>PORCENTAJE</span></div>
               {forces.map(force=><div className="force-row" key={force.name}><span className="force-name"><i style={{background:force.color}}/>{force.name}</span><input aria-label={"Porcentaje de "+force.name} type="number" min="0" max="100" step="0.1" value={force.pct} onChange={e=>changeForce(force.name,Number(e.target.value))}/><b>%</b></div>)}
               <div className="total-line"><span>Total ingresado</span><strong className={valid?"good":"warning"}>{fmt(total)}%</strong></div>
-              <div className="seat-control"><div><span className="field-label">Bancas a distribuir</span><strong>{seats}</strong></div><input aria-label="Cantidad de bancas" type="range" min="5" max="127" value={seats} onChange={e=>setSeats(Number(e.target.value))}/><div className="range-labels"><span>5</span><span>127</span></div></div>
+              {mode==="Diputados"?<div className="seat-control"><div><span className="field-label">Bancas a distribuir</span><strong>{seats}</strong></div><input aria-label="Cantidad de bancas" type="range" min="1" max="70" value={seats} onChange={e=>setSeats(Number(e.target.value))}/><div className="range-labels"><span>1</span><span>70</span></div></div>:<p className="method-note">Senado: tres bancas por distrito; dos para la lista más votada y una para la segunda.</p>}
               <div className="button-row"><button className="primary-button" onClick={saveScenario}>Guardar escenario</button><button className="outline-button" onClick={exportScenario}>Exportar JSON ↓</button></div>
               {notice&&<p className="inline-notice" role="status">{notice}</p>}
             </Panel>
             <div className="results-column">
               <Panel title="Distribución de votos" tag="COMPOSICIÓN"><div className="stacked-bar">{forces.map(f=><i key={f.name} style={{width:Math.max(0,f.pct)+"%",background:f.color}} title={f.name+" "+fmt(f.pct)+"%"}/>)}</div>{forces.map(f=><div className="legend-row" key={f.name}><span><i style={{background:f.color}}/>{f.name}</span><b>{fmt(f.pct)}%</b></div>)}</Panel>
-              <Panel title="Asignación de bancas" tag="D’HONDT · ILUSTRATIVO"><div className="seat-total"><strong>{seats}</strong><span>bancas simuladas</span></div><p className="method-note">Piso legal aplicado: 3% del padrón del distrito ({fmt(electorate*0.03)} electores). Votos válidos estimados según participación: {fmt(electorate*turnout/100)}.</p>{allocation.map(f=><div className="allocation-row" key={f.name}><span className="allocation-name"><i style={{background:f.color}}/>{f.name}</span><div className="allocation-track"><i style={{width:(f.seats/seats*100)+"%",background:f.color}}/></div><b>{f.seats}</b></div>)}<p className="method-note">Asignación D’Hondt aplicada sobre votos estimados, dentro de los supuestos ingresados. El número de bancas debe corresponder al distrito seleccionado; este prototipo no reemplaza el escrutinio oficial ni incorpora todavía todas las particularidades de listas y alianzas.</p></Panel>
+              <Panel title="Asignación de bancas" tag="D’HONDT · ILUSTRATIVO"><div className="seat-total"><strong>{effectiveSeats}</strong><span>bancas simuladas</span></div>{mode==="Diputados"?<p className="method-note">Piso legal aplicado: 3% del padrón del distrito ({fmt(electorate*0.03)} electores). Votos válidos estimados según participación: {fmt(electorate*turnout/100)}.</p>:<p className="method-note">Regla del Senado aplicada: 2 bancas para la primera fuerza y 1 para la segunda.</p>}{allocation.map(f=><div className="allocation-row" key={f.name}><span className="allocation-name"><i style={{background:f.color}}/>{f.name}</span><div className="allocation-track"><i style={{width:(f.seats/effectiveSeats*100)+"%",background:f.color}}/></div><b>{f.seats}</b></div>)}<p className="method-note">En Diputados se aplica D’Hondt y el piso del 3% del padrón; en Senado, el reparto constitucional 2–1. Los porcentajes ingresados son hipotéticos. El simulador todavía requiere seleccionar el distrito y cargar su cantidad oficial de bancas y padrón para representar un caso real.</p></Panel>
             </div>
           </div>
+          <Panel title="Reglas presidenciales" tag="CONSTITUCIÓN NACIONAL"><p className="body-copy">Una fórmula gana en primera vuelta si supera el 45% de los votos afirmativos, o si obtiene al menos el 40% y aventaja por más de 10 puntos a la segunda. Si no se cumple ninguna condición, compiten las dos fórmulas más votadas en balotaje.</p><p className="method-note">Reglas legislativas y presidenciales documentadas según la Dirección Nacional Electoral. El simulador presidencial completo (primera vuelta y balotaje) queda como siguiente submódulo.</p><a className="source-link" href={electoralRules.sources[0]} target="_blank" rel="noreferrer">Consultar reglas oficiales del sistema electoral ↗</a></Panel>
         </> : <Module active={active} jurisdiction={jurisdiction} setJurisdiction={setJurisdiction} filter={filter} setFilter={setFilter} comparison={comparison} setComparison={setComparison}/>}
         <section className="principles"><div><span>01</span><b>Datos trazables</b><p>Fuente, fecha de captura y estado de validación.</p></div><div><span>02</span><b>Integridad informativa</b><p>Separación entre hechos y simulaciones.</p></div><div><span>03</span><b>Metodología abierta</b><p>Cálculos documentados y reproducibles.</p></div></section>
         <footer className="footer"><img src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027" /><span>Plataforma independiente · Información pública</span><span>Prototipo 0.3.0</span></footer>
