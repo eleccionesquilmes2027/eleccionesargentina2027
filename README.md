@@ -224,3 +224,23 @@ Se incorporó un conjunto separado `legislative2025UnverifiedFigures` en `data/l
 - **Tucumán:** se agregan las nueve agrupaciones de Diputados, 1.039.887 afirmativos, 9.772 blancos y 17.851 nulos. La suma aritmética cierra en 1.067.510 votantes, pero no se cotejó contra el acta de la CNE.
 
 Los tres distritos conservan `published-pending-transcription` en la matriz oficial. El nuevo conjunto tiene una marca explícita `not-cross-checked-with-cne` y está separado de los resultados transcritos desde actas primarias.
+
+## Congreso Nacional — composición parlamentaria al 1/12/2026
+
+El módulo **Congreso Nacional** presenta la composición por bloques de ambas cámaras a partir de los listados institucionales consultados el 1 de diciembre de 2026:
+
+- Diputados: 257 bancas, quórum de 129 y distribución de integrantes por bloque publicada por la Honorable Cámara de Diputados.
+- Senado: 72 bancas, quórum de 37 y distribución de integrantes por bloque publicada por el Honorable Senado.
+- Búsqueda de bloques, cantidad de bancas y proporción sobre el total de cada cámara.
+- Enlaces a nóminas oficiales, datos abiertos y estadísticas de votaciones.
+- Separación explícita entre bloques parlamentarios actuales y resultados electorales de 2025.
+
+**Importante:** la composición por bloques es una fotografía temporal, no una proyección ni una atribución automática de bancas por resultado electoral. Los bloques pueden cambiar durante los mandatos. Para verificaciones posteriores se deben consultar los listados oficiales enlazados en la interfaz.
+
+Fuentes:
+- [HCDN — Diputados por bloque](https://www.hcdn.gob.ar/diputados/diputados-por-bloque.html).
+- [HCDN — Nómina de diputados](https://www.hcdn.gob.ar/diputados/).
+- [HCDN — Datos abiertos de bloques e integración](https://datos.hcdn.gob.ar/dataset/bloques-interbloques-integracion).
+- [Senado — Senadores por bloque](https://www.senado.gob.ar/senadores/listados/agrupados-por-bloques).
+- [Senado — Nómina de senadores](https://www.senado.gob.ar/senadores/listados/listaSenadoRes).
+- [Decreto 335/2025](https://www.argentina.gob.ar/normativa/nacional/decreto-335-2025-412945/texto).
