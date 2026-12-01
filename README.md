@@ -158,3 +158,9 @@ La cobertura estructurada pasa a cinco distritos: tres transcripciones conciliad
 Se incorpora el Acta N.º 20 de la Junta Electoral Nacional de San Luis (30/10/2025), categoría Diputados nacionales. El documento informa 276.942 votos emitidos, 260.110 afirmativos, 5.954 blancos y 10.878 nulos. Las seis agrupaciones transcritas suman exactamente los afirmativos.
 
 El acta indica que el cómputo ya incluye los votos de electores privados de libertad y residentes en el exterior. No informa en el cuadro consultado electores habilitados, votantes ni cantidad de mesas; esos campos quedan como “s/d”, no como cero ni como estimaciones.
+
+### Quinta transcripción distrital: Corrientes (en revisión)
+
+Se incorpora el Acta N.º 16 de la Junta Electoral Nacional de Corrientes (03/10/2025), categoría Diputados nacionales. Informa 651.679 electores, 570.925 votantes y 59,99% de participación. Las cinco agrupaciones suman 548.814 votos; blancos 8.111 y nulos 14.000.
+
+**Discrepancia del acta:** el total afirmativo impreso es 556.925, exactamente 8.111 más que la suma de las agrupaciones, y la diferencia coincide con los votos en blanco. La suma de agrupaciones + blancos + nulos sí coincide con los 570.925 emitidos. Se guarda el total impreso por separado y Corrientes queda en revisión, igual que Santa Fe, hasta obtener aclaración documental.
