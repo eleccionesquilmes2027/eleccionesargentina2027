@@ -6,11 +6,11 @@ import { election2027Status, electionRecords, jurisdictions, officialSources, pr
 type Force = { name: string; color: string; pct: number };
 type SavedScenario = { name: string; forces: Force[]; seats: number; createdAt: string };
 const initial: Force[] = [
-  { name: "Fuerza Federal", color: "#315b8a", pct: 38 },
-  { name: "Unión Nacional", color: "#9b7a56", pct: 29 },
-  { name: "Frente Popular", color: "#478477", pct: 18 },
-  { name: "Provincias Unidas", color: "#bd9250", pct: 9 },
-  { name: "Otras fuerzas", color: "#8993a2", pct: 6 },
+  { name: "Lista hipotética A", color: "#315b8a", pct: 38 },
+  { name: "Lista hipotética B", color: "#9b7a56", pct: 29 },
+  { name: "Lista hipotética C", color: "#478477", pct: 18 },
+  { name: "Lista hipotética D", color: "#bd9250", pct: 9 },
+  { name: "Otras listas", color: "#8993a2", pct: 6 },
 ];
 const groups = [
   ["INICIO", "Panorama nacional", "Actualidad", "Mapa político"],
