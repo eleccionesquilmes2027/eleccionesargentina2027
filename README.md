@@ -116,3 +116,14 @@ Fuentes:
 - [Decreto 335/2025 — texto oficial](https://www.argentina.gob.ar/normativa/nacional/decreto-335-2025-412945/texto).
 - [CNE — Actas definitivas de las elecciones generales 2025](https://www.electoral.gov.ar/nuevo/paginas/btn/actas2025.php).
 - [CNE — Consulta estadística de escrutinios definitivos y condiciones de uso](https://www.padron.gob.ar/publica/index.php).
+
+### Primera transcripción de resultados definitivos 2025
+
+Se incorpora `data/legislative2025Results.ts` con los resultados de Diputados y Senadores de Entre Ríos, transcritos del Acta N.º 229 de la Junta Electoral Nacional (11/11/2025). La interfaz muestra votos por agrupación, afirmativos, blancos, nulos, emitidos, participación y controles de conciliación.
+
+- La suma de votos por agrupación coincide con los votos afirmativos en ambas categorías.
+- Afirmativos + blancos + nulos coincide con el total de votos emitidos en ambas categorías.
+- Los votos recurridos declarados válidos se informan como subconjunto de los afirmativos; los votos de identidad impugnada declarados nulos, como subconjunto de los nulos. No se vuelven a sumar.
+- La cobertura sigue siendo parcial: Entre Ríos es el primer distrito transcripto. Los otros 23 distritos continúan pendientes y no se interpretan como cero.
+
+Fuente primaria: [Acta N.º 229 — Junta Electoral Nacional, Entre Ríos](https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/ENTRE%20RIOS.pdf).
