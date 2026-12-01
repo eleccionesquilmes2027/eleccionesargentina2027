@@ -11,9 +11,9 @@ const cneActasUrl = "https://www.electoral.gov.ar/nuevo/paginas/btn/actas2025.ph
 export const legislative2025Districts: Legislative2025District[] = [
   { jurisdiction: "Buenos Aires", deputies: 35, senators: 0, actaStatus: "transcribed-primary-source-validated", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/BUENOS%20AIRES.pdf" },
   { jurisdiction: "Ciudad Autónoma de Buenos Aires", deputies: 13, senators: 3, actaStatus: "published-pending-transcription", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/CAPITAL%20FEDERAL.pdf" },
-  { jurisdiction: "Catamarca", deputies: 3, senators: 0, actaStatus: "published-pending-transcription", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/CATAMARCA.pdf" },
+  { jurisdiction: "Catamarca", deputies: 3, senators: 0, actaStatus: "transcribed-primary-source-validated", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/CATAMARCA.pdf" },
   { jurisdiction: "Chaco", deputies: 4, senators: 3, actaStatus: "transcribed-primary-source-validated", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/CHACO.pdf" },
-  { jurisdiction: "Chubut", deputies: 2, senators: 0, actaStatus: "published-pending-transcription", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/CHUBUT.pdf" },
+  { jurisdiction: "Chubut", deputies: 2, senators: 0, actaStatus: "transcribed-primary-source-validated", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/CHUBUT.pdf" },
   { jurisdiction: "Córdoba", deputies: 9, senators: 0, actaStatus: "transcribed-primary-source-validated", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/CORDOBA.pdf" },
   { jurisdiction: "Corrientes", deputies: 3, senators: 0, actaStatus: "transcribed-primary-source-review-required", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/CORRIENTES.pdf" },
   { jurisdiction: "Entre Ríos", deputies: 5, senators: 3, actaStatus: "transcribed-primary-source-validated", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/ENTRE%20RIOS.pdf" },
@@ -50,5 +50,5 @@ export const legislative2025DataStatus = {
   legalSourceUrl: "https://www.argentina.gob.ar/normativa/nacional/decreto-335-2025-412945/texto",
   officialActasPublished: true,
   structuredResultsTranscribed: "partial",
-  note: "La matriz documenta cargos sometidos a renovación según el Decreto 335/2025. Las 24 actas distritales tienen enlace directo a la fuente primaria. Buenos Aires, Chaco, Entre Ríos, Córdoba, Jujuy y San Luis cuentan con transcripciones conciliadas; Corrientes, Santa Fe y Neuquén tienen transcripciones con discrepancias documentales que requieren revisión; los otros 15 distritos siguen pendientes de transcripción. Las actas deben procesarse y validarse distrito por distrito antes de cargar cifras.",
+  note: "La matriz documenta cargos sometidos a renovación según el Decreto 335/2025. Las 24 actas distritales tienen enlace directo a la fuente primaria. Buenos Aires, Catamarca, Chaco, Chubut, Entre Ríos, Córdoba, Jujuy y San Luis cuentan con transcripciones conciliadas; Corrientes, Santa Fe y Neuquén tienen transcripciones con discrepancias documentales que requieren revisión; los otros 13 distritos siguen pendientes de transcripción. Las actas deben procesarse y validarse distrito por distrito antes de cargar cifras.",
 };
