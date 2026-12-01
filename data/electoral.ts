@@ -120,3 +120,24 @@ export const election2027Status = {
   status: "Sin cronograma oficial incorporado",
   note: "No se publican fecha, candidaturas, alianzas ni encuestas como datos confirmados hasta contar con convocatoria y documentación oficial.",
 };
+
+
+export const presidentialRunoff2023 = {
+  electionDate: "19 de noviembre de 2023",
+  category: "Presidente y vicepresidente de la Nación · segunda vuelta",
+  scrutiny: "Definitivo",
+  participation: 76.32,
+  votes: [
+    { name: "La Libertad Avanza — Javier Milei / Victoria Villarruel", votes: 14554560, affirmativePct: 55.65 },
+    { name: "Unión por la Patria — Sergio Massa / Agustín Rossi", votes: 11598720, affirmativePct: 44.35 },
+  ],
+  totals: {
+    affirmative: 26153280,
+    blank: 417574,
+    valid: 26570854,
+    null: 450746,
+    emitted: 27021600,
+  },
+  sourceUrl: "https://www.electoral.gov.ar/nuevo/paginas/btn/actas2023.php",
+  note: "Escrutinio definitivo consolidado a partir de las actas de las 24 Juntas Electorales Nacionales. Porcentajes sobre votos afirmativos. Los totales nacionales incluyen los sufragios computados en las actas definitivas; participación publicada: 76,32%.",
+};
