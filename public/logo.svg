@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220">
+<rect width="640" height="220" rx="18" fill="#fff"/>
+<g transform="translate(12 8) scale(.40)">
+<g fill="#e6b64e" stroke="#b98425" stroke-width="5">
+<circle cx="256" cy="145" r="52"/>
+<path d="M256 53v25m0 134v25m92-92h-25m-134 0h-25m157-65-18 18m-94 94-18 18m130 0-18-18m-94-94-18-18" stroke-linecap="round"/>
+</g>
+<path d="M175 260h162l-14 112H189z" fill="#d8efff" stroke="#2379b8" stroke-width="12" stroke-linejoin="round"/>
+<path d="M190 260h132l-14 27H204z" fill="#fff"/>
+<path d="M226 243l31-42 31 42" fill="#fff" stroke="#2379b8" stroke-width="10" stroke-linejoin="round"/>
+<path d="M242 238h30v25h-30z" fill="#75bce8"/>
+<path d="M203 304h106" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+<path d="M210 337h92" stroke="#75bce8" stroke-width="10" stroke-linecap="round"/>
+</svg>
+</g>
+<g transform="translate(0 0)">
+<circle cx="104" cy="68" r="28" fill="#e6b64e" stroke="#b98425" stroke-width="3"/>
+<path d="M104 20v14m0 68v14m48-48h-14m-68 0H56m82-34-10 10m-48 48-10 10m68 0-10-10m-48-48-10-10" stroke="#b98425" stroke-width="4" stroke-linecap="round"/>
+<path d="M36 126c26-20 48-20 74 0s48 20 74 0 33-19 33-19v37c-20 16-40 16-60 0s-47-20-71 0-38 16-50 5z" fill="#75bce8"/>
+<path d="M62 112h84l-8 62H70z" fill="#d8efff" stroke="#2379b8" stroke-width="6"/>
+<path d="M78 112l26-32 26 32" fill="#fff" stroke="#2379b8" stroke-width="6" stroke-linejoin="round"/>
+</g>
+<text x="235" y="92" font-family="Arial,sans-serif" font-size="35" font-weight="800" fill="#173b60">ELECCIONES</text>
+<text x="235" y="137" font-family="Arial,sans-serif" font-size="35" font-weight="800" fill="#58a9dc">ARGENTINA 2027</text>
+<path d="M235 155h345" stroke="#e6b64e" stroke-width="3"/>
+<text x="235" y="181" font-family="Arial,sans-serif" font-size="12" letter-spacing="3" fill="#55718b">DEMOCRACIA · PARTICIPACIÓN · FUTURO</text>
+</svg>
