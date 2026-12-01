@@ -71,3 +71,8 @@ La rama `feat/datos-electorales-verificados` incorpora un primer conjunto estruc
 **Criterio de publicación:** los resultados de 2025 tienen actas definitivas disponibles en la CNE, pero su transcripción y control de consistencia por distrito todavía están pendientes. El dataset DINE 2025 es de escrutinio provisorio y se mantiene identificado como tal. Los módulos no deben mezclar provisorios y definitivos ni tratar datos pendientes como cifras verificadas.
 
 Para la elección presidencial 2023, los porcentajes se expresan sobre votos afirmativos. La ficha identifica el escrutinio como definitivo y enlaza el portal oficial de actas de la CNE.
+
+
+### Segunda vuelta presidencial 2023
+
+Se incorpora como proceso independiente el balotaje del 19 de noviembre de 2023, con resultados definitivos nacionales de Javier Milei (14.554.560 votos; 55,65%) y Sergio Massa (11.598.720; 44,35%), más los totales de votos afirmativos, blancos, nulos, válidos y emitidos. La consolidación nacional se referencia a las actas definitivas de las Juntas Electorales Nacionales publicadas por la CNE; no se confunde con el escrutinio provisorio de la noche electoral.
