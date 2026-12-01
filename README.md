@@ -1,24 +1,58 @@
-# ARGENTINA 2027 — Boceto integral 0.2.0
+# ARGENTINA 2027 — Boceto funcional 0.1.0
 
-Prototipo responsive con navegación por los módulos de panorama, actualidad, mapa político, elecciones, histórico electoral, simulador, comparador, Congreso, partidos y alianzas, gobiernos, economía y fiscal, encuestas, análisis con IA, fuentes y administración.
+Primera entrega de interfaz ejecutable para el Centro de Análisis Electoral.
 
-## Funciona
-- Navegación entre módulos.
-- Simulador con porcentajes editables y asignación ilustrativa D’Hondt.
-- Guardado local de escenarios y exportación JSON.
-- Selector de jurisdicciones y filtros básicos.
-- Estructura de fichas, tablas y paneles por módulo.
+## Qué funciona en esta versión
+- Interfaz responsive con navegación entre módulos.
+- Simulador demostrativo editable.
+- Ajuste de porcentajes y magnitud de bancas.
+- Asignación ilustrativa D’Hondt.
+- Guardado de escenario en el almacenamiento local del navegador.
+- Exportación e importación manual del escenario mediante JSON (exportación implementada).
+- Configuración inicial de Firebase, Hosting estático y reglas Firestore de solo lectura pública.
 
-## Limitaciones
-No incluye datos oficiales ni conexión real a Firebase. Los valores del simulador son ficticios. El cálculo D’Hondt es genérico y no implementa aún la normativa electoral completa por distrito. El panel de administración y el centro de IA son estructuras visuales, no servicios operativos.
+## Qué NO está terminado
+Esta entrega no es todavía el sistema electoral de producción:
+- No contiene datos electorales oficiales cargados.
+- No implementa reglas legales completas por categoría, distrito y elección.
+- La asignación D’Hondt es un ejemplo genérico y no debe usarse para inferir bancas reales.
+- No están implementados aún el panel de administración, la autenticación administrativa ni la base de datos operativa.
+- Firebase queda preparado para configuración, pero no está vinculado a un proyecto real.
+- Los módulos de Congreso, mapa, histórico y comparador son estructura visual inicial.
 
-## Ejecutar
-Requiere Node.js 20.9+.
+Los datos visibles son ficticios e ilustrativos. No son encuestas, resultados ni proyecciones.
+
+## Requisitos
+- Node.js 20.9 o superior
+- npm
+- Cuenta GitHub y proyecto Firebase para publicar (no incluidos).
+
+## Ejecutar localmente
 ```bash
 npm install
 npm run dev
 ```
-Abrir http://localhost:3000.
+Abrir http://localhost:3000
 
-## Publicación
-La base incluye configuración inicial de Firebase Hosting estático. Para publicar se necesita crear/vincular un proyecto Firebase propio, configurar `.env.local`, revisar reglas de Firestore y ejecutar `firebase deploy --only hosting`. No activar facturación sin revisar límites y costes.
+## Preparar Firebase
+1. Crear un proyecto Firebase.
+2. Registrar una aplicación web.
+3. Copiar las variables de configuración a `.env.local` usando `.env.example`.
+4. Activar Authentication solo cuando se implemente el flujo de administración.
+5. Crear Firestore y publicar `firestore.rules`.
+6. Instalar Firebase CLI: `npm install -g firebase-tools`.
+7. Ejecutar `firebase login`, `firebase use --add` y `npm run build`.
+8. Ejecutar `firebase deploy --only hosting`.
+
+El proyecto usa exportación estática (`out`) para reducir dependencias de funciones de servidor y mantener una ruta de despliegue económica. No habilites facturación sin revisar antes los límites y necesidades reales.
+
+## Próxima etapa técnica
+1. Modelo de datos oficial con fuente, fecha, validación y versión.
+2. Motor electoral argentino por normativa versionada: presidencial, Diputados, Senado y reglas provinciales.
+3. Pruebas unitarias y casos de control contra resultados oficiales.
+4. Importación de datasets y administración con autenticación y permisos.
+5. Persistencia pública de datos validados y escenarios compartibles.
+6. Congreso, mapa y comparador con datos reales.
+
+## Seguridad
+Las reglas Firestore incluidas bloquean escrituras y lecturas generales. No las abras para “hacer que funcione”. La configuración pública Firebase del frontend no es un secreto; las claves privadas, credenciales de servicio y contraseñas nunca deben publicarse en GitHub ni enviarse por chat.

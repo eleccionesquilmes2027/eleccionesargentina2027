@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Lectura pública solo de datos publicados.
+    match /publicData/{document=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Los escenarios del visitante se guardan localmente en esta primera entrega.
+    // No habilitar escrituras públicas en Firestore.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
