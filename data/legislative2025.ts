@@ -2,7 +2,7 @@ export type Legislative2025District = {
   jurisdiction: string;
   deputies: number;
   senators: number;
-  actaStatus: "published-pending-transcription";
+  actaStatus: "published-pending-transcription" | "transcribed-primary-source-validated";
   sourceUrl: string;
 };
 
@@ -16,7 +16,7 @@ export const legislative2025Districts: Legislative2025District[] = [
   { jurisdiction: "Chubut", deputies: 2, senators: 0, actaStatus: "published-pending-transcription", sourceUrl: cneActasUrl },
   { jurisdiction: "Córdoba", deputies: 9, senators: 0, actaStatus: "published-pending-transcription", sourceUrl: cneActasUrl },
   { jurisdiction: "Corrientes", deputies: 3, senators: 0, actaStatus: "published-pending-transcription", sourceUrl: cneActasUrl },
-  { jurisdiction: "Entre Ríos", deputies: 5, senators: 3, actaStatus: "published-pending-transcription", sourceUrl: cneActasUrl },
+  { jurisdiction: "Entre Ríos", deputies: 5, senators: 3, actaStatus: "transcribed-primary-source-validated", sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/ENTRE%20RIOS.pdf" },
   { jurisdiction: "Formosa", deputies: 2, senators: 0, actaStatus: "published-pending-transcription", sourceUrl: cneActasUrl },
   { jurisdiction: "Jujuy", deputies: 3, senators: 0, actaStatus: "published-pending-transcription", sourceUrl: cneActasUrl },
   { jurisdiction: "La Pampa", deputies: 3, senators: 0, actaStatus: "published-pending-transcription", sourceUrl: cneActasUrl },
@@ -50,5 +50,5 @@ export const legislative2025DataStatus = {
   legalSourceUrl: "https://www.argentina.gob.ar/normativa/nacional/decreto-335-2025-412945/texto",
   officialActasPublished: true,
   structuredResultsTranscribed: false,
-  note: "La matriz documenta cargos sometidos a renovación según el Decreto 335/2025. No contiene votos por agrupación ni resultados de escrutinio transcritos. Las actas están publicadas por la CNE y deben procesarse y validarse distrito por distrito antes de cargar cifras.",
+  note: "La matriz documenta cargos sometidos a renovación según el Decreto 335/2025. Entre Ríos ya cuenta con una transcripción de resultados definitivos y controles de conciliación; los otros 23 distritos siguen pendientes. Las actas deben procesarse y validarse distrito por distrito antes de cargar cifras.",
 };
