@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+.env*
+!.env.example
+.firebase/
+.firebase-*/
+.DS_Store
+*.log
