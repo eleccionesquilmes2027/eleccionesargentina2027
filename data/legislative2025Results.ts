@@ -16,9 +16,9 @@ export type Legislative2025DistrictResult = {
   actaDate: string;
   sourceUrl: string;
   examinedPollingStations: number | null;
-  registeredVoters: number;
-  voters: number;
-  participationPct: number;
+  registeredVoters: number | null;
+  voters: number | null;
+  participationPct: number | null;
   categories: Legislative2025CategoryResult[];
   validation: {
     deputyPartyVotesMatchAffirmative: boolean;
@@ -316,5 +316,40 @@ export const legislative2025DistrictResults: Legislative2025DistrictResult[] = [
     },
     status: "transcribed-primary-source-review-required",
     note: "Transcripción del Acta N.º 6 de la Junta Electoral Nacional de Neuquén (04/11/2025). Las sumas por agrupación coinciden con los afirmativos en ambas categorías y los totales de cada categoría cierran en 438.824. Sin embargo, el encabezado del acta informa 438.793 votantes, 31 menos que los votos emitidos consignados en el detalle de ambas categorías. Se conserva la cifra del encabezado y se marca el distrito para revisión documental.",
+  },
+
+  {
+    jurisdiction: "San Luis",
+    actaNumber: "20 (cómputo incorporado al Acta 19)",
+    actaDate: "2025-10-30",
+    sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/SAN%20LUIS.pdf",
+    examinedPollingStations: null,
+    registeredVoters: null,
+    voters: null,
+    participationPct: null,
+    categories: [{
+      category: "Diputados nacionales",
+      emitted: 276942,
+      affirmative: 260110,
+      blank: 5954,
+      nullVotes: 10878,
+      challengedValidIncludedInAffirmative: 0,
+      identityChallengedNullIncludedInNull: 0,
+      partyVotes: [
+        { name: "Frente Pueblo", votes: 17699 },
+        { name: "Frente Justicialista", votes: 86942 },
+        { name: "Movimiento al Socialismo", votes: 2920 },
+        { name: "Provincias Unidas", votes: 9591 },
+        { name: "Frente de Izquierda y de Trabajadores - Unidad", votes: 9104 },
+        { name: "Alianza La Libertad Avanza", votes: 133854 },
+      ],
+    }],
+    validation: {
+      deputyPartyVotesMatchAffirmative: true,
+      senatePartyVotesMatchAffirmative: true,
+      categoryTotalsMatchEmitted: true,
+    },
+    status: "transcribed-primary-source-validated",
+    note: "Transcripción del Acta N.º 20 de la Junta Electoral Nacional de San Luis (30/10/2025). La Junta informa que incorporó los resultados definitivos de electores privados de libertad y residentes en el exterior. Las seis agrupaciones suman 260.110 afirmativos y afirmativos + blancos + nulos = 276.942 emitidos. El acta consultada no informa el padrón, cantidad de votantes ni número de mesas en su texto de cómputo; esos campos se dejan como dato no disponible y no se estiman.",
   },
 ];
