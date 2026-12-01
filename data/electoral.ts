@@ -42,7 +42,15 @@ export const officialSources = [
     institution: "Poder Judicial de la Nación",
     url: "https://www.electoral.gov.ar/nuevo/paginas/btn/actas2025.php",
     scope: "Actas de escrutinio definitivo de las elecciones generales 2025 por distrito.",
-    status: "Fuente primaria · transcripción pendiente",
+    status: "Fuente primaria · actas publicadas; carga estructurada pendiente",
+  },
+  {
+    id: "cne-consulta-definitivos",
+    name: "Cámara Nacional Electoral — Consulta de escrutinios definitivos",
+    institution: "Poder Judicial de la Nación",
+    url: "https://www.padron.gob.ar/publica/index.php",
+    scope: "Consulta estadística por mesa y zona; el acta de cada Junta Electoral Nacional es el documento jurídicamente definitivo.",
+    status: "Fuente oficial · consulta estadística; verificar contra actas",
   },
   {
     id: "dine-2025",
