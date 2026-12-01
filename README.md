@@ -138,3 +138,7 @@ Se incorpora una transcripción de la categoría Diputados nacionales del Acta N
 - El acta nacional de Santa Fe cubre Diputados; no se carga categoría Senado para ese distrito.
 
 No se corrige silenciosamente la cifra del acta ni se oculta la discrepancia. Antes de validar Santa Fe hay que obtener una aclaración documental de la Junta Electoral Nacional o contrastar con una publicación oficial complementaria.
+
+### Inventario de actas oficiales por distrito — actualización
+
+Se enlazaron individualmente los 24 PDF de actas de escrutinio definitivo publicados por la Cámara Nacional Electoral. El enlace de cada jurisdicción apunta al documento original de su Junta Electoral Nacional. Esto completa el inventario documental, no la transcripción de resultados: Entre Ríos permanece conciliada, Santa Fe queda en revisión por una discrepancia del total afirmativo y los otros 22 distritos están pendientes de transcripción.
