@@ -113,7 +113,7 @@ export const presidential2023 = {
     emitted: 27623920,
   },
   sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/btn/elecc2023.php",
-  note: "Escrutinio definitivo de la categoría presidencial. Porcentajes sobre votos afirmativos. Los resultados de otras categorías y etapas deben consultarse en sus actas específicas.",
+  note: "Escrutinio definitivo de la categoría presidencial. Porcentajes sobre votos afirmativos; la suma puede diferir mínimamente de 100% por redondeo. Los resultados de otras categorías y etapas deben consultarse en sus actas específicas.",
 };
 
 export const election2027Status = {
