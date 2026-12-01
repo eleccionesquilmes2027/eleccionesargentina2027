@@ -127,3 +127,14 @@ Se incorpora `data/legislative2025Results.ts` con los resultados de Diputados y 
 - La cobertura sigue siendo parcial: Entre Ríos es el primer distrito transcripto. Los otros 23 distritos continúan pendientes y no se interpretan como cero.
 
 Fuente primaria: [Acta N.º 229 — Junta Electoral Nacional, Entre Ríos](https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/ENTRE%20RIOS.pdf).
+
+### Segunda transcripción de resultados definitivos 2025: Santa Fe
+
+Se incorpora una transcripción de la categoría Diputados nacionales del Acta N.º 10 de la Junta Electoral Nacional de Santa Fe (30/10/2025), publicada por la CNE: [PDF oficial](https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/SANTA%20FE.pdf).
+
+- 8.425 mesas; 2.879.963 electores habilitados; 1.807.816 votantes; participación 62,77%.
+- Se transcriben las 16 agrupaciones y los votos en blanco (40.370) y nulos (86.918).
+- **Advertencia de consistencia del documento:** el acta impresa informa 1.720.898 votos afirmativos, pero la suma de las 16 agrupaciones es 1.680.528. Además, 1.680.528 + 40.370 + 86.918 = 1.807.816, que coincide con los votos emitidos. Se conserva el valor impreso en un campo separado y se muestra el total conciliado por suma de agrupaciones; Santa Fe queda marcado como “transcripta · revisar discrepancia”, no como validado.
+- El acta nacional de Santa Fe cubre Diputados; no se carga categoría Senado para ese distrito.
+
+No se corrige silenciosamente la cifra del acta ni se oculta la discrepancia. Antes de validar Santa Fe hay que obtener una aclaración documental de la Junta Electoral Nacional o contrastar con una publicación oficial complementaria.
