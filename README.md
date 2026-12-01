@@ -76,3 +76,19 @@ Para la elección presidencial 2023, los porcentajes se expresan sobre votos afi
 ### Segunda vuelta presidencial 2023
 
 Se incorpora como proceso independiente el balotaje del 19 de noviembre de 2023, con resultados definitivos nacionales de Javier Milei (14.554.560 votos; 55,65%) y Sergio Massa (11.598.720; 44,35%), más los totales de votos afirmativos, blancos, nulos, válidos y emitidos. La consolidación nacional se referencia a las actas definitivas de las Juntas Electorales Nacionales publicadas por la CNE; no se confunde con el escrutinio provisorio de la noche electoral.
+
+
+## Módulos institucionales y reglas electorales
+
+Se agregan enlaces trazables a las nóminas oficiales de Diputados y Senado, datos abiertos de bloques e interbloques, registro de partidos reconocidos y fuentes provinciales. El registro del Ministerio del Interior informa, con corte publicado al 30/04/2026, 44 partidos nacionales y 710 partidos de distrito. Las alianzas se deben verificar por distrito y proceso electoral; no se equiparan automáticamente con los bloques legislativos.
+
+El simulador legislativo incorpora el piso del 3% del padrón distrital y el método D'Hondt para Diputados, y el reparto 2–1 del Senado. Se explicitan las condiciones constitucionales de primera vuelta presidencial (más del 45%, o al menos 40% con más de 10 puntos de ventaja). Los resultados del simulador son escenarios hipotéticos: para convertirlos en una simulación distrital completa faltan seleccionar jurisdicción y conectar padrón y bancas oficiales por distrito.
+
+El mapa incorpora el selector federal de 24 jurisdicciones. Los resultados presidenciales 2023 aún no están transcritos por distrito en esta etapa; no se extrapolan cifras nacionales a las provincias. La nómina nominal de autoridades provinciales también queda pendiente de verificación individual con cada gobierno provincial. Estas limitaciones se muestran en la interfaz para no presentar datos incompletos como información confirmada.
+
+
+### Autoridades provinciales: primera carga verificada
+
+El directorio de autoridades muestra ahora una primera carga parcial de gobernadores contrastados en portales oficiales de sus respectivos gobiernos: Buenos Aires (Axel Kicillof), Corrientes (Juan Pablo Valdés), Chaco (Leandro Zdero) y Río Negro (Alberto Weretilneck). Cada registro incluye jurisdicción, cargo, fecha de verificación y enlace a la fuente institucional.
+
+Las otras 20 jurisdicciones siguen marcadas como pendientes. No se completan mediante recopilaciones periodísticas o bases de terceros: cada nombre se incorporará cuando exista una fuente primaria provincial verificable. La fecha de consulta de esta carga es 01/12/2026.
