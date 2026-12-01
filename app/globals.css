@@ -120,3 +120,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .source-row a:hover,.source-link:hover{text-decoration:underline}
 .source-link{display:inline-block;margin-top:12px}
 @media(max-width:600px){.source-row{align-items:flex-start;flex-direction:column;gap:6px}.source-row a{white-space:normal}}
+
+/* Congreso Nacional */
+.congress-switch{display:flex;gap:7px;margin:0 0 15px;padding:4px;background:#edf2f6;border-radius:10px;width:max-content;max-width:100%}
+.congress-switch button{border:0;background:transparent;color:#607286;border-radius:7px;padding:9px 18px;font:700 10px Manrope,Arial;cursor:pointer}
+.congress-switch button.active{background:#fff;color:#24445f;box-shadow:0 1px 4px #172b3a18}
+.congress-block-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 22px;margin-top:16px}
+.congress-block{min-width:0}
+.congress-block-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
+.congress-block-heading b{font-size:9px;line-height:1.45;color:#344b60}
+.congress-block-heading span{font-size:8px;color:#718397;white-space:nowrap}
+.congress-track{height:7px;background:#edf1f5;border-radius:20px;overflow:hidden}
+.congress-track i{height:100%;display:block;background:linear-gradient(90deg,#315b8a,#6d91b4);border-radius:20px}
+.congress-facts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.congress-facts>div{background:#f6f8fa;border:1px solid #e8edf2;border-radius:9px;padding:13px}
+.congress-facts b{display:block;color:#607286;font-size:9px}
+.congress-facts strong{display:block;color:#24445f;font:800 27px Manrope;margin:5px 0}
+.congress-facts span{display:block;color:#748496;font-size:8px;line-height:1.6}
+@media(max-width:760px){.congress-block-list{grid-template-columns:1fr}.congress-facts{grid-template-columns:1fr 1fr}}
+@media(max-width:390px){.congress-facts{grid-template-columns:1fr}.congress-block-heading{flex-direction:column;gap:2px}}
