@@ -151,6 +151,8 @@ function Module({active,jurisdiction,setJurisdiction,filter,setFilter,comparison
   };
   const data=content[active]||{title:active,stats:["Estructura","Datos","Análisis","Fuentes"],description:"Módulo previsto dentro de la plataforma integral."};
   return <><div className="metric-grid">{data.stats.map((s,i)=><Metric key={s} value={s.split(" ")[0]} label={s.includes(" ")?s.slice(s.indexOf(" ")+1):"Módulo "+(i+1)}/>)}</div><Panel title={data.title} tag="MÓDULO EN DESARROLLO"><div className="empty-state"><span className="empty-mark">A27</span><h3>{active}</h3><p>{data.description}</p><small>Sin base oficial conectada · No se presentan datos inventados como reales.</small></div></Panel></>;
+}
+
 function CongressModule() {
   const [chamber,setChamber] = useState<"deputies"|"senate">("deputies");
   const [query,setQuery] = useState("");
@@ -202,6 +204,4 @@ function CongressModule() {
     </Panel>
     <p className="method-note">Actualización: {congressSnapshot.asOf}. La información de bloques es una fotografía temporal; para decisiones o publicaciones que requieran vigencia diaria, contrastar siempre con los registros oficiales enlazados. Los datos no sustituyen la nómina legal ni el acta de proclamación.</p>
   </>;
-}
-
 }
