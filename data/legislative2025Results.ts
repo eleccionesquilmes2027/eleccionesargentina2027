@@ -70,33 +70,7 @@ const entreRiosCategories: Legislative2025CategoryResult[] = [
       { name: "Alianza La Libertad Avanza", votes: 377741 },
     ],
   },
-  {
-    jurisdiction: "Santa Fe",
-    actaNumber: "10",
-    actaDate: "2025-10-30",
-    sourceUrl: santaFeSource,
-    examinedPollingStations: 8425,
-    registeredVoters: 2879963,
-    voters: 1807816,
-    participationPct: 62.77,
-    categories: [santaFeCategory],
-    validation: {
-      deputyPartyVotesMatchAffirmative:
-        sumPartyVotes(santaFeCategory) === santaFeCategory.affirmative,
-      senatePartyVotesMatchAffirmative: true,
-      categoryTotalsMatchEmitted:
-        santaFeCategory.affirmative +
-          santaFeCategory.blank +
-          santaFeCategory.nullVotes ===
-        santaFeCategory.emitted,
-      sourceReportedAffirmativeMatchesPartySum:
-        santaFeCategory.sourceReportedAffirmative ===
-        sumPartyVotes(santaFeCategory),
-    },
-    status: "transcribed-primary-source-review-required",
-    note:
-      "Transcripción del Acta N.º 10 de la Junta Electoral Nacional de Santa Fe (30/10/2025). El acta impresa informa 1.720.898 votos afirmativos, pero la suma de las 16 agrupaciones es 1.680.528 y coincide con el total emitido menos blancos y nulos. Se conserva el valor impreso como sourceReportedAffirmative y se muestra el total conciliado por suma de agrupaciones; la discrepancia de 40.370 votos (igual al voto en blanco) requiere aclaración documental antes de marcar este distrito como validado. El acta cubre Diputados nacionales; Santa Fe no renovó Senado nacional en 2025.",
-  },
+
 ];
 
 const sumPartyVotes = (category: Legislative2025CategoryResult) =>
@@ -176,6 +150,34 @@ export const legislative2025DistrictResults: Legislative2025DistrictResult[] = [
     status: "transcribed-primary-source-validated",
     note:
       "Transcripción del Acta N.º 229 de la Junta Electoral Nacional de Entre Ríos. Los votos recurridos declarados válidos están incluidos en los afirmativos; los votos de identidad impugnada declarados nulos están incluidos en los nulos. No deben sumarse nuevamente a los totales.",
+  },
+
+  {
+    jurisdiction: "Santa Fe",
+    actaNumber: "10",
+    actaDate: "2025-10-30",
+    sourceUrl: santaFeSource,
+    examinedPollingStations: 8425,
+    registeredVoters: 2879963,
+    voters: 1807816,
+    participationPct: 62.77,
+    categories: [santaFeCategory],
+    validation: {
+      deputyPartyVotesMatchAffirmative:
+        sumPartyVotes(santaFeCategory) === santaFeCategory.affirmative,
+      senatePartyVotesMatchAffirmative: true,
+      categoryTotalsMatchEmitted:
+        santaFeCategory.affirmative +
+          santaFeCategory.blank +
+          santaFeCategory.nullVotes ===
+        santaFeCategory.emitted,
+      sourceReportedAffirmativeMatchesPartySum:
+        santaFeCategory.sourceReportedAffirmative ===
+        sumPartyVotes(santaFeCategory),
+    },
+    status: "transcribed-primary-source-review-required",
+    note:
+      "Transcripción del Acta N.º 10 de la Junta Electoral Nacional de Santa Fe (30/10/2025). El acta impresa informa 1.720.898 votos afirmativos, pero la suma de las 16 agrupaciones es 1.680.528 y coincide con el total emitido menos blancos y nulos. Se conserva el valor impreso como sourceReportedAffirmative y se muestra el total conciliado por suma de agrupaciones; la discrepancia de 40.370 votos (igual al voto en blanco) requiere aclaración documental antes de marcar este distrito como validado. El acta cubre Diputados nacionales; Santa Fe no renovó Senado nacional en 2025.",
   },
 
   {
