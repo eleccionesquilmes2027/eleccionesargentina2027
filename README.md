@@ -152,3 +152,9 @@ Se agregan las actas definitivas de Córdoba (03/11/2025), Jujuy (30/10/2025) y 
 - **Neuquén:** Diputados y Senado; las agrupaciones y totales de cada categoría concilian. El encabezado del acta informa 438.793 votantes, pero ambas categorías consignan 438.824 votos emitidos: diferencia de 31. Se conserva el dato del encabezado y queda marcado para revisión.
 
 La cobertura estructurada pasa a cinco distritos: tres transcripciones conciliadas nuevas/anteriores (Entre Ríos, Córdoba y Jujuy) más Neuquén y Santa Fe en revisión. Los 19 distritos restantes siguen pendientes.
+
+### Cuarta transcripción conciliada: San Luis
+
+Se incorpora el Acta N.º 20 de la Junta Electoral Nacional de San Luis (30/10/2025), categoría Diputados nacionales. El documento informa 276.942 votos emitidos, 260.110 afirmativos, 5.954 blancos y 10.878 nulos. Las seis agrupaciones transcritas suman exactamente los afirmativos.
+
+El acta indica que el cómputo ya incluye los votos de electores privados de libertad y residentes en el exterior. No informa en el cuadro consultado electores habilitados, votantes ni cantidad de mesas; esos campos quedan como “s/d”, no como cero ni como estimaciones.
