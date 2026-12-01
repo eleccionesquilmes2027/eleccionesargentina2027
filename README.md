@@ -164,3 +164,12 @@ El acta indica que el cómputo ya incluye los votos de electores privados de lib
 Se incorpora el Acta N.º 16 de la Junta Electoral Nacional de Corrientes (03/10/2025), categoría Diputados nacionales. Informa 651.679 electores, 570.925 votantes y 59,99% de participación. Las cinco agrupaciones suman 548.814 votos; blancos 8.111 y nulos 14.000.
 
 **Discrepancia del acta:** el total afirmativo impreso es 556.925, exactamente 8.111 más que la suma de las agrupaciones, y la diferencia coincide con los votos en blanco. La suma de agrupaciones + blancos + nulos sí coincide con los 570.925 emitidos. Se guarda el total impreso por separado y Corrientes queda en revisión, igual que Santa Fe, hasta obtener aclaración documental.
+
+### Nuevas transcripciones conciliadas: Buenos Aires y Chaco
+
+Se incorporan las actas definitivas de ambas jurisdicciones, con los resultados por agrupación y controles aritméticos.
+
+- **Buenos Aires — Acta N.º 26 (06/11/2025):** 13.506.058 electores, 9.127.527 votantes (67,58%), 38.760 mesas. Diputados: 8.809.851 afirmativos, 105.964 blancos y 211.712 nulos. Las 15 agrupaciones coinciden exactamente con el total afirmativo.
+- **Chaco — Acta N.º 11 (31/10/2025):** 1.015.299 electores, 662.409 votantes (65,24%), 2.979 mesas. Senado: 636.663 afirmativos, 14.580 blancos y 11.166 nulos. Diputados: 584.643 afirmativos, 68.353 blancos y 9.413 nulos. Las diez agrupaciones de cada categoría concilian exactamente con sus afirmativos y ambas categorías cierran en 662.409 emitidos.
+
+Ambos distritos quedan en estado transcripto y conciliado, con enlace a sus actas primarias.
