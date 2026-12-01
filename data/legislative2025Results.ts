@@ -448,7 +448,7 @@ export const legislative2025DistrictResults: Legislative2025DistrictResult[] = [
         affirmative: 636663,
         blank: 14580,
         nullVotes: 11166,
-        challengedValidIncludedInAffirmative: 572,
+        challengedValidIncludedInAffirmative: 601,
         identityChallengedNullIncludedInNull: 0,
         partyVotes: [
           { name: "Proyecto Sur", votes: 4724 },
@@ -491,7 +491,7 @@ export const legislative2025DistrictResults: Legislative2025DistrictResult[] = [
       categoryTotalsMatchEmitted: true,
     },
     status: "transcribed-primary-source-validated",
-    note: "Transcripción del Acta N.º 11 de la Junta Electoral Nacional del Chaco (31/10/2025). Informa 2.979 mesas, 1.015.299 electores habilitados, 662.409 votantes y 65,24% de participación. Las agrupaciones suman 636.663 afirmativos para Senado y 584.643 para Diputados; ambas categorías cierran en 662.409 votos emitidos. Los 572 votos recurridos declarados válidos se informan como subconjunto de los afirmativos, no se suman nuevamente.",
+    note: "Transcripción del Acta N.º 11 de la Junta Electoral Nacional del Chaco (31/10/2025). Informa 2.979 mesas, 1.015.299 electores habilitados, 662.409 votantes y 65,24% de participación. Las agrupaciones suman 636.663 afirmativos para Senado y 584.643 para Diputados; ambas categorías cierran en 662.409 votos emitidos. Los 572 votos recurridos y 29 votos impugnados declarados válidos se informan como subconjuntos de los afirmativos, no se suman nuevamente.",
   },
 
   {
