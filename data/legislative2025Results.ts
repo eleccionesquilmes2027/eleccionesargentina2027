@@ -15,7 +15,7 @@ export type Legislative2025DistrictResult = {
   actaNumber: string;
   actaDate: string;
   sourceUrl: string;
-  examinedPollingStations: number;
+  examinedPollingStations: number | null;
   registeredVoters: number;
   voters: number;
   participationPct: number;
@@ -183,7 +183,7 @@ export const legislative2025DistrictResults: Legislative2025DistrictResult[] = [
     actaNumber: "21 (PDF rotulado 22)",
     actaDate: "2025-11-03",
     sourceUrl: "https://www.electoral.gob.ar/nuevo/paginas/pdf/actas_escrutinio/2025/CORDOBA.pdf",
-    examinedPollingStations: 0,
+    examinedPollingStations: null,
     registeredVoters: 3153740,
     voters: 2036177,
     participationPct: 64.56,
@@ -240,7 +240,7 @@ export const legislative2025DistrictResults: Legislative2025DistrictResult[] = [
       blank: 4415,
       nullVotes: 13003,
       challengedValidIncludedInAffirmative: 135,
-      identityChallengedNullIncludedInNull: 408,
+      identityChallengedNullIncludedInNull: 0,
       partyVotes: [
         { name: "Frente de Izquierda y de Trabajadores - Unidad", votes: 40300 },
         { name: "Frente Jujuy Crece", votes: 81825 },
