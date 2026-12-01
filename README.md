@@ -191,3 +191,12 @@ Se incorporan cuatro actas nacionales definitivas, con transcripción por agrupa
 - **Mendoza — Acta 22 (05/11/2025):** 1.555.582 electores, 1.067.366 votantes (68,65%), 4.445 mesas ordinarias. Diputados: 1.009.980 afirmativos, 26.099 blancos y 31.287 nulos. Ocho agrupaciones; conciliación exacta.
 
 Las cantidades de mesas indicadas son las ordinarias informadas en el acta; los cómputos incorporan separadamente los resultados de electores privados de libertad y residentes en el exterior cuando así lo señala la Junta.
+
+### Nueva tanda de actas nacionales: Misiones, Río Negro, Salta y Santa Cruz
+
+- **Misiones — Acta 10 (31/10/2025):** 1.013.980 electores, 628.801 votantes (62,01%), 2.931 mesas. Diputados: 605.513 afirmativos, 8.860 blancos y 14.436 nulos. Las once agrupaciones concilian exactamente. El acta, sin embargo, informa 628.809 votos emitidos en el detalle, ocho más que los votantes indicados en el encabezado; queda en revisión hasta aclarar esa diferencia.
+- **Río Negro — Acta 170 (01/11/2025):** 616.451 electores, 427.896 votantes (69,41%), 1.846 mesas. Senado: 404.581 afirmativos, 10.305 blancos y 13.010 nulos. Diputados: 384.305 afirmativos, 32.858 blancos y 10.733 nulos. Ambas categorías concilian por agrupación y total emitido.
+- **Salta — Acta 15 (05/11/2025):** 1.122.179 electores, 743.821 votantes (66,28%), 3.373 mesas. Senado: 689.899 afirmativos, 29.815 blancos y 24.107 nulos. Diputados: 640.652 afirmativos, 82.812 blancos y 20.357 nulos. Las nueve agrupaciones de cada categoría concilian.
+- **Santa Cruz — Acta 7 (31/10/2025):** 273.145 electores, 176.216 votantes (64,51%), 881 mesas. Diputados: 166.277 afirmativos, 2.229 blancos y 7.710 nulos. Las ocho agrupaciones concilian. El documento también contiene una categoría local del circuito Cañadón Seco, que no se mezcla con la elección nacional.
+
+San Juan no se incorporó en esta tanda: el enlace directo del inventario de la CNE no pudo recuperarse durante la consulta. Se conserva como pendiente hasta localizar una copia oficial accesible.
