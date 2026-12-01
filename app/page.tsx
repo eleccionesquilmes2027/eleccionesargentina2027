@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { election2027Calendar, election2027Status, electionRecords, jurisdictions, officialSources, presidential2023, presidentialRunoff2023 } from "../data/electoral";
 import { legislative2025DataStatus, legislative2025Districts, legislative2025Totals } from "../data/legislative2025";
 import { legislative2025DistrictResults } from "../data/legislative2025Results";
+import { congressSnapshot } from "../data/congress";
 
 type Force = { name: string; color: string; pct: number };
 type SavedScenario = { name: string; forces: Force[]; seats: number; createdAt: string };
@@ -124,6 +125,7 @@ export default function Home() {
 }
 function Module({active,jurisdiction,setJurisdiction,filter,setFilter,comparison,setComparison}:{active:string;jurisdiction:string;setJurisdiction:(s:string)=>void;filter:string;setFilter:(s:string)=>void;comparison:string[];setComparison:(s:string[])=>void}) {
   const electionRows=electionRecords.map(e=>[String(e.year),e.name,e.stage,e.resultStatus]);
+  if(active==="Congreso Nacional") return <CongressModule/>;
   if(active==="Mapa político"||active==="Gobiernos") return <><div className="two-column"><Panel title="Organización federal" tag="24 JURISDICCIONES"><div className="map-placeholder"><div className="map-silhouette">ARGENTINA</div><span>Representación territorial esquemática</span></div></Panel><Panel title="Directorio jurisdiccional"><label className="field-label" htmlFor="jurisdiction">Seleccionar jurisdicción</label><select className="text-input" id="jurisdiction" value={jurisdiction} onChange={e=>setJurisdiction(e.target.value)}><option>Todas las jurisdicciones</option>{provinces.map(p=><option key={p}>{p}</option>)}</select><div className="jurisdiction-list">{jurisdictions.filter(j=>jurisdiction==="Todas las jurisdicciones"||j.name===jurisdiction).map(j=><div key={j.name}><b>{j.name}</b><span>{j.type==="provincia"?"Provincia":"Ciudad autónoma"} · ficha institucional pendiente</span></div>)}</div></Panel></div><Panel title="Ficha institucional"><p className="body-copy">Autoridades ejecutivas, composición legislativa, calendario electoral, resultados, partidos e indicadores, con fuentes documentales asociadas.</p></Panel></>;
   if(active==="Elecciones"||active==="Histórico electoral") return <><Panel title={active==="Elecciones"?"Procesos electorales documentados":"Resultados históricos incorporados"} tag="FUENTES OFICIALES"><input className="text-input search-input" aria-label="Buscar elecciones" placeholder="Filtrar por año, categoría o estado…" value={filter} onChange={e=>setFilter(e.target.value)}/><DataTable heads={["Año","Proceso","Etapa","Estado de los datos"]} rows={electionRows.filter(row=>row.join(" ").toLowerCase().includes(filter.toLowerCase()))}/><p className="method-note">La existencia de un acta publicada no significa que sus resultados estén ya transcritos a esta plataforma. Se indica el estado de cada conjunto.</p></Panel>{active==="Histórico electoral"?<><Panel title="Legislativas nacionales 2025 · cobertura por distrito" tag="MATRIZ OFICIAL DE CARGOS"><div className="metric-grid"><Metric value={String(legislative2025Totals.deputies)} label="Bancas de Diputados renovadas"/><Metric value={String(legislative2025Totals.senators)} label="Bancas de Senado renovadas"/><Metric value={String(legislative2025Totals.districts)} label="Distritos con actas publicadas"/><Metric value={String(legislative2025Totals.senateDistricts)} label="Distritos que eligieron senadores"/></div><p className="body-copy">{legislative2025DataStatus.note}</p><DataTable heads={["Distrito","Diputados","Senadores","Acta definitiva"]} rows={legislative2025Districts.map(d=>[d.jurisdiction,String(d.deputies),String(d.senators), d.actaStatus==="transcribed-primary-source-validated"?"Transcripta · controles OK":d.actaStatus==="transcribed-primary-source-review-required"?"Transcripta · revisar discrepancia":"Publicada · transcripción pendiente"])}/><p className="method-note">Las cantidades corresponden a bancas sometidas a renovación, no a votos ni a bancas ganadas por cada fuerza. Las 24 actas oficiales están enlazadas individualmente; la transcripción estructurada y conciliación de resultados sigue en curso.</p><div className="source-row"><div><b>Actas definitivas por distrito</b><small>Acceso directo a los 24 documentos originales de la CNE</small></div><div>{legislative2025Districts.map(d=><a key={d.jurisdiction} href={d.sourceUrl} target="_blank" rel="noreferrer" className="source-link">{d.jurisdiction} ↗</a>)}</div></div><div className="source-row"><div><b>Decreto 335/2025 · convocatoria y distribución de cargos</b><small>Normativa oficial que establece la fecha y las bancas a renovar por distrito</small></div><a href={legislative2025DataStatus.legalSourceUrl} target="_blank" rel="noreferrer">Consultar decreto ↗</a></div><div className="source-row"><div><b>CNE · Actas definitivas 2025</b><small>Documentación primaria de escrutinio definitivo de los 24 distritos</small></div><a href={legislative2025DataStatus.sourceUrl} target="_blank" rel="noreferrer">Consultar actas ↗</a></div></Panel><Panel title="Resultados legislativos 2025 · actas transcritas" tag="COBERTURA PARCIAL">
 {legislative2025DistrictResults.map(result=><div key={result.jurisdiction}>
@@ -149,4 +151,57 @@ function Module({active,jurisdiction,setJurisdiction,filter,setFilter,comparison
   };
   const data=content[active]||{title:active,stats:["Estructura","Datos","Análisis","Fuentes"],description:"Módulo previsto dentro de la plataforma integral."};
   return <><div className="metric-grid">{data.stats.map((s,i)=><Metric key={s} value={s.split(" ")[0]} label={s.includes(" ")?s.slice(s.indexOf(" ")+1):"Módulo "+(i+1)}/>)}</div><Panel title={data.title} tag="MÓDULO EN DESARROLLO"><div className="empty-state"><span className="empty-mark">A27</span><h3>{active}</h3><p>{data.description}</p><small>Sin base oficial conectada · No se presentan datos inventados como reales.</small></div></Panel></>;
+function CongressModule() {
+  const [chamber,setChamber] = useState<"deputies"|"senate">("deputies");
+  const [query,setQuery] = useState("");
+  const current = congressSnapshot[chamber];
+  const blocks = current.blocks.filter(block=>block.name.toLowerCase().includes(query.toLowerCase()));
+  const assigned = current.blocks.reduce((sum,block)=>sum+block.seats,0);
+  const title = chamber==="deputies"?"Cámara de Diputados":"Senado de la Nación";
+  return <>
+    <div className="congress-switch" role="tablist" aria-label="Seleccionar cámara">
+      <button type="button" role="tab" aria-selected={chamber==="deputies"} className={chamber==="deputies"?"active":""} onClick={()=>{setChamber("deputies");setQuery("");}}>Diputados</button>
+      <button type="button" role="tab" aria-selected={chamber==="senate"} className={chamber==="senate"?"active":""} onClick={()=>{setChamber("senate");setQuery("");}}>Senado</button>
+    </div>
+    <div className="metric-grid">
+      <Metric value={String(current.seats)} label="Bancas totales"/>
+      <Metric value={String(current.quorum)} label="Quórum reglamentario"/>
+      <Metric value={String(current.blocks.length)} label="Bloques registrados"/>
+      <Metric value={String(assigned)} label="Bancas distribuidas"/>
+    </div>
+    <Panel title={title+" · composición por bloques"} tag={"CORTE "+congressSnapshot.asOf}>
+      <p className="body-copy">Distribución institucional según los listados oficiales de cada Cámara. La pertenencia a un bloque puede cambiar durante el mandato y no necesariamente coincide con el partido o alianza electoral de origen.</p>
+      <label className="field-label" htmlFor="congress-block-search">Buscar bloque</label>
+      <input id="congress-block-search" className="text-input search-input" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Escribí el nombre de un bloque…"/>
+      <div className="congress-block-list">
+        {blocks.map(block=><div className="congress-block" key={block.name}>
+          <div className="congress-block-heading"><b>{block.name}</b><span>{block.seats} {block.seats===1?"banca":"bancas"} · {(block.seats/current.seats*100).toLocaleString("es-AR",{maximumFractionDigits:1})}%</span></div>
+          <div className="congress-track"><i style={{width:(block.seats/current.seats*100)+"%"}}/></div>
+        </div>)}
+        {blocks.length===0&&<p className="method-note">No hay bloques que coincidan con esa búsqueda.</p>}
+      </div>
+      <p className="method-note">Control de integridad: {assigned} de {current.seats} bancas distribuidas en el listado ({assigned===current.seats?"suma conciliada":"la suma requiere revisión"}). La cifra representa bloques parlamentarios, no bancas ganadas por cada fuerza en una elección.</p>
+      <div className="source-row"><div><b>{current.sourceLabel}</b><small>Fuente institucional de la composición por bloque.</small></div><a href={current.sourceUrl} target="_blank" rel="noreferrer">Consultar fuente oficial ↗</a></div>
+      <div className="source-row"><div><b>Nómina de legisladores</b><small>Listado individual de integrantes, distrito y mandato.</small></div><a href={current.rosterUrl} target="_blank" rel="noreferrer">Consultar nómina ↗</a></div>
+    </Panel>
+    <div className="two-column">
+      <Panel title="Cómo se integra el Congreso" tag="CONSTITUCIÓN NACIONAL">
+        <div className="congress-facts"><div><b>Diputados</b><strong>257</strong><span>Representación según población. Mandatos de 4 años y renovación por mitades cada 2 años.</span></div><div><b>Senado</b><strong>72</strong><span>3 representantes por cada provincia y por CABA. Mandatos de 6 años y renovación por tercios cada 2 años.</span></div></div>
+        <p className="method-note">El quórum es la mayoría absoluta del total de miembros: 129 diputados y 37 senadores. El quórum no equivale por sí mismo a la mayoría necesaria para aprobar todos los tipos de leyes.</p>
+      </Panel>
+      <Panel title="Elecciones legislativas 2025" tag="RENOVACIÓN PARCIAL">
+        <div className="metric-grid"><Metric value="127" label="Bancas de Diputados renovadas"/><Metric value="24" label="Bancas de Senado renovadas"/></div>
+        <p className="body-copy">En 2025 se renovaron 127 bancas de Diputados en los 24 distritos y 24 bancas del Senado en 8 distritos. Los resultados electorales y la composición parlamentaria son conjuntos distintos: esta página muestra la integración por bloques y el histórico electoral conserva las actas y sus controles.</p>
+        <a className="source-link" href="https://www.argentina.gob.ar/normativa/nacional/decreto-335-2025-412945/texto" target="_blank" rel="noreferrer">Decreto 335/2025 · distribución de cargos ↗</a>
+      </Panel>
+    </div>
+    <Panel title="Actividad parlamentaria y documentación" tag="PORTALES OFICIALES">
+      <div className="source-row"><div><b>Diputados · votaciones nominales 2026</b><small>Estadísticas por legislador, bloque y distrito.</small></div><a href="https://votaciones.hcdn.gob.ar/estadisticas/2026" target="_blank" rel="noreferrer">Consultar votaciones ↗</a></div>
+      <div className="source-row"><div><b>Diputados · datos abiertos</b><small>Bloques, interbloques e integración de la Cámara.</small></div><a href="https://datos.hcdn.gob.ar/dataset/bloques-interbloques-integracion" target="_blank" rel="noreferrer">Consultar datos abiertos ↗</a></div>
+      <div className="source-row"><div><b>Senado · sesiones y votaciones</b><small>Versiones taquigráficas, sesiones y actividad parlamentaria.</small></div><a href="https://www.senado.gob.ar/" target="_blank" rel="noreferrer">Portal oficial del Senado ↗</a></div>
+    </Panel>
+    <p className="method-note">Actualización: {congressSnapshot.asOf}. La información de bloques es una fotografía temporal; para decisiones o publicaciones que requieran vigencia diaria, contrastar siempre con los registros oficiales enlazados. Los datos no sustituyen la nómina legal ni el acta de proclamación.</p>
+  </>;
+}
+
 }
