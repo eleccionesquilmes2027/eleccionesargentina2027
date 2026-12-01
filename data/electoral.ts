@@ -135,10 +135,87 @@ export const presidential2023 = {
 };
 
 export const election2027Status = {
-  status: "Sin cronograma oficial incorporado",
-  note: "No se publican fecha, candidaturas, alianzas ni encuestas como datos confirmados hasta contar con convocatoria y documentación oficial.",
+  status: "Calendario nacional previsto; convocatoria formal pendiente",
+  nationalDate: "2027-10-24",
+  nationalDateStatus: "Fecha prevista por el artículo 53 del Código Electoral Nacional; sujeta a convocatoria formal.",
+  primariesStatus: "Pendiente de definición legislativa: la reforma electoral con suspensión de PASO aún debe completar su trámite.",
+  note: "No se publican candidaturas, alianzas ni encuestas como datos confirmados sin documentación oficial. Las fechas provinciales se clasifican según su grado de formalización.",
 };
 
+export type CalendarStatus = "decreto-publicado" | "anunciado-pendiente-decreto" | "fecha-legal-prevista";
+export const election2027Calendar: {
+  jurisdiction: string;
+  date: string;
+  event: string;
+  status: CalendarStatus;
+  detail: string;
+  sourceUrl: string;
+}[] = [
+  {
+    jurisdiction: "Neuquén",
+    date: "2027-02-14",
+    event: "Elecciones provinciales y municipales",
+    status: "decreto-publicado",
+    detail: "Convocatoria provincial publicada mediante Decreto 1860/2026.",
+    sourceUrl: "https://boficial.neuquen.gov.ar/LeyesDecretosDetalle?Id=426435",
+  },
+  {
+    jurisdiction: "Chubut",
+    date: "2027-03-21",
+    event: "Elecciones provinciales",
+    status: "decreto-publicado",
+    detail: "Convocatoria provincial publicada mediante Decreto 1872/2026.",
+    sourceUrl: "https://electoralchubut.gob.ar/wp-content/uploads/2026/11/DTO-1872.pdf",
+  },
+  {
+    jurisdiction: "Santa Fe",
+    date: "2027-04-18",
+    event: "PASO provinciales anunciadas",
+    status: "anunciado-pendiente-decreto",
+    detail: "Fecha anunciada por el Poder Ejecutivo provincial; formalización pendiente.",
+    sourceUrl: "https://www.santafe.gov.ar/",
+  },
+  {
+    jurisdiction: "Tucumán",
+    date: "2027-05-09",
+    event: "Elecciones provinciales",
+    status: "decreto-publicado",
+    detail: "Convocatoria oficial informada mediante decreto provincial.",
+    sourceUrl: "https://www.tucuman.gob.ar/",
+  },
+  {
+    jurisdiction: "Salta",
+    date: "2027-05-16",
+    event: "Elecciones provinciales",
+    status: "decreto-publicado",
+    detail: "Convocatoria oficializada mediante Decreto 762/2026.",
+    sourceUrl: "https://electoralsalta.gob.ar/informacion/2027/cronograma.pdf",
+  },
+  {
+    jurisdiction: "Santa Fe",
+    date: "2027-06-13",
+    event: "Elecciones provinciales generales anunciadas",
+    status: "anunciado-pendiente-decreto",
+    detail: "Fecha anunciada por el Poder Ejecutivo provincial; formalización pendiente.",
+    sourceUrl: "https://www.santafe.gov.ar/",
+  },
+  {
+    jurisdiction: "Catamarca",
+    date: "2027-10-24",
+    event: "Elecciones provinciales unificadas con las nacionales",
+    status: "anunciado-pendiente-decreto",
+    detail: "Unificación anunciada por el gobernador; se debe actualizar al publicarse la convocatoria provincial.",
+    sourceUrl: "https://www.catamarca.gob.ar/",
+  },
+  {
+    jurisdiction: "Argentina",
+    date: "2027-10-24",
+    event: "Elecciones nacionales generales",
+    status: "fecha-legal-prevista",
+    detail: "Cuarto domingo de octubre conforme al artículo 53 del Código Electoral Nacional. Convocatoria formal pendiente.",
+    sourceUrl: "https://www.argentina.gob.ar/interior/observatorioelectoral/normativa-electoral/normativa-electoral-nacional/codigo-electoral",
+  },
+];
 
 export const presidentialRunoff2023 = {
   electionDate: "19 de noviembre de 2023",
