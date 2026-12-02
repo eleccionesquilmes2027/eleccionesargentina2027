@@ -138,7 +138,7 @@ function Module({active,jurisdiction,setJurisdiction,filter,setFilter,comparison
     "Partidos y alianzas":{title:"Directorio de organizaciones políticas",stats:["Partidos","Alianzas","Candidaturas","Bloques"],description:"Identidad partidaria, alianzas por elección y representación parlamentaria actual e histórica, con vigencia y jurisdicción."},
     "Economía y fiscal":{title:"Observatorio económico y fiscal",stats:["Presupuesto","Ejecución","Ingresos","Deuda"],description:"Series temporales con unidad de medida, organismo fuente, fecha de actualización y metodología comparable."},
     "Encuestas":{title:"Observatorio de opinión pública",stats:["0 estudios verificados","Ficha técnica","Series comparables","Consultoras"],description:"Cada estudio deberá incluir fechas de campo, universo, muestra, método, cobertura, margen de error cuando corresponda y patrocinador."},
-    "Actualidad":{title:"Agenda institucional y actualidad",stats:["Nación","Congreso","Gobierno","Provincias"],description:"Seguimiento temático de publicaciones periodísticas, comunicados oficiales y análisis propio, siempre diferenciados."},
+    "Actualidad":{title:"Actualidad electoral 2027",stats:["Calendario","Normativa","Alianzas","Noticias"],description:"Centro de seguimiento de novedades electorales. La integración automática de noticias todavía no está conectada; no se muestran titulares inventados ni publicaciones sin fuente."},
     "Análisis con IA":{title:"Análisis asistido",stats:["Consultas","Informes","Fuentes","Metodología"],description:"La IA deberá citar fuentes, indicar incertidumbre y separar hechos, cálculos, estimaciones, hipótesis y opiniones. La conexión aún no está implementada."},
     "Fuentes y metodología":{title:"Trazabilidad y metodología",stats:["Fuente original","Fecha de captura","Validación","Versiones"],description:"Registro documental, contradicciones, responsables, correcciones, estados de validación y versiones reproducibles."},
     "Administración":{title:"Administración de la plataforma",stats:["Usuarios","Roles","Auditoría","Copias de seguridad"],description:"El panel operativo requerirá autenticación robusta, permisos por módulo y auditoría. Esta pantalla informativa no permite modificar datos."}
@@ -165,45 +165,42 @@ function OverviewDashboard({setActive}:{setActive:(s:string)=>void}) {
   const validated = legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-validated").length;
   const review = legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-review-required").length;
   const pending = legislative2025Districts.filter(d=>d.actaStatus==="published-pending-transcription").length;
-  const links = [
-    {title:"Histórico electoral",desc:"Actas, resultados por distrito y evolución de elecciones nacionales.",meta:"24 distritos · legislativas 2025"},
-    {title:"Congreso Nacional",desc:"Composición de Diputados y Senado, bloques y quórum.",meta:"2 cámaras · composición por bloques"},
-    {title:"Mapa político",desc:"Exploración territorial de las 24 jurisdicciones.",meta:"24 jurisdicciones"},
-    {title:"Elecciones",desc:"Calendario electoral, procesos y fuentes oficiales.",meta:"Agenda y documentación"}
-  ];
+  const nextEvents = election2027Calendar.slice(0,4);
   return <>
-    <section className="home-hero">
-      <span className="section-index">OBSERVATORIO ELECTORAL FEDERAL</span>
-      <h2>La política argentina, <em>con datos y fuentes.</em></h2>
-      <p>Explorá elecciones, representación e instituciones. Cada cifra distingue su fuente y su estado de validación.</p>
+    <section className="home-hero election-2027-hero">
+      <span className="section-index">ARGENTINA · CICLO ELECTORAL 2027</span>
+      <h2>Prepará el escenario de <em>2027.</em></h2>
+      <p>Consultá qué se vota, seguí el calendario por provincia, simulá resultados y comparalos con los antecedentes de 2025 y 2023.</p>
       <div className="home-hero-actions">
-        <button className="primary-button" onClick={()=>setActive("Histórico electoral")}>Explorar actas 2025</button>
-        <button className="outline-button" onClick={()=>setActive("Congreso Nacional")}>Ver Congreso Nacional</button>
+        <button className="primary-button" onClick={()=>setActive("Elecciones")}>Ver elecciones 2027 →</button>
+        <button className="outline-button" onClick={()=>setActive("Simulador electoral")}>Crear una simulación</button>
       </div>
     </section>
-    <div className="section-intro"><div><span className="section-index">01 / ESTADO DE LA INFORMACIÓN</span><h2>Cobertura documental 2025</h2><p>Estado de transcripción de las actas legislativas nacionales por distrito.</p></div></div>
-    <div className="coverage-summary">
-      <div><strong>{validated}</strong><span>Conciliadas</span></div>
-      <div><strong>{review}</strong><span>En revisión</span></div>
-      <div><strong>{pending}</strong><span>Pendientes</span></div>
-      <div><strong>{legislative2025Districts.length}</strong><span>Actas publicadas</span></div>
+    <div className="section-intro"><div><span className="section-index">01 / AGENDA ELECTORAL</span><h2>El calendario 2027, primero</h2><p>Fechas y convocatorias con su estado documental.</p></div><button className="text-action" onClick={()=>setActive("Elecciones")}>Ver calendario completo →</button></div>
+    <div className="home-calendar-list">
+      {nextEvents.map(e=><article key={e.jurisdiction+e.date} className="home-calendar-item"><div className="home-calendar-date"><b>{new Date(e.date+"T12:00:00").toLocaleDateString("es-AR",{day:"2-digit"})}</b><span>{new Date(e.date+"T12:00:00").toLocaleDateString("es-AR",{month:"short"}).replace(".","").toUpperCase()}</span></div><div className="home-calendar-copy"><b>{e.jurisdiction} · {e.event}</b><p>{e.detail}</p></div><span className={"calendar-status "+e.status}>{e.status==="decreto-publicado"?"Decreto publicado":e.status==="anunciado-pendiente-decreto"?"Anunciado":"Fecha legal prevista"}</span></article>)}
     </div>
-    <div className="coverage-track" aria-label={validated+" conciliadas, "+review+" en revisión y "+pending+" pendientes"}>
-      <i className="coverage-validated" style={{width:(validated/legislative2025Districts.length*100)+"%"}}/>
-      <i className="coverage-review" style={{width:(review/legislative2025Districts.length*100)+"%"}}/>
-      <i className="coverage-pending" style={{width:(pending/legislative2025Districts.length*100)+"%"}}/>
+    <div className="home-action-grid">
+      <button className="home-action-card featured" onClick={()=>setActive("Simulador electoral")}><span>02 / LABORATORIO</span><b>Simulá 2027</b><p>Probá escenarios de voto y explorá sus posibles efectos en la representación.</p><strong>Ir al simulador →</strong></button>
+      <button className="home-action-card" onClick={()=>setActive("Comparador")}><span>03 / COMPARACIÓN</span><b>Compará ciclos</b><p>La referencia histórica: resultados 2025 y 2023 frente a tus escenarios.</p><strong>Ir al comparador →</strong></button>
+      <button className="home-action-card" onClick={()=>setActive("Actualidad")}><span>04 / SEGUIMIENTO</span><b>Noticias y agenda</b><p>Seguimiento de novedades electorales, decisiones oficiales y alianzas.</p><strong>Ver actualidad →</strong></button>
     </div>
-    <p className="method-note">Las actas están publicadas por la autoridad electoral. La transcripción de resultados tiene distintos estados; las cifras secundarias no cotejadas se identifican por separado.</p>
-    <div className="section-intro"><div><span className="section-index">02 / EXPLORAR LA PLATAFORMA</span><h2>Entrá por tema</h2><p>Accesos directos a los módulos principales.</p></div></div>
-    <div className="home-module-grid">
-      {links.map((link,index)=><button type="button" className="home-module-card" key={link.title} onClick={()=>setActive(link.title)}>
-        <span className="home-module-number">0{index+1}</span><b>{link.title}</b><p>{link.desc}</p><small>{link.meta}</small><span className="home-module-arrow">Explorar →</span>
-      </button>)}
-    </div>
-    <section className="home-note"><b>Un criterio común para todos los módulos</b><p>Fuentes primarias primero. Datos pendientes siempre identificados. Simulaciones separadas de resultados oficiales. Cuando hay diferencias en las actas, se muestran y no se corrigen silenciosamente.</p><button className="text-action" onClick={()=>setActive("Fuentes y metodología")}>Conocer fuentes y metodología ↗</button></section>
+    <div className="section-intro"><div><span className="section-index">05 / BASE HISTÓRICA</span><h2>Los antecedentes para entender 2027</h2><p>Datos históricos separados de las simulaciones.</p></div></div>
+    <div className="history-strip"><button onClick={()=>setActive("Histórico electoral")}><b>2025</b><span>Legislativas nacionales · actas por distrito</span><strong>Explorar resultados →</strong></button><button onClick={()=>setActive("Histórico electoral")}><b>2023</b><span>Presidencial · primera vuelta y balotaje</span><strong>Explorar resultados →</strong></button></div>
+    <div className="coverage-compact"><div><b>Calidad de la base 2025</b><span>{validated} conciliadas · {review} en revisión · {pending} pendientes</span></div><div className="coverage-track"><i className="coverage-validated" style={{width:(validated/legislative2025Districts.length*100)+"%"}}/><i className="coverage-review" style={{width:(review/legislative2025Districts.length*100)+"%"}}/><i className="coverage-pending" style={{width:(pending/legislative2025Districts.length*100)+"%"}}/></div><small>La cobertura histórica se presenta como referencia y nunca se mezcla con los escenarios hipotéticos.</small></div>
   </>;
 }
 
+function Election2027Module({setActive}:{setActive:(s:string)=>void}) {
+  const rows=election2027Calendar.map(e=>[new Date(e.date+"T12:00:00").toLocaleDateString("es-AR"),e.jurisdiction,e.event,e.status==="decreto-publicado"?"Decreto publicado":e.status==="anunciado-pendiente-decreto"?"Anunciado · falta decreto":"Fecha legal prevista"]);
+  return <>
+    <section className="methodology-hero election-module-hero"><span className="section-index">AGENDA ELECTORAL · 2027</span><h2>Qué se vota, dónde y cuándo.</h2><p>El calendario distingue convocatorias formalizadas, anuncios pendientes de decreto y fechas previstas por ley. Se actualizará a medida que se publiquen normas oficiales.</p><div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Simulador electoral")}>Simular un escenario →</button><button className="outline-button" onClick={()=>setActive("Comparador")}>Comparar con 2025/2023</button></div></section>
+    <div className="metric-grid"><Metric value={String(election2027Calendar.length)} label="Hitos cargados"/><Metric value={String(election2027Calendar.filter(e=>e.status==="decreto-publicado").length)} label="Con decreto publicado"/><Metric value={String(election2027Calendar.filter(e=>e.status==="anunciado-pendiente-decreto").length)} label="Anunciados · pendientes"/><Metric value="24/10/2027" label="Fecha nacional prevista"/></div>
+    <Panel title="Calendario de elecciones 2027" tag="POR JURISDICCIÓN"><DataTable heads={["Fecha","Jurisdicción","Elección / evento","Estado"]} rows={rows}/>{election2027Calendar.map(e=><div className="source-row" key={e.jurisdiction+e.date}><div><b>{e.jurisdiction} · {e.event}</b><small>{e.detail}</small></div><a href={e.sourceUrl} target="_blank" rel="noreferrer">Ver fuente ↗</a></div>)}</Panel>
+    <Panel title="Elecciones nacionales" tag="OCTUBRE 2027"><div className="election-national-callout"><b>24 de octubre de 2027</b><span>Fecha prevista por el artículo 53 del Código Electoral Nacional. La convocatoria formal todavía está pendiente.</span></div><div className="validation-rules"><div><b>PASO nacionales</b><p>{election2027Status.primariesStatus}</p></div><div><b>Candidaturas y alianzas</b><p>No se publican como confirmadas hasta contar con oficialización documental.</p></div><div><b>Categorías nacionales</b><p>Presidencia, Diputados y Senado según los cargos que correspondan renovar y la convocatoria oficial. El detalle por distrito debe confirmarse con el cronograma y la normativa vigente.</p></div></div></Panel>
+    <Panel title="Criterio de publicación" tag="TRANSPARENCIA"><p className="body-copy">Una fecha con decreto publicado tiene respaldo normativo. Un anuncio político o institucional se muestra como pendiente de formalización. Una fecha derivada del Código Electoral se identifica como prevista por ley, no como convocatoria ya emitida.</p></Panel>
+  </>;
+}
 
 
 function SourcesMethodologyModule() {
