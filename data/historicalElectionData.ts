@@ -73,14 +73,15 @@ export const legislative2023National = {
 export const legislative2025NationalDeputies = {
   sourceStatus:"secondary-wikipedia" as const,
   sourceUrl:"https://es.wikipedia.org/wiki/Elecciones_legislativas_de_Argentina_de_2025",
-  affirmativeBasis:"Votos por listas agrupadas por alianza según la síntesis de Wikipedia; no equivale a una consolidación oficial de la CNE.",
+  affirmative:23212615,
+  affirmativeBasis:"Votos por listas agrupadas por alianza según la síntesis de Wikipedia; el residual agrupa las demás listas y no equivale a una consolidación oficial de la CNE.",
   forces:[
     {name:"La Libertad Avanza",votes:9437860,pct:40.66,seats:64},
     {name:"Fuerza Patria y listas vinculadas",votes:7824427,pct:33.70,seats:47},
     {name:"Provincias Unidas y listas vinculadas",votes:1792675,pct:7.73,seats:8},
     {name:"Frente de Izquierda y de Trabajadores - Unidad",votes:904434,pct:3.90,seats:3},
+    {name:"Otras fuerzas (agrupadas)",votes:3253219,pct:14.02,seats:5},
   ],
-  otherSeats:5,
   seatsRenewed:127,
 };
 
