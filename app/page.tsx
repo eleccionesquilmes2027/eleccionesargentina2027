@@ -5,6 +5,7 @@ import { election2027Calendar, election2027Status, electionRecords, jurisdiction
 import { legislative2025DataStatus, legislative2025Districts, legislative2025Totals } from "../data/legislative2025";
 import { legislative2025DistrictResults, legislative2025UnverifiedFigures } from "../data/legislative2025Results";
 import { congressSnapshot } from "../data/congress";
+import { authoritiesAsOf, executiveAuthorities, bcraAuthorities } from "../data/authorities";
 
 type Force = { name: string; color: string; pct: number };
 type SavedScenario = { id:string; name:string; jurisdiction:string; category:string; forces:Force[]; seats:number; registeredVoters:number|null; affirmativeVotes:number; participation:number; createdAt:string };
@@ -85,32 +86,44 @@ export default function Home() {
   const [active,setActive] = useState("Inicio");
   const [jurisdiction,setJurisdiction] = useState("Todas las jurisdicciones");
   const [filter,setFilter] = useState("");
-  const go=(item:string)=>{setActive(item);setFilter("");};
+  const [compactHeader,setCompactHeader] = useState(false);
+  const [menuOpen,setMenuOpen] = useState(false);
+  useEffect(()=>{
+    const onScroll=()=>setCompactHeader(window.scrollY>90);
+    onScroll();
+    window.addEventListener("scroll",onScroll,{passive:true});
+    return ()=>window.removeEventListener("scroll",onScroll);
+  },[]);
+  const go=(item:string)=>{setActive(item);setFilter("");setMenuOpen(false);window.scrollTo({top:0,behavior:"smooth"});};
   return <main className="app-shell">
     <a className="skip-link" href="#main-content">Saltar al contenido</a>
-    <aside className="sidebar">
-      <a className="brand" href="#" aria-label="Elecciones Argentina 2027 — inicio" onClick={e=>{e.preventDefault();go("Inicio")}}><img className="brand-logo" src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027"/></a>
-      <div className="sidebar-rule"/>
-      <div className="nav-scroll">
-        {groups.map(group=><nav className="nav-group" key={group[0]}><p>{group[0]}</p>{group.slice(1).map(item=><button key={item} className={active===item?"nav-link selected":"nav-link"} aria-current={active===item?"page":undefined} onClick={()=>go(item)}><span className="nav-dot"/>{item}</button>)}</nav>)}
-        <details className="nav-more"><summary>Más herramientas</summary>{moreGroups.map(group=><nav className="nav-group" key={group[0]}><p>{group[0]}</p>{group.slice(1).map(item=><button key={item} className={active===item?"nav-link selected":"nav-link"} aria-current={active===item?"page":undefined} onClick={()=>go(item)}><span className="nav-dot"/>{item}</button>)}</nav>)}</details>
-      </div>
-      <div className="sidebar-bottom"><span className="status-dot"/> Guía electoral argentina <small>ENFOQUE 2027 · DATOS TRAZABLES</small></div>
-    </aside>
-    <section className="workspace">
-      <header className="topbar"><div className="breadcrumb">Argentina <span>/</span> {active}</div><div className="topbar-right"><span className="public-label">INFORMACIÓN PÚBLICA</span><span className="avatar">A27</span></div></header>
-      <div className="page-content" id="main-content" tabIndex={-1}>
-        <div className="page-kicker">GUÍA ELECTORAL ARGENTINA <span/> ELECCIONES 2027</div>
-        <div className="page-heading"><div><h1>{active}</h1><p>{descriptions[active]||"Explorá información electoral con fuentes y metodología documentadas."}</p></div><div className="edition">CICLO <b>2027</b></div></div>
-        <div className="integrity-banner"><span className="integrity-icon">i</span><p><b>Cómo leer esta plataforma:</b> los datos oficiales están identificados como históricos o documentales; las simulaciones son hipótesis editables y nunca resultados reales.</p></div>
-        {active==="Inicio" ? <OverviewDashboard setActive={go}/> : active==="Simulador 2027" ? <ElectionSimulator2027/> : <Module active={active} jurisdiction={jurisdiction} setJurisdiction={setJurisdiction} filter={filter} setFilter={setFilter} setActive={go}/>}
-        <section className="principles"><div><span>01</span><b>Fuente visible</b><p>Cada dato debe poder rastrearse a su documento.</p></div><div><span>02</span><b>Hechos y escenarios separados</b><p>Un resultado hipotético nunca se presenta como real.</p></div><div><span>03</span><b>Comparaciones equivalentes</b><p>Solo se comparan categorías y distritos compatibles.</p></div></section>
-        <footer className="footer"><img src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027" /><span>Plataforma independiente · Información pública</span><span>En desarrollo</span></footer>
-      </div>
-    </section>
+    <header className={compactHeader?"topbar compact":"topbar"}>
+      <div className="topbar-title">{compactHeader?"Elecciones 2027":<div className="breadcrumb">Argentina <span>/</span> {active}</div>}</div>
+      <div className="topbar-right"><span className="public-label">INFORMACIÓN PÚBLICA</span><button type="button" className="menu-toggle" aria-expanded={menuOpen} aria-label="Abrir o cerrar menú de navegación" onClick={()=>setMenuOpen(value=>!value)}>MENU</button></div>
+    </header>
+    <div className={menuOpen?"app-body menu-open":"app-body"}>
+      <aside className="sidebar">
+        <a className="brand" href="#" aria-label="Elecciones Argentina 2027 — inicio" onClick={e=>{e.preventDefault();go("Inicio")}}><img className="brand-logo" src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027"/></a>
+        <div className="sidebar-rule"/>
+        <div className="nav-scroll">
+          {groups.map(group=><nav className="nav-group" key={group[0]}><p>{group[0]}</p>{group.slice(1).map(item=><button key={item} className={active===item?"nav-link selected":"nav-link"} aria-current={active===item?"page":undefined} onClick={()=>go(item)}><span className="nav-dot"/>{item}</button>)}</nav>)}
+          <details className="nav-more"><summary>Más herramientas</summary>{moreGroups.map(group=><nav className="nav-group" key={group[0]}><p>{group[0]}</p>{group.slice(1).map(item=><button key={item} className={active===item?"nav-link selected":"nav-link"} aria-current={active===item?"page":undefined} onClick={()=>go(item)}><span className="nav-dot"/>{item}</button>)}</nav>)}</details>
+        </div>
+        <div className="sidebar-bottom"><span className="status-dot"/> Guía electoral argentina <small>ENFOQUE 2027 · DATOS TRAZABLES</small></div>
+      </aside>
+      <section className="workspace">
+        <div className="page-content" id="main-content" tabIndex={-1}>
+          <div className="page-kicker">GUÍA ELECTORAL ARGENTINA <span/> ELECCIONES 2027</div>
+          <div className="page-heading"><div><h1>{active}</h1><p>{descriptions[active]||"Explorá información electoral con fuentes y metodología documentadas."}</p></div><div className="edition">CICLO <b>2027</b></div></div>
+          <div className="integrity-banner"><span className="integrity-icon">i</span><p><b>Cómo leer esta plataforma:</b> los datos oficiales están identificados como históricos o documentales; las simulaciones son hipótesis editables y nunca resultados reales.</p></div>
+          {active==="Inicio" ? <OverviewDashboard setActive={go}/> : active==="Simulador 2027" ? <ElectionSimulator2027/> : <Module active={active} jurisdiction={jurisdiction} setJurisdiction={setJurisdiction} filter={filter} setFilter={setFilter} setActive={go}/ >}
+          <section className="principles"><div><span>01</span><b>Fuente visible</b><p>Cada dato debe poder rastrearse a su documento.</p></div><div><span>02</span><b>Hechos y escenarios separados</b><p>Un resultado hipotético nunca se presenta como real.</p></div><div><span>03</span><b>Comparaciones equivalentes</b><p>Solo se comparan categorías y distritos compatibles.</p></div></section>
+          <footer className="footer"><img src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027" /><span>Plataforma independiente · Información pública</span><span>En desarrollo</span></footer>
+        </div>
+      </section>
+    </div>
   </main>;
 }
-
 function Module({active,jurisdiction,setJurisdiction,filter,setFilter,setActive}:{active:string;jurisdiction:string;setJurisdiction:(s:string)=>void;filter:string;setFilter:(s:string)=>void;setActive:(s:string)=>void}) {
   const electionRows=electionRecords.map(e=>[String(e.year),e.name,e.stage,e.resultStatus]);
   if(active==="Congreso Nacional") return <CongressModule/>;
