@@ -634,7 +634,7 @@ function parseWikiNumber(value:string){
   const clean=value.replace(/[^\d]/g,"");
   return clean?Number(clean):null;
 }
-function WikipediaLegislative2023Explorer({category}:{category:"deputies"|"senate"}){
+function WikipediaLegislativeArchiveExplorer({year,category}:{year:"2023"|"2025";category:"deputies"|"senate"}){
   const [rows,setRows]=useState<WikiLegislativeDistrict[]>([]);
   const [selected,setSelected]=useState("Buenos Aires");
   const [loading,setLoading]=useState(true);
@@ -643,7 +643,8 @@ function WikipediaLegislative2023Explorer({category}:{category:"deputies"|"senat
     const controller=new AbortController();
     const load=async()=>{
       try{
-        const endpoint="https://es.wikipedia.org/w/api.php?action=parse&page=Elecciones_legislativas_de_Argentina_de_2023&prop=text&format=json&origin=*";
+        const pageTitle=year==="2023"?"Elecciones_legislativas_de_Argentina_de_2023":"Elecciones_legislativas_de_Argentina_de_2025";
+        const endpoint="https://es.wikipedia.org/w/api.php?action=parse&page="+pageTitle+"&prop=text&format=json&origin=*";
         const response=await fetch(endpoint,{signal:controller.signal,credentials:"omit",headers:{Accept:"application/json"}});
         if(!response.ok)throw new Error("Wikipedia no respondió correctamente.");
         const payload=await response.json();
@@ -699,25 +700,27 @@ function WikipediaLegislative2023Explorer({category}:{category:"deputies"|"senat
     };
     load();
     return ()=>controller.abort();
-  },[]);
+  },[year]);
   const current=rows.find(row=>row.jurisdiction===selected&&row.category===category);
   const mapScenario=rows.filter(row=>row.category===category).map(row=>{
     const total=row.parties.reduce((sum,party)=>sum+party.votes,0);
     return {jurisdiction:row.jurisdiction,complete:true,sourceStatus:"secondary" as const,affirmative:total,forces:row.parties.map((party,index)=>({name:party.name,pct:party.pct??(total?party.votes/total*100:0),color:["#315b8a","#9b7a56","#478477","#bd9250","#8993a2"][index%5]}))};
   });
   const winner=current?.parties.slice().sort((a,b)=>b.votes-a.votes)[0];
-  return <Panel title="Legislativas 2023 · resultados por distrito" tag="WIKIPEDIA · FUENTE SECUNDARIA">
+  const wikipediaUrl=year==="2023"?"https://es.wikipedia.org/wiki/Elecciones_legislativas_de_Argentina_de_2023":"https://es.wikipedia.org/wiki/Elecciones_legislativas_de_Argentina_de_2025";
+  const cneUrl=year==="2023"?"https://www.electoral.gob.ar/nuevo/paginas/btn/actas_esc_generales2023.php":"https://www.electoral.gov.ar/nuevo/paginas/btn/actas2025.php";
+  return <Panel title={"Legislativas "+year+" · resultados por distrito"} tag="WIKIPEDIA · FUENTE SECUNDARIA">
     <p className="body-copy">Se recuperan las tablas distritales de la página de Wikipedia en tiempo real. Los votos y bancas se muestran como aparecen en esa fuente secundaria; no se recalculan ni se presentan como actas oficiales.</p>
     {loading&&<div className="news-feed-empty">Consultando las tablas distritales de Wikipedia…</div>}
     {!loading&&error&&<div className="sim-warning"><b>No se pudo cargar automáticamente la tabla.</b><p>{error} La fuente original sigue disponible para consulta.</p><a className="source-link" href={legislative2023National.sourceUrl} target="_blank" rel="noreferrer">Abrir resultados distritales en Wikipedia ↗</a></div>}
     {!loading&&rows.length>0&&<>
       <div className="district-results-controls"><div><label className="field-label" htmlFor="wiki-2023-district">Distrito</label><select id="wiki-2023-district" className="text-input" value={selected} onChange={event=>setSelected(event.target.value)}>{wikiDistrictNames.map(name=><option key={name} value={name}>{name}</option>)}</select></div><div><label className="field-label">Cobertura</label><div className="status-chip">{rows.filter(row=>row.category===category).length} jurisdicciones con tabla</div></div></div>
-      <ArgentinaResultsMap year="2023" stage="firstRound" selected={selected} setSelected={setSelected} scenario={mapScenario}/>
+      <ArgentinaResultsMap year={year} stage="firstRound" selected={selected} setSelected={setSelected} scenario={mapScenario}/>
       {current?<><div className="district-detail-head"><h3>{selected}</h3><span className="status-chip">Fuente secundaria · Wikipedia</span></div><div className="map-selected-winner"><small>Fuerza más votada en {category==="deputies"?"Diputados":"Senado"}</small><strong>{winner?.name||"Sin resultado"}</strong>{winner&&<span>{fmt(winner.votes)} votos{winner.seats!==null?" · "+winner.seats+" bancas":""}</span>}</div><DataTable heads={["Fuerza / alianza","Votos","%","Bancas"]} rows={current.parties.slice().sort((a,b)=>b.votes-a.votes).map(party=>[party.name,fmt(party.votes),party.pct===null?"s/d":fmt(party.pct)+"%",party.seats===null?"s/d":String(party.seats)])}/></>:<div className="sim-warning">La página de Wikipedia no devolvió una tabla para {selected} en esta categoría. Podés consultar el artículo original.</div>}
       <p className="results-footnote">La cobertura se actualiza al consultar la fuente. Las tablas de Senado solo existen para los ocho distritos que renovaron esa cámara en 2023. Fuente: Wikipedia, «Elecciones legislativas de Argentina de 2023».</p>
     </>}
-    <a className="source-link" href={legislative2023National.sourceUrl} target="_blank" rel="noreferrer">Consultar artículo y referencias de Wikipedia ↗</a>
-    <a className="source-link" href="https://www.electoral.gob.ar/nuevo/paginas/btn/actas_esc_generales2023.php" target="_blank" rel="noreferrer">Contrastar con actas definitivas de la CNE ↗</a>
+    <a className="source-link" href={wikipediaUrl} target="_blank" rel="noreferrer">Consultar artículo y referencias de Wikipedia ↗</a>
+    <a className="source-link" href={cneUrl} target="_blank" rel="noreferrer">Contrastar con actas definitivas de la CNE ↗</a>
   </Panel>;
 }
 
@@ -759,6 +762,7 @@ function HistoricalResultsNationalOverview() {
       <Panel title="Mapa nacional de ganadores" tag={chamber==="deputies"?"DIPUTADOS · 2025":"SENADO · 2025"}><p className="body-copy">Cada provincia se colorea según la fuerza más votada en la cámara seleccionada. En Senado, solo se colorean los ocho distritos que eligieron senadores en 2025.</p><ArgentinaResultsMap year="2025" stage="firstRound" category={chamber==="deputies"?"Diputados nacionales":"Senadores nacionales"} selected={mapDistrict} setSelected={setMapDistrict}/><div className="map-select-row"><label className="field-label" htmlFor="map-2025-select">Consultar distrito</label><select id="map-2025-select" className="text-input" value={mapDistrict} onChange={event=>setMapDistrict(event.target.value)}>{jurisdictions.map(j=><option key={j.name}>{j.name}</option>)}</select><button className="outline-button" onClick={()=>document.getElementById("explorador-2025")?.scrollIntoView({behavior:"smooth",block:"start"})}>Ver resultados →</button></div></Panel>
       <div id="explorador-2025"><LegislativeResultsExplorer key={chamber} initialCategory={chamber==="deputies"?"Diputados nacionales":"Senadores nacionales"} selected={mapDistrict} setSelected={setMapDistrict}/></div>
       <Panel title="Distritos y bancas renovadas" tag={chamber==="deputies"?"127 DIPUTADOS":"24 SENADORES"}><DataTable heads={["Distrito","Bancas renovadas","Estado del acta"]} rows={legislative2025Districts.filter(d=>chamber==="deputies"?d.deputies>0:d.senators>0).map(d=>[d.jurisdiction,String(chamber==="deputies"?d.deputies:d.senators),d.actaStatus==="transcribed-primary-source-validated"?"Acta validada":d.actaStatus==="transcribed-primary-source-review-required"?"Acta en revisión":legislative2025UnverifiedFigures.some(item=>item.jurisdiction===d.jurisdiction)?"Fuente secundaria · no cotejada con CNE":"Sin transcripción disponible"])}/><a className="source-link" href="https://www.electoral.gov.ar/nuevo/paginas/btn/actas2025.php" target="_blank" rel="noreferrer">Consultar las actas definitivas 2025 de la CNE ↗</a></Panel>
+      <WikipediaLegislativeArchiveExplorer year="2025" category={chamber==="deputies"?"deputies":"senate"}/>
     </>:<>
       <div className="results-year-heading"><div><span className="section-index">ELECCIONES NACIONALES · 2023</span><h2>Presidenciales: del balotaje hacia atrás</h2><p>Primero la segunda vuelta, después la primera vuelta y las PASO.</p></div><span className="source-status official">Presidenciales · escrutinio definitivo nacional</span></div>
       <div className="results-stage-switch" role="group" aria-label="Etapa presidencial 2023"><button className={stage==="runoff"?"active":""} onClick={()=>setStage("runoff")}>Balotaje</button><button className={stage==="firstRound"?"active":""} onClick={()=>setStage("firstRound")}>Primera vuelta</button><button className={stage==="paso"?"active":""} onClick={()=>setStage("paso")}>PASO</button></div>
@@ -767,7 +771,7 @@ function HistoricalResultsNationalOverview() {
       </Panel>
       {stage!=="paso"?<Panel title="Mapa de resultados por provincia" tag={stage==="runoff"?"BALOTAJE 2023":"PRIMERA VUELTA 2023"}><p className="body-copy">El mapa muestra qué fórmula fue la más votada en cada provincia. Seleccioná un distrito para ver los votos de todas las fórmulas principales.</p><ArgentinaResultsMap year="2023" stage={stage} selected={selected} setSelected={setSelected}/><div className="map-select-row"><label className="field-label" htmlFor="map-2023-select">Distrito</label><select id="map-2023-select" className="text-input" value={selected} onChange={event=>setSelected(event.target.value)}>{jurisdictions.map(j=><option key={j.name} value={j.name}>{j.name}</option>)}</select></div>{selected2023&&<><div className="district-detail-head"><h3>{selected}</h3><span className="status-chip">Datos distritales · síntesis secundaria</span></div><div className="metric-grid"><Metric value={fmt(stage==="runoff"?selected2023.runoff.emitted:selected2023.firstRound.emitted)} label="Votos emitidos"/><Metric value={fmt(stage==="runoff"?selected2023.runoff.participation:selected2023.firstRound.participation)+"%"} label="Participación"/></div><DataTable heads={["Fórmula / fuerza","Votos","% afirmativos"]} rows={selectedPresVotes.map(v=>[v.name,fmt(v.votes),fmt(v.pct)+"%"])}/></>}<p className="results-footnote">Valores provinciales transcritos de una síntesis secundaria y pendientes de cotejo con las actas CNE.</p><a className="source-link" href="https://es.wikipedia.org/wiki/Elecciones_presidenciales_de_Argentina_de_2023" target="_blank" rel="noreferrer">Fuente secundaria: resultados presidenciales 2023 por distrito ↗</a></Panel>:null}
       <Panel title="Congreso nacional · legislativas 2023" tag="DIPUTADOS Y SENADO"><div className="metric-grid"><Metric value={chamber==="deputies"?"130":"24"} label={chamber==="deputies"?"Bancas de Diputados renovadas":"Bancas de Senado renovadas"}/><Metric value={fmt(congressTotals.emitted)} label="Votos emitidos"/><Metric value={fmt(congressTotals.affirmative)} label="Votos afirmativos"/><Metric value={fmt(congressTotals.participation)+"%"} label="Participación"/></div><div className="results-stage-switch chamber-switch"><button className={chamber==="deputies"?"active":""} onClick={()=>setChamber("deputies")}>Diputados</button><button className={chamber==="senate"?"active":""} onClick={()=>setChamber("senate")}>Senado</button></div><div className="historical-seat-composition"><div className="historical-seat-bar">{congressSeatForces.map(force=><i key={force.name} title={force.name+": "+force.seats+" bancas"} style={{width:(congressSeatTotal?force.seats/congressSeatTotal*100:0)+"%",background:forceColor(forceGroup(force.name))}}/>)}</div><div className="historical-seat-legend">{congressSeatForces.map(force=><span key={force.name}><i style={{background:forceColor(forceGroup(force.name))}}/>{force.name} · {force.seats}</span>)}</div></div><DataTable heads={["Fuerza","Votos","%","Bancas obtenidas"]} rows={congressRows}/><p className="results-footnote">Resumen nacional secundario de Wikipedia. Diputados y Senado tienen totales de votos y porcentajes distintos: el Senado solo se eligió en ocho distritos. Las actas definitivas por distrito están publicadas por la CNE; la transcripción distrital de legislativas 2023 todavía no está incorporada en esta plataforma.</p><a className="source-link" href={legislative2023National.sourceUrl} target="_blank" rel="noreferrer">Ver síntesis secundaria de legislativas 2023 ↗</a><a className="source-link" href="https://www.electoral.gob.ar/nuevo/paginas/btn/actas_esc_generales2023.php" target="_blank" rel="noreferrer">Consultar actas definitivas de 2023 por distrito ↗</a></Panel>
-      <WikipediaLegislative2023Explorer category={chamber==="deputies"?"deputies":"senate"}/>
+      <WikipediaLegislativeArchiveExplorer year="2023" category={chamber==="deputies"?"deputies":"senate"}/>
     </>}
     <HistoricalElectionArchive/>
   </>;
