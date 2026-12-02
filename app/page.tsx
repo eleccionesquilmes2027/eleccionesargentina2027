@@ -172,10 +172,9 @@ function ElectionSimulator2027() {
   const [category,setCategory]=useState("Presidente y vicepresidente");
   const [scenario,setScenario]=useState("Escenario 2027");
   const [forces,setForces]=useState<Force[]>([
-    {name:"Fuerza A",color:"#315b8a",pct:40},
-    {name:"Fuerza B",color:"#9b7a56",pct:32},
-    {name:"Fuerza C",color:"#478477",pct:18},
-    {name:"Otras listas",color:"#8993a2",pct:10}
+    {name:"Lista A",color:"#315b8a",pct:0},
+    {name:"Lista B",color:"#9b7a56",pct:0},
+    {name:"Lista C",color:"#478477",pct:0}
   ]);
   const [seats,setSeats]=useState(0);
   const [registeredVoters,setRegisteredVoters]=useState("");
