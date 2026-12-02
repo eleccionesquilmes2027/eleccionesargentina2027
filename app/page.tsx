@@ -518,10 +518,28 @@ function ElectionSimulator2027() {
   };
   useEffect(()=>{
     if(isPresidential){
-      setForces([]);
+      const presidentialBase=presidentialDistrictResults2023.find(item=>item.jurisdiction===jurisdiction);
+      if(!presidentialBase){
+        setForces([]);
+        setRegisteredVoters("");
+        setAffirmativeVotes("");
+        setNotice("No hay una base presidencial distrital 2023 cargada para esta jurisdicción.");
+        return;
+      }
+      const firstRound=presidentialBase.firstRound;
+      const historicalForces=[
+        {name:"Unión por la Patria",votes:firstRound.massa,color:"#00a4d6"},
+        {name:"La Libertad Avanza",votes:firstRound.milei,color:"#6c4c99"},
+        {name:"Juntos por el Cambio",votes:firstRound.bullrich,color:"#d6a800"},
+        {name:"Hacemos por Nuestro País",votes:firstRound.schiaretti,color:"#2e8b73"},
+        {name:"Frente de Izquierda",votes:firstRound.bregman,color:"#d85b62"}
+      ];
+      const listedVotes=historicalForces.reduce((sum,force)=>sum+force.votes,0);
+      setForces(roundPercentages(historicalForces.map(force=>({...force,pct:listedVotes?force.votes/listedVotes*100:0}))));
       setRegisteredVoters("");
-      setAffirmativeVotes("");
-      setNotice("En 2025 no hubo elección presidencial. Para este escenario ingresá las fuerzas y porcentajes manualmente; la comparación histórica presidencial debe usar los resultados de 2023, no los legislativos de 2025.");
+      setAffirmativeVotes(String(listedVotes));
+      setParticipation(firstRound.participation);
+      setNotice("Precarga: primera vuelta presidencial 2023 de "+jurisdiction+". Se incluyen las cinco fuerzas con mayor votación disponibles en la base distrital; los porcentajes se normalizan entre ellas y no incluyen las demás listas. Fuente secundaria, no acta transcripta.");
       return;
     }
     if(!historical || !historicalCategory){
@@ -539,24 +557,24 @@ function ElectionSimulator2027() {
     if(turnoutConflict){setNotice("Los votos afirmativos no pueden superar los votantes estimados con el padrón y la participación ingresados.");return;}
     if(category==="Diputados nacionales" && (!padron || seats<1)){setNotice("Para distribuir Diputados necesitás ingresar el padrón estimado y las bancas a renovar según la convocatoria.");return;}
     if(category==="Senadores nacionales" && !senateIn2027){setNotice("Este distrito no integra la renovación del Senado nacional prevista para 2027.");return;}
-    const item:SavedScenario={id:Date.now().toString(),name:scenario,jurisdiction:isPresidential?"Argentina":jurisdiction,category,forces,seats,registeredVoters:padron||null,affirmativeVotes:estimatedVotes,participation,createdAt:new Date().toISOString()};
+    const item:SavedScenario={id:Date.now().toString(),name:scenario,jurisdiction,category,forces,seats,registeredVoters:padron||null,affirmativeVotes:estimatedVotes,participation,createdAt:new Date().toISOString()};
     try{const current:SavedScenario[]=JSON.parse(localStorage.getItem("a27-scenarios-2027")||"[]");current.unshift(item);localStorage.setItem("a27-scenarios-2027",JSON.stringify(current.slice(0,30)));setNotice("Escenario guardado en este dispositivo. Ya aparece en el comparador.");}
     catch{setNotice("No se pudo guardar el escenario en este dispositivo.");}
   };
   const exportScenario=()=>{
-    const payload={product:"Elecciones Argentina 2027",type:"hypothetical-scenario",scenario,jurisdiction:isPresidential?"Argentina":jurisdiction,category,forces,estimatedAffirmativeVotes:estimatedVotes,registeredVoters:padron||null,estimatedParticipationPct:participation,seatsToRenew:category==="Diputados nacionales"?seats:category==="Senadores nacionales"?3:null,createdAt:new Date().toISOString(),disclaimer:"Hipótesis del usuario. No es pronóstico, encuesta ni resultado oficial. Las bancas de Diputados se calculan por distrito; padrón y votos base corresponden a 2025 salvo que el usuario los modifique."};
+    const payload={product:"Elecciones Argentina 2027",type:"hypothetical-scenario",scenario,jurisdiction,category,forces,estimatedAffirmativeVotes:estimatedVotes,registeredVoters:padron||null,estimatedParticipationPct:participation,seatsToRenew:category==="Diputados nacionales"?seats:category==="Senadores nacionales"?3:null,createdAt:new Date().toISOString(),disclaimer:"Hipótesis del usuario. No es pronóstico, encuesta ni resultado oficial. Las bancas de Diputados se calculan por distrito; padrón y votos base corresponden a 2025 salvo que el usuario los modifique."};
     const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));const link=document.createElement("a");link.href=url;link.download="escenario-electoral-2027.json";link.click();URL.revokeObjectURL(url);
   };
   return <>
     <section className="methodology-hero simulator-hero"><span className="section-index">LABORATORIO · ESCENARIOS HIPOTÉTICOS</span><h2>Simulá tu distrito.</h2><p>Elegí el cargo, ajustá las fuerzas y mové los porcentajes. El resultado se actualiza automáticamente.</p><span className="demo-pill">SIMULACIÓN · NO ES PRONÓSTICO</span></section>
     <div className="sim-step-heading"><span>1</span><div><b>Elegí qué se vota</b><p>Seleccioná el cargo y el distrito que querés simular.</p></div></div><Panel title="Elección y distrito" tag="PASO 1"><div className="simulator-config-grid">
       <div><label className="field-label" htmlFor="sim-category">Categoría electoral</label><select id="sim-category" className="text-input" value={category} onChange={e=>{setCategory(e.target.value);setNotice("");}}><option>Diputados nacionales</option><option>Senadores nacionales</option><option>Presidente y vicepresidente</option></select></div>
-      {!isPresidential&&<div><label className="field-label" htmlFor="sim-district">Distrito electoral</label><select id="sim-district" className="text-input" value={jurisdiction} onChange={e=>{setJurisdiction(e.target.value);setNotice("");}}>{jurisdictions.map(j=><option key={j.name}>{j.name}</option>)}</select></div>}
+      <div><label className="field-label" htmlFor="sim-district">Distrito electoral</label><select id="sim-district" className="text-input" value={jurisdiction} onChange={e=>{setJurisdiction(e.target.value);setNotice("");}}>{jurisdictions.map(j=><option key={j.name}>{j.name}</option>)}</select></div>
       <div><label className="field-label" htmlFor="sim-name">Nombre del escenario</label><input id="sim-name" className="text-input" value={scenario} onChange={e=>setScenario(e.target.value)}/></div>
     </div>
     {category==="Senadores nacionales"&&<p className={senateIn2027?"sim-info":"sim-warning"}>{senateIn2027?"Este distrito integra la renovación del Senado prevista para 2027: se eligen 3 bancas, 2 para la fuerza más votada y 1 para la segunda.":"Este distrito no integra la renovación del Senado prevista para 2027."}</p>}
     {category==="Diputados nacionales"&&<p className="sim-info">Para {jurisdiction} se proyectan <b>{seats} bancas de Diputados</b> en juego en 2027 (130 en todo el país). Es una distribución publicada para el ciclo 2027 y queda sujeta a la convocatoria formal.</p>}
-    {isPresidential&&<p className="sim-info">Escenario presidencial nacional. La Constitución prevé elección en primera vuelta con más del 45% de los votos afirmativos, o al menos 40% y una diferencia superior a 10 puntos sobre la fórmula siguiente (arts. 97 y 98).</p>}
+    {isPresidential&&<p className="sim-info">La base precargada corresponde a la primera vuelta presidencial 2023 del distrito seleccionado. La Constitución prevé elección en primera vuelta con más del 45% de los votos afirmativos, o al menos 40% y una diferencia superior a 10 puntos sobre la fórmula siguiente (arts. 97 y 98).</p>}
     </Panel>
     <div className="sim-step-heading"><span>2</span><div><b>Mové las listas</b><p>Usá los controles deslizantes para ajustar cada porcentaje.</p></div></div><div className="simulator-grid">
       <Panel title="Participación y cantidad de votos" tag="PASO 2A">
@@ -887,57 +905,75 @@ function HistoricalComparisonModule({setActive}:{setActive:(s:string)=>void}) {
 
 
 
-type GoogleNewsItem={title:string;link:string;source:string;published:string};
+type GoogleNewsItem={title:string;link:string;source:string;published:string;category:string};
 function ElectionNewsModule() {
   const [items,setItems]=useState<GoogleNewsItem[]>([]);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
-  const [topic,setTopic]=useState<"Política nacional"|"Elecciones 2027"|"Congreso">("Política nacional");
   const [refreshKey,setRefreshKey]=useState(0);
-  const queries={
-    "Política nacional":"política Argentina OR Gobierno nacional OR Casa Rosada when:7d",
-    "Elecciones 2027":"elecciones Argentina 2027 OR elecciones provinciales Argentina when:30d",
-    "Congreso":"Congreso Argentina OR Diputados OR Senado Argentina when:7d"
-  };
-  const feedUrl="https://news.google.com/rss/search?q="+encodeURIComponent(queries[topic])+"&hl=es-419&gl=AR&ceid=AR%3Aes-419";
+  const feeds=[
+    {category:"Argentina",query:"Argentina noticias nacionales"},
+    {category:"Política",query:"Argentina política gobierno Congreso"},
+    {category:"Economía",query:"Argentina economía inflación actividad empleo mercados"}
+  ];
+  const feedUrls=feeds.map(feed=>({category:feed.category,url:"https://www.bing.com/news/search?q="+encodeURIComponent(feed.query)+"&format=rss&setmkt=es-AR"}));
   useEffect(()=>{
     const controller=new AbortController();
+    const readFeed=async(feed:{category:string;url:string})=>{
+      let response:Response|null=null;
+      try{response=await fetch("https://proxy.cors.dev/"+feed.url,{signal:controller.signal,cache:"no-store"});}catch{response=null;}
+      if(!response||!response.ok)response=await fetch("https://corsproxy.io/?url="+encodeURIComponent(feed.url),{signal:controller.signal,cache:"no-store"});
+      if(!response.ok)throw new Error("No respondió el feed de "+feed.category+".");
+      const xmlText=await response.text();
+      const xml=new DOMParser().parseFromString(xmlText,"application/xml");
+      if(xml.querySelector("parsererror"))throw new Error("No se pudo interpretar el feed de "+feed.category+".");
+      return Array.from(xml.querySelectorAll("item")).map(node=>{
+        const rawLink=node.querySelector("link")?.textContent?.trim()||"";
+        let articleLink=rawLink;
+        try{const parsedLink=new URL(rawLink);articleLink=parsedLink.searchParams.get("url")||rawLink;}catch{}
+        const sourceNode=node.getElementsByTagNameNS("*","Source")[0];
+        return {
+          title:node.querySelector("title")?.textContent?.trim()||"",
+          link:articleLink,
+          source:sourceNode?.textContent?.trim()||"Medio de comunicación",
+          published:node.querySelector("pubDate")?.textContent?.trim()||"",
+          category:feed.category
+        };
+      }).filter(item=>item.title&&item.link).slice(0,8);
+    };
     const load=async()=>{
       try{
         setLoading(true);setError("");
-        const proxyUrl="https://api.allorigins.win/raw?url="+encodeURIComponent(feedUrl);
-        let response:Response|null=null;
-        try{response=await fetch(proxyUrl,{signal:controller.signal,cache:"no-store"});}catch{response=null;}
-        if(!response||!response.ok)response=await fetch("https://corsproxy.io/?url="+encodeURIComponent(feedUrl),{signal:controller.signal,cache:"no-store"});
-        if(!response.ok)throw new Error("Google News y los servicios de lectura no respondieron correctamente.");
-        const xmlText=await response.text();
-        const xml=new DOMParser().parseFromString(xmlText,"application/xml");
-        if(xml.querySelector("parsererror"))throw new Error("El feed recibido no se pudo interpretar.");
-        const parsed=Array.from(xml.querySelectorAll("item")).map(node=>({
-          title:node.querySelector("title")?.textContent?.trim()||"",
-          link:node.querySelector("link")?.textContent?.trim()||"",
-          source:node.querySelector("source")?.textContent?.trim()||"Medio de comunicación",
-          published:node.querySelector("pubDate")?.textContent?.trim()||""
-        })).filter(item=>item.title&&item.link).slice(0,15);
-        setItems(parsed);
-        if(!parsed.length)setError("No hay publicaciones disponibles para esta búsqueda.");
+        const results=await Promise.allSettled(feedUrls.map(readFeed));
+        const loaded=results.flatMap(result=>result.status==="fulfilled"?result.value:[]);
+        const failures=results.filter(result=>result.status==="rejected").length;
+        const unique=new Map<string,GoogleNewsItem>();
+        loaded.forEach(item=>{if(!unique.has(item.link))unique.set(item.link,item);});
+        setItems(Array.from(unique.values()).sort((a,b)=>{
+          const da=new Date(a.published).getTime(),db=new Date(b.published).getTime();
+          return (Number.isNaN(db)?0:db)-(Number.isNaN(da)?0:da);
+        }));
+        if(!loaded.length)setError("No se pudieron cargar los feeds de noticias.");
+        else if(failures)setError("Algunas categorías no respondieron; se muestran las noticias de las fuentes disponibles.");
       }catch(err){
-        if(!controller.signal.aborted){setItems([]);setError(err instanceof Error?err.message:"No se pudo cargar el feed.");}
+        if(!controller.signal.aborted){setItems([]);setError(err instanceof Error?err.message:"No se pudieron cargar las noticias.");}
       }finally{if(!controller.signal.aborted)setLoading(false);}
     };
     void load();
     return ()=>controller.abort();
-  },[topic,refreshKey]);
+  },[refreshKey]);
   const formatDate=(value:string)=>{const date=new Date(value);return Number.isNaN(date.getTime())?"Fecha no informada":date.toLocaleDateString("es-AR",{day:"2-digit",month:"short",year:"numeric"});};
   return <>
-    <section className="methodology-hero"><span className="section-index">ACTUALIDAD · ARGENTINA</span><h2>Política, elecciones y Congreso.</h2><p>Noticias recientes de medios argentinos, agrupadas por tema. Cada titular enlaza a su publicación original.</p></section>
-    <Panel title="Noticias nacionales" tag="GOOGLE NEWS · RSS">
-      <div className="news-topic-switch" role="group" aria-label="Tema de noticias">{(["Política nacional","Elecciones 2027","Congreso"] as const).map(item=><button type="button" key={item} className={topic===item?"active":""} aria-pressed={topic===item} onClick={()=>setTopic(item)}>{item}</button>)}</div>
-      <div className="news-feed-toolbar"><span>{loading?"Buscando publicaciones…":items.length?items.length+" publicaciones":"Sin publicaciones cargadas"}</span><div><button type="button" className="text-action" onClick={()=>setRefreshKey(value=>value+1)} disabled={loading}>Actualizar ↻</button> <a href={feedUrl} target="_blank" rel="noreferrer">Abrir en Google News ↗</a></div></div>
-      {loading&&<div className="news-feed-empty">Cargando noticias de {topic.toLocaleLowerCase("es-AR")}…</div>}
-      {!loading&&items.length>0&&<div className="news-feed-list">{items.map((item,index)=><article className="news-feed-item" key={item.link+index}><div><span className="news-feed-source">{item.source}</span><span className="news-feed-date">{formatDate(item.published)}</span></div><a href={item.link} target="_blank" rel="noreferrer">{item.title} ↗</a></article>)}</div>}
-      {!loading&&error&&<div className="news-feed-empty"><b>No se pudieron cargar las noticias automáticamente.</b><p>{error} También podés consultar la búsqueda de Google News directamente.</p><a className="source-link" href={feedUrl} target="_blank" rel="noreferrer">Abrir noticias de {topic.toLocaleLowerCase("es-AR")} ↗</a></div>}
-      <p className="method-note">Las noticias se consultan desde Google News RSS mediante un proxy de lectura con alternativa automática. La disponibilidad depende de Google News y del servicio externo; se muestran titulares, fuente, fecha y enlace al medio.</p>
+    <section className="methodology-hero"><span className="section-index">ACTUALIDAD · ARGENTINA</span><h2>Argentina, política y economía.</h2><p>Las tres coberturas aparecen juntas, con titulares recientes de medios argentinos y enlaces a las publicaciones originales.</p></section>
+    <Panel title="Noticias de Argentina" tag="ACTUALIDAD NACIONAL · RSS">
+      <div className="news-feed-toolbar"><span>{loading?"Buscando publicaciones…":items.length?items.length+" publicaciones":"Sin publicaciones cargadas"}</span><div><button type="button" className="text-action" onClick={()=>setRefreshKey(value=>value+1)} disabled={loading}>Actualizar ↻</button>{feedUrls.map(feed=><a key={feed.category} href={feed.url} target="_blank" rel="noreferrer"> {feed.category} ↗</a>)}</div></div>
+      {loading&&<div className="news-feed-empty">Cargando noticias de Argentina, política y economía…</div>}
+      {!loading&&items.length>0&&<div className="news-feed-list">{feeds.map(feed=>{
+        const categoryItems=items.filter(item=>item.category===feed.category);
+        return <section className="news-category-section" key={feed.category}><h3>{feed.category}</h3>{categoryItems.length?categoryItems.map((item,index)=><article className="news-feed-item" key={item.link+index}><div><span className="news-feed-source">{item.source}</span><span className="news-feed-date">{formatDate(item.published)}</span></div><a href={item.link} target="_blank" rel="noreferrer">{item.title} ↗</a></article>):<p className="news-feed-empty">No se recibieron titulares en esta categoría.</p>}</section>;
+      })}</div>}
+      {!loading&&error&&<div className="news-feed-empty"><b>{items.length?"Carga parcial de noticias.":"No se pudieron cargar las noticias automáticamente."}</b><p>{error} También podés abrir cada búsqueda directamente en Bing News.</p></div>}
+      <p className="method-note">Las noticias se consultan desde tres búsquedas RSS de Bing News: actualidad argentina, política y economía. Se muestran en una sola pantalla y se ordenan dentro de cada categoría; la carga automática depende de Bing y de servicios externos de lectura. Si falla una categoría, las demás pueden seguir apareciendo.</p>
     </Panel>
     <Panel title="Fuentes institucionales" tag="DOCUMENTACIÓN PRIMARIA">
       <div className="source-row"><div><b>Cámara Nacional Electoral</b><small>Convocatorias, escrutinios, normativa y comunicados institucionales.</small></div><a href="https://www.electoral.gov.ar/" target="_blank" rel="noreferrer">Abrir sitio ↗</a></div>
@@ -1035,11 +1071,22 @@ function CongressModule() {
   const [loadError,setLoadError]=useState("");
   const current=chamber==="Diputados"?congressSnapshot.deputies:congressSnapshot.senate;
   const assigned=current.blocks.reduce((sum,item)=>sum+item.seats,0);
-  const seatPalette=["#315b8a","#9b7a56","#478477","#bd9250","#8993a2","#8b6a9c","#4f83a1","#b56d60","#6d8797","#a76c56","#5d806b","#8a789b"];
+  const seatPalette=["#6c4c99","#009fe3","#ff682c","#ffd700","#d6d015","#294593","#255fcf","#6fb53e","#5aace0","#98142b","#f7c6df","#28ab5f","#478477","#bd9250","#8993a2","#4f83a1","#b56d60","#6d8797","#a76c56","#5d806b","#8a789b"];
+  const blockCategory=(name:string)=>{
+    const value=name.toLocaleLowerCase("es-AR");
+    if(value.includes("libertad avanza"))return "Oficialismo";
+    if(value==="pro"||value.includes("producción y trabajo")||value.includes("frente pro"))return "Aliados";
+    if(value.includes("unión por la patria")||value.includes("justicialista")||value.includes("frente de izquierda")||value.includes("pts -")||value.includes("izquierda socialista")||value.includes("partido obrero"))return "Oposición";
+    return "Dialoguistas y bloques provinciales";
+  };
+  const blockGroups=["Oficialismo","Aliados","Dialoguistas y bloques provinciales","Oposición"].map(name=>({
+    name,
+    blocks:current.blocks.map((item,index)=>({...item,color:seatPalette[index%seatPalette.length]})).filter(item=>blockCategory(item.name)===name)
+  })).filter(group=>group.blocks.length);
   const seatSequence=current.blocks.flatMap((item,index)=>Array.from({length:item.seats},()=>({name:item.name,color:seatPalette[index%seatPalette.length]})));
   const seatRows=chamber==="Diputados"?[28,34,40,46,52,57]:[12,16,20,24];
   const seatRadii=chamber==="Diputados"?[65,98,131,164,197,230]:[95,140,185,230];
-  const seatPositions=seatRows.flatMap((capacity,row)=>Array.from({length:capacity},(_,col)=>{const radius=seatRadii[row];const angle=Math.PI+(Math.PI*(col+0.5)/capacity);return {x:250+radius*Math.cos(angle),y:270-radius*Math.sin(angle)};}));
+  const seatPositions=seatRows.flatMap((capacity,row)=>Array.from({length:capacity},(_,col)=>{const radius=seatRadii[row];const angle=Math.PI+(Math.PI*(col+0.5)/capacity);return {x:250+radius*Math.cos(angle),y:270+radius*Math.sin(angle)};}));
   useEffect(()=>{
     let mounted=true;
     const load=async()=>{
@@ -1080,7 +1127,8 @@ function CongressModule() {
         </svg>
         <p>Gráfico esquemático: cada punto representa una banca y su color identifica el bloque parlamentario. No representa la ubicación física de cada legislador en el recinto.</p>
       </div>
-      <div className="congress-block-list">{current.blocks.map((item,index)=><div className="congress-block" key={item.name}><div className="congress-block-heading"><b><i className="force-color" style={{background:seatPalette[index%seatPalette.length],display:"inline-block",marginRight:8}}/>{item.name}</b><span>{item.seats} {item.seats===1?"banca":"bancas"} · {(item.seats/current.seats*100).toLocaleString("es-AR",{maximumFractionDigits:1})}%</span></div><div className="congress-track"><i style={{width:(item.seats/current.seats*100)+"%",background:seatPalette[index%seatPalette.length]}}/></div></div>)}</div>
+      <div className="congress-block-groups">{blockGroups.map(group=><section className="congress-block-group" key={group.name}><div className="congress-block-group-heading"><b>{group.name}</b><span>{group.blocks.reduce((sum,item)=>sum+item.seats,0)} bancas</span></div><div className="congress-block-list">{group.blocks.map(item=><div className="congress-block" key={item.name}><div className="congress-block-heading"><b><i className="force-color" style={{background:item.color,display:"inline-block",marginRight:8}}/>{item.name}</b><span>{item.seats} {item.seats===1?"banca":"bancas"} · {(item.seats/current.seats*100).toLocaleString("es-AR",{maximumFractionDigits:1})}%</span></div><div className="congress-track"><i style={{width:(item.seats/current.seats*100)+"%",background:item.color}}/></div></div>)}</div></section>)}</div>
+      <p className="method-note">Las categorías generales son una agrupación orientativa para facilitar la lectura; no constituyen interbloques formales ni anticipan acuerdos de votación. Los datos oficiales se mantienen desglosados por bloque.</p>
       <p className="method-note">Control de integridad: {assigned} de {current.seats} bancas distribuidas en el resumen ({assigned===current.seats?"suma conciliada":"la suma requiere revisión"}).</p>
       <div className="source-row"><div><b>{current.sourceLabel}</b><small>Fuente institucional de la composición por bloque.</small></div><a href={current.sourceUrl} target="_blank" rel="noreferrer">Consultar fuente oficial ↗</a></div>
     </Panel>

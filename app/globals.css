@@ -888,3 +888,23 @@ body{background:#f4f6f5;color:#172d3d}
 .national-force-selector{max-width:560px;margin:0 0 16px;padding:13px 15px;border:1px solid #dce8ee;border-radius:9px;background:#fbfdfe}
 .national-force-selector .field-label{display:block;margin-bottom:7px}
 .national-force-selector .text-input{width:100%}
+
+
+/* Ajustes de contraste y lectura de los simuladores y el hemiciclo */
+.simulator-hero h2{color:#fff}
+.congress-block-groups{display:grid;gap:18px;margin-top:18px}
+.congress-block-group{padding:13px;border:1px solid #e4edf2;border-radius:9px;background:#fff}
+.congress-block-group-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:9px;margin-bottom:9px;border-bottom:1px solid #e8eef3}
+.congress-block-group-heading b{font:800 11px Manrope;color:#294a63}
+.congress-block-group-heading span{font-size:9px;font-weight:800;color:#526d82;background:#edf4f8;border-radius:20px;padding:5px 9px;white-space:nowrap}
+.congress-block-group .congress-block-list{margin-top:0}
+.congress-block-group .congress-block{padding:4px 0}
+.congress-seat-visual svg{max-height:360px}
+@media(max-width:760px){.congress-block-group{padding:10px}.congress-seat-visual svg{max-height:300px}}
+
+
+.news-category-section{margin:18px 0 24px}
+.news-category-section>h3{margin:0 0 8px;padding:0 0 8px;border-bottom:1px solid #dce7ee;color:#244a63;font:800 15px Manrope,sans-serif}
+.news-category-section .news-feed-item{padding:11px 0;border-bottom:1px solid #edf1f4}
+.news-category-section .news-feed-item:last-child{border-bottom:0}
+.news-feed-toolbar>div{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
