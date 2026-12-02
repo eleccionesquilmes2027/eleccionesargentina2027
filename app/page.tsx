@@ -992,7 +992,8 @@ function CongressModule() {
   const seatPalette=["#315b8a","#9b7a56","#478477","#bd9250","#8993a2","#8b6a9c","#4f83a1","#b56d60","#6d8797","#a76c56","#5d806b","#8a789b"];
   const seatSequence=current.blocks.flatMap((item,index)=>Array.from({length:item.seats},()=>({name:item.name,color:seatPalette[index%seatPalette.length]})));
   const seatRows=chamber==="Diputados"?[28,34,40,46,52,57]:[12,16,20,24];
-  const seatPositions=seatRows.flatMap((capacity,row)=>Array.from({length:capacity},(_,col)=>{const radius=55+row*21;const angle=Math.PI+(Math.PI*(col+0.5)/capacity);return {x:200+radius*Math.cos(angle),y:190+radius*Math.sin(angle)};}));
+  const seatRadii=chamber==="Diputados"?[65,98,131,164,197,230]:[95,140,185,230];
+  const seatPositions=seatRows.flatMap((capacity,row)=>Array.from({length:capacity},(_,col)=>{const radius=seatRadii[row];const angle=Math.PI+(Math.PI*(col+0.5)/capacity);return {x:250+radius*Math.cos(angle),y:270-radius*Math.sin(angle)};}));
   useEffect(()=>{
     let mounted=true;
     const load=async()=>{
@@ -1025,14 +1026,15 @@ function CongressModule() {
     <Panel title={chamber+" · composición por bloques"} tag={"CORTE "+congressSnapshot.asOf}>
       <p className="body-copy">Distribución institucional según los listados de cada Cámara. El bloque parlamentario es la pertenencia política actual para el trabajo legislativo y puede diferir del partido o alianza por el que la persona fue electa.</p>
       <div className="congress-seat-visual">
-        <svg viewBox="0 0 400 215" role="img" aria-label={"Gráfico semicircular de las "+current.seats+" bancas de "+(chamber==="Diputados"?"Diputados":"Senadores")+", coloreadas por bloque político"}>
-          <path d="M38 190 A162 162 0 0 1 362 190" fill="none" stroke="#e5edf2" strokeWidth="1.5"/>
-          {seatSequence.map((seat,index)=>{const point=seatPositions[index];return point?<circle key={seat.name+"-"+index} cx={point.x} cy={point.y} r={chamber==="Diputados"?3.25:5} fill={seat.color} stroke="#fff" strokeWidth="0.8"><title>{seat.name}</title></circle>:null;})}
-          <text x="200" y="207" textAnchor="middle" fill="#72869a" fontSize="9">{current.seats} bancas · cada punto representa una banca</text>
+        <svg viewBox="0 0 500 305" role="img" aria-label={"Gráfico semicircular de las "+current.seats+" bancas de "+chamber+", coloreadas por bloque político"}>
+          <path d="M20 270 A230 230 0 0 1 480 270" fill="none" stroke="#e5edf2" strokeWidth="2"/>
+          {seatSequence.map((seat,index)=>{const point=seatPositions[index];return point?<circle key={seat.name+"-"+index} cx={point.x} cy={point.y} r={chamber==="Diputados"?3.7:5.2} fill={seat.color} stroke="#fff" strokeWidth="1"><title>{seat.name} · banca {index+1}</title></circle>:null;})}
+          <text x="250" y="263" textAnchor="middle" fill="#244d68" fontSize="12" fontWeight="700">{chamber==="Diputados"?"CÁMARA DE DIPUTADOS":"SENADO DE LA NACIÓN"}</text>
+          <text x="250" y="291" textAnchor="middle" fill="#72869a" fontSize="10">{current.seats} bancas · un punto por banca</text>
         </svg>
         <p>Gráfico esquemático: cada punto representa una banca y su color identifica el bloque parlamentario. No representa la ubicación física de cada legislador en el recinto.</p>
       </div>
-      <div className="congress-block-list">{current.blocks.map(item=><div className="congress-block" key={item.name}><div className="congress-block-heading"><b>{item.name}</b><span>{item.seats} {item.seats===1?"banca":"bancas"} · {(item.seats/current.seats*100).toLocaleString("es-AR",{maximumFractionDigits:1})}%</span></div><div className="congress-track"><i style={{width:(item.seats/current.seats*100)+"%"}}/></div></div>)}</div>
+      <div className="congress-block-list">{current.blocks.map((item,index)=><div className="congress-block" key={item.name}><div className="congress-block-heading"><b><i className="force-color" style={{background:seatPalette[index%seatPalette.length],display:"inline-block",marginRight:8}}/>{item.name}</b><span>{item.seats} {item.seats===1?"banca":"bancas"} · {(item.seats/current.seats*100).toLocaleString("es-AR",{maximumFractionDigits:1})}%</span></div><div className="congress-track"><i style={{width:(item.seats/current.seats*100)+"%",background:seatPalette[index%seatPalette.length]}}/></div></div>)}</div>
       <p className="method-note">Control de integridad: {assigned} de {current.seats} bancas distribuidas en el resumen ({assigned===current.seats?"suma conciliada":"la suma requiere revisión"}).</p>
       <div className="source-row"><div><b>{current.sourceLabel}</b><small>Fuente institucional de la composición por bloque.</small></div><a href={current.sourceUrl} target="_blank" rel="noreferrer">Consultar fuente oficial ↗</a></div>
     </Panel>
