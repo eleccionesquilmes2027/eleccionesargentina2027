@@ -643,3 +643,7 @@ td,th{padding:13px 11px}
 }
 
 .argentina-map-legend{max-height:420px;overflow:auto;align-self:stretch}
+
+.home-national-event{background:#f2f8fb;border:1px solid #d5e6ef;border-radius:8px;padding:13px 15px}
+.home-national-event .home-calendar-date{background:#173f5d;color:#fff}
+.home-national-event .calendar-status{background:#fff2dc;color:#886126}
