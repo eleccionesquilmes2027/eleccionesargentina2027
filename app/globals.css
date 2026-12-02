@@ -246,3 +246,34 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
  .page-heading p{font-size:11px}
  .nav-link{min-height:40px}
 }
+
+
+/* Mapa político y mejoras transversales de interacción */
+.political-map-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.political-map-intro h4{margin:0 0 5px;color:#29445d;font:700 13px Manrope}
+.political-map-intro p{margin:0;color:#77899a;font-size:10px;line-height:1.6}
+.political-count{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:60px;height:56px;border-radius:9px;background:#eff7fb;color:#245776;font:800 21px Manrope}
+.political-count small{font:600 7px "DM Sans",Arial;color:#71899a}
+.political-map-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(230px,.9fr);gap:16px;align-items:start}
+.political-map-side{padding:14px;border:1px solid #e6eef4;border-radius:10px;background:#f8fafc;min-width:0}
+.political-cartogram{max-width:470px;grid-template-rows:repeat(9,39px)}
+.political-map-detail{min-width:0;padding:19px;border:1px solid #e6eef4;border-radius:10px;background:#fff}
+.political-map-detail h3{margin:8px 0 3px;color:#24445f;font:800 21px Manrope}
+.political-map-detail>p{margin:0 0 14px;color:#8393a1;font-size:9px}
+.political-detail-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:17px 0 8px}
+.political-detail-stats>div{display:flex;flex-direction:column;gap:6px;padding:12px;background:#f6f9fb;border-radius:7px}
+.political-detail-stats b{font:800 23px Manrope;color:#294c66}
+.political-detail-stats span{font-size:8px;line-height:1.5;color:#788b9a}
+.political-results-button{display:block;margin-top:16px;width:100%}
+.map-search-results{max-height:180px;overflow:auto;margin-top:7px;border:1px solid #e4ebf0;border-radius:6px;background:#fff}
+.map-search-results button{width:100%;display:flex;justify-content:space-between;gap:8px;padding:9px 10px;border:0;border-bottom:1px solid #eef2f5;background:#fff;text-align:left;color:#536b7e;font-size:9px;cursor:pointer}
+.map-search-results button span{color:#2c7ca6;font-size:8px}
+.map-search-results p{padding:8px;color:#8796a4;font-size:9px}
+button:focus-visible,[role="button"]:focus-visible{outline:3px solid #7db6d6;outline-offset:3px}
+button:disabled{cursor:not-allowed;opacity:.55}
+.panel{box-shadow:0 2px 8px #183a5505}
+.text-input::placeholder{color:#a1adb8}
+.table-scroll table tbody tr:hover{background:#f7fafc}
+@media(max-width:900px){.political-map-layout{grid-template-columns:1fr}.political-cartogram{max-width:470px}}
+@media(max-width:600px){.political-map-intro{align-items:center}.political-map-detail{padding:14px}.political-detail-stats{grid-template-columns:1fr 1fr}.political-cartogram{grid-template-rows:repeat(9,34px);gap:3px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
