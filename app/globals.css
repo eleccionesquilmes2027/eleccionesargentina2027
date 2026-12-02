@@ -847,3 +847,9 @@ body{background:#f4f6f5;color:#172d3d}
  .footer-malvinas{align-items:flex-start}
  .malvinas-signature{margin-left:0}
 }
+
+.topbar-title{gap:14px}
+.topbar-brand-logo{display:block;width:148px;max-height:42px;object-fit:contain;object-position:left center}
+.topbar-current{padding-left:12px;border-left:1px solid #dce8ee;color:#4f6b7f;font:700 10px "DM Sans",Arial,sans-serif;letter-spacing:.2px}
+.topbar.compact .topbar-brand-logo{width:128px;max-height:36px}
+@media(max-width:760px){.topbar-brand-logo{width:122px;max-height:34px}.topbar-current{display:none}.topbar.compact .topbar-brand-logo{width:116px}}
