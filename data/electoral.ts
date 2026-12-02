@@ -275,6 +275,33 @@ export const deputies2027ByDistrict: { jurisdiction: string; seats: number }[] =
   { jurisdiction: "Tucumán", seats: 5 },
 ];
 
+export const deputiesTotalByDistrict: { jurisdiction: string; totalSeats: number; sourceUrl: string }[] = [
+  { jurisdiction: "Buenos Aires", totalSeats: 70, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "Ciudad Autónoma de Buenos Aires", totalSeats: 25, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "Catamarca", totalSeats: 5, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "Chaco", totalSeats: 7, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "Chubut", totalSeats: 5, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "Córdoba", totalSeats: 18, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "Corrientes", totalSeats: 7, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "Entre Ríos", totalSeats: 9, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "Formosa", totalSeats: 5, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "Jujuy", totalSeats: 6, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "La Pampa", totalSeats: 5, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "La Rioja", totalSeats: 5, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "Mendoza", totalSeats: 10, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "Misiones", totalSeats: 7, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "Neuquén", totalSeats: 5, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "Río Negro", totalSeats: 5, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "Salta", totalSeats: 7, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "San Juan", totalSeats: 6, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "San Luis", totalSeats: 5, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "Santa Cruz", totalSeats: 5, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "Santa Fe", totalSeats: 19, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "Santiago del Estero", totalSeats: 7, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "Tierra del Fuego, Antártida e Islas del Atlántico Sur", totalSeats: 5, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+  { jurisdiction: "Tucumán", totalSeats: 9, sourceUrl: "https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" },
+];
+
 export const senate2027Districts = [
   "Catamarca", "Chubut", "Córdoba", "Corrientes",
   "La Pampa", "Mendoza", "Santa Fe", "Tucumán",
