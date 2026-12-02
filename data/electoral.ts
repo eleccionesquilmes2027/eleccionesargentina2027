@@ -244,3 +244,69 @@ export const presidentialRunoff2023 = {
   sourceUrl: "https://www.electoral.gov.ar/nuevo/paginas/btn/actas2023.php",
   note: "Escrutinio definitivo consolidado a partir de las actas de las 24 Juntas Electorales Nacionales. Porcentajes sobre votos afirmativos. Los totales nacionales incluyen los sufragios computados en las actas definitivas; participación publicada: 76,32%.",
 };
+
+
+// Proyección de cargos nacionales 2027 por distrito. Distribución periodística
+// publicada el 02/12/2026; no reemplaza la convocatoria formal de la CNE.
+export const deputies2027ByDistrict: { jurisdiction: string; seats: number }[] = [
+  { jurisdiction: "Buenos Aires", seats: 35 },
+  { jurisdiction: "Ciudad Autónoma de Buenos Aires", seats: 12 },
+  { jurisdiction: "Catamarca", seats: 2 },
+  { jurisdiction: "Chaco", seats: 3 },
+  { jurisdiction: "Chubut", seats: 3 },
+  { jurisdiction: "Córdoba", seats: 9 },
+  { jurisdiction: "Corrientes", seats: 4 },
+  { jurisdiction: "Entre Ríos", seats: 4 },
+  { jurisdiction: "Formosa", seats: 3 },
+  { jurisdiction: "Jujuy", seats: 3 },
+  { jurisdiction: "La Pampa", seats: 2 },
+  { jurisdiction: "La Rioja", seats: 3 },
+  { jurisdiction: "Mendoza", seats: 5 },
+  { jurisdiction: "Misiones", seats: 4 },
+  { jurisdiction: "Neuquén", seats: 2 },
+  { jurisdiction: "Río Negro", seats: 3 },
+  { jurisdiction: "Salta", seats: 4 },
+  { jurisdiction: "San Juan", seats: 3 },
+  { jurisdiction: "San Luis", seats: 2 },
+  { jurisdiction: "Santa Cruz", seats: 2 },
+  { jurisdiction: "Santa Fe", seats: 10 },
+  { jurisdiction: "Santiago del Estero", seats: 4 },
+  { jurisdiction: "Tierra del Fuego, Antártida e Islas del Atlántico Sur", seats: 3 },
+  { jurisdiction: "Tucumán", seats: 5 },
+];
+
+export const senate2027Districts = [
+  "Catamarca", "Chubut", "Córdoba", "Corrientes",
+  "La Pampa", "Mendoza", "Santa Fe", "Tucumán",
+];
+
+const executiveElectionSource2027 = "https://www.clarin.com/informacion-general/vota-argentina-2027-cargos-juego-fechas-clave-elecciones_0_zbZlAL8re6.html";
+export const executiveElections2027: {
+  jurisdiction: string;
+  office: string;
+  date: string | null;
+  sourceUrl: string;
+}[] = [
+  { jurisdiction: "Buenos Aires", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Catamarca", office: "Gobernador/a y vicegobernador/a", date: "2027-10-24", sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Chaco", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Chubut", office: "Gobernador/a y vicegobernador/a", date: "2027-03-21", sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Córdoba", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Entre Ríos", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Formosa", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Jujuy", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "La Pampa", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "La Rioja", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Mendoza", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Misiones", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Neuquén", office: "Gobernador/a y vicegobernador/a", date: "2027-02-14", sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Río Negro", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Salta", office: "Gobernador/a y vicegobernador/a", date: "2027-05-16", sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "San Juan", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "San Luis", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Santa Cruz", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Santa Fe", office: "Gobernador/a y vicegobernador/a", date: "2027-06-13", sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Tierra del Fuego, Antártida e Islas del Atlántico Sur", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Tucumán", office: "Gobernador/a y vicegobernador/a", date: "2027-05-09", sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Ciudad Autónoma de Buenos Aires", office: "Jefe/a y vicejefe/a de Gobierno", date: null, sourceUrl: executiveElectionSource2027 },
+];
