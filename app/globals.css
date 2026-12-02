@@ -647,3 +647,60 @@ td,th{padding:13px 11px}
 .home-national-event{background:#f2f8fb;border:1px solid #d5e6ef;border-radius:8px;padding:13px 15px}
 .home-national-event .home-calendar-date{background:#173f5d;color:#fff}
 .home-national-event .calendar-status{background:#fff2dc;color:#886126}
+
+/* Elecciones Argentina 1.0 — sistema visual institucional */
+:root{--navy:#102f46;--ink:#172d3d;--paper:#f4f6f5;--gold:#d7b56d;--blue:#2b8585;--green:#367969;--sky:#dce9e8;--white:#fff;--line:#dfe6e4}
+body{background:#f4f6f5;color:#172d3d}
+.topbar{background:#fff;border-bottom-color:#dfe6e4}
+.topbar-title{color:#102f46}
+.menu-toggle{border-color:#d5dfdc;background:#fff;color:#102f46;border-radius:8px;padding:9px 14px}
+.menu-toggle:hover{background:#eef5f3;border-color:#2b8585}
+.sidebar{background:linear-gradient(180deg,#102f46 0%,#173e52 100%);color:#fff;border-right:0}
+.brand{padding:0 2px 22px}.brand-logo{max-width:230px}
+.sidebar-rule,.sidebar-bottom{border-color:#345567}
+.nav-group>p{color:#a7c0c6}
+.nav-link{color:#d8e5e5;border-radius:8px}
+.nav-link:hover{background:#ffffff18;color:#fff}
+.nav-link.selected{background:#fff;color:#102f46;box-shadow:inset 3px 0 #d7b56d}
+.nav-dot{border-color:#9bb9bb}.nav-link.selected .nav-dot{background:#2b8585;border-color:#2b8585}
+.sidebar-bottom{color:#d5e3e3}.sidebar-bottom small{color:#a7c0c6}
+.page-kicker{color:#2b8585}.page-heading h1{color:#102f46}.edition b{color:#2b8585}
+.integrity-banner{background:#edf4f1;border-color:#d7e5df;color:#46645f}
+.integrity-icon{border-color:#7eb0a4;color:#2b8585}.integrity-banner b{color:#102f46}
+.election-2027-hero,.methodology-hero{background:linear-gradient(115deg,#102f46,#205b64);border-color:#205b64}
+.election-2027-hero h2 em{color:#e4c987}
+.election-2027-hero .section-index,.methodology-hero .section-index{color:#d7c89d}
+.election-2027-hero .outline-button{border-color:#9fc6dc;color:#fff;background:transparent}
+.primary-button{background:#2b8585;border-color:#2b8585}.primary-button:hover{background:#226e70}
+.outline-button{border-color:#b9ccc8;color:#255c5c}
+.home-action-card.featured{background:#eaf2ef;border-color:#d4e4dc}
+.home-action-card strong,.text-action,.source-link{color:#236f70}
+.section-navigation{display:flex;align-items:center;gap:8px;margin:0 0 16px}
+.section-navigation button{border:1px solid #d5dfdc;background:#fff;color:#25495a;border-radius:8px;padding:8px 12px;font-size:11px;font-weight:700;cursor:pointer}
+.section-navigation button:hover:not(:disabled){background:#edf4f1;border-color:#7fa9a0}
+.section-navigation button:disabled{opacity:.35;cursor:not-allowed}
+.section-navigation span{margin-left:auto;color:#7a8d91;font-size:10px}
+.nav-backdrop{display:none}
+.news-feed-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 0 12px;border-bottom:1px solid #e6ece9;color:#6b8082;font-size:10px}
+.news-feed-toolbar a,.news-feed-empty a{color:#236f70;font-weight:700;text-decoration:none}
+.news-feed-list{display:flex;flex-direction:column}
+.news-feed-item{padding:14px 0;border-bottom:1px solid #edf1ef;display:flex;flex-direction:column;gap:6px}
+.news-feed-item:last-child{border-bottom:0}
+.news-feed-item>div{display:flex;gap:12px;flex-wrap:wrap}
+.news-feed-source{color:#2b7774;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.news-feed-date{color:#82918f;font-size:9px}
+.news-feed-item>a{color:#19394c;font-size:13px;font-weight:700;line-height:1.45;text-decoration:none}
+.news-feed-item>a:hover{text-decoration:underline;color:#236f70}
+.news-feed-empty{padding:20px 4px;color:#60777a;font-size:11px;line-height:1.6}
+.news-feed-empty p{margin:5px 0 12px}
+@media(max-width:760px){
+ .app-body{position:relative}
+ .app-body>.sidebar{top:50px;z-index:110;background:#102f46}
+ .app-body.menu-open>.sidebar{display:flex;transform:translateX(0)}
+ .app-body.menu-collapsed>.sidebar{display:flex;transform:translateX(-105%)}
+ .app-body.menu-open>.workspace:before{display:none}
+ .nav-backdrop{display:block;position:fixed;inset:50px 0 0;z-index:100;border:0;background:#102f4666}
+ .app-body>.workspace{position:relative;z-index:1}
+ .section-navigation{flex-wrap:wrap}
+ .section-navigation span{width:100%;margin-left:0}
+}
