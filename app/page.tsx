@@ -101,7 +101,7 @@ export default function Home() {
         <div className="integrity-banner"><span className="integrity-icon">i</span><p><b>Transparencia de datos.</b> Esta plataforma distingue información oficial, datos pendientes de validación y escenarios hipotéticos. Las cifras de demostración no representan encuestas ni resultados reales.</p></div>
         {active==="Panorama nacional" ? <OverviewDashboard setActive={setActive}/> : active==="Simulador electoral" ? <>
           <div className="metric-grid"><Metric value="24" label="Jurisdicciones"/><Metric value="2" label="Cámaras nacionales"/><Metric value="2023—2025" label="Procesos documentados"/><Metric value="2" label="Etapas presidenciales 2023 con cifras definitivas"/></div>
-          <div className="section-intro"><div><span className="section-index">01 / LABORATORIO ELECTORAL</span><h2>{active==="Panorama nacional"?"Explorador de escenarios":"Constructor de escenarios"}</h2><p>Modificá los supuestos y observá una distribución matemática ilustrativa.</p></div><span className="demo-pill">MODO DEMOSTRACIÓN</span></div>
+          <div className="section-intro"><div><span className="section-index">01 / LABORATORIO ELECTORAL</span><h2>Constructor de escenarios</h2><p>Modificá los supuestos y observá una distribución matemática ilustrativa.</p></div><span className="demo-pill">MODO DEMOSTRACIÓN</span></div>
           <div className="simulator-grid">
             <Panel title="Parámetros del escenario" tag="CONFIGURACIÓN">
               <label className="field-label" htmlFor="scenario-name">Nombre del escenario</label><input id="scenario-name" className="text-input" value={scenario} onChange={e=>setScenario(e.target.value)}/>
