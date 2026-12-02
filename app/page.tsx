@@ -236,6 +236,7 @@ function District2027Module({jurisdiction,setJurisdiction,setActive}:{jurisdicti
         <Metric value={historical?.voters?fmt(historical.voters):"s/d"} label="Votantes · elección 2025"/>
       </div>
       <p className="method-note">Las bancas de Diputados por distrito y los ocho distritos que renuevan Senado corresponden a la distribución prevista para 2027. Se identifican como proyección hasta que la convocatoria oficial publique el detalle definitivo. El padrón mostrado es el antecedente 2025, nunca una cifra atribuida a 2027.</p>
+      <a className="source-link" href="https://www.clarin.com/informacion-general/vota-argentina-2027-cargos-juego-fechas-clave-elecciones_0_zbZlAL8re6.html" target="_blank" rel="noreferrer">Fuente de la distribución prevista de bancas 2027 ↗</a>
     </Panel>
     <Panel title="Elección ejecutiva provincial" tag="GOBERNADOR / JEFE DE GOBIERNO">
       {executive ? <div className="source-row">
