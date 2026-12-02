@@ -186,17 +186,20 @@ function OverviewDashboard({setActive}:{setActive:(s:string)=>void}) {
       <p>Consultá qué se vota, seguí el calendario por provincia, simulá resultados y comparalos con los antecedentes de 2025 y 2023.</p>
       <div className="home-hero-actions">
         <button className="primary-button" onClick={()=>setActive("Mi distrito")}>Elegir mi distrito →</button>
-        <button className="outline-button" onClick={()=>setActive("Simulador 2027")}>Crear una simulación</button>
+        <button className="outline-button" onClick={()=>setActive("Simulación nacional")}>Simular todos los distritos</button>
       </div>
     </section>
     <div className="section-intro"><div><span className="section-index">01 / AGENDA ELECTORAL</span><h2>El calendario 2027, primero</h2><p>Fechas y convocatorias con su estado documental.</p></div><button className="text-action" onClick={()=>setActive("Elecciones 2027")}>Ver calendario completo →</button></div>
     <div className="home-calendar-list">
+      <article className="home-calendar-item home-national-event"><div className="home-calendar-date"><b>24</b><span>OCT</span></div><div className="home-calendar-copy"><b>Elección nacional · Presidencia y Congreso</b><p>Fecha prevista por el Código Electoral Nacional. La convocatoria formal todavía está pendiente.</p></div><span className="calendar-status anunciado-pendiente-decreto">Fecha prevista · falta convocatoria</span></article>
       {nextEvents.map(e=><article key={e.jurisdiction+e.date} className="home-calendar-item"><div className="home-calendar-date"><b>{new Date(e.date+"T12:00:00").toLocaleDateString("es-AR",{day:"2-digit"})}</b><span>{new Date(e.date+"T12:00:00").toLocaleDateString("es-AR",{month:"short"}).replace(".","").toUpperCase()}</span></div><div className="home-calendar-copy"><b>{e.jurisdiction} · {e.event}</b><p>{e.detail}</p></div><span className={"calendar-status "+e.status}>{e.status==="decreto-publicado"?"Decreto publicado":e.status==="anunciado-pendiente-decreto"?"Anunciado":"Fecha legal prevista"}</span></article>)}
     </div>
     <div className="home-action-grid">
-      <button className="home-action-card featured" onClick={()=>setActive("Simulador 2027")}><span>02 / LABORATORIO</span><b>Simulá 2027</b><p>Probá escenarios de voto y explorá sus posibles efectos en la representación.</p><strong>Ir al simulador →</strong></button>
-      <button className="home-action-card" onClick={()=>setActive("Comparar resultados")}><span>03 / COMPARACIÓN</span><b>Compará ciclos</b><p>La referencia histórica: resultados 2025 y 2023 frente a tus escenarios.</p><strong>Ir al comparador →</strong></button>
-      <button className="home-action-card" onClick={()=>setActive("Noticias")}><span>04 / SEGUIMIENTO</span><b>Noticias y agenda</b><p>Seguimiento de novedades electorales, decisiones oficiales y alianzas.</p><strong>Ver actualidad →</strong></button>
+      <button className="home-action-card featured" onClick={()=>setActive("Simulación nacional")}><span>02 / LABORATORIO NACIONAL</span><b>Simulá los 24 distritos</b><p>Proyectá bancas por provincia, Senado y resultado presidencial nacional.</p><strong>Abrir simulación nacional →</strong></button>
+      <button className="home-action-card" onClick={()=>setActive("Simulador 2027")}><span>03 / LABORATORIO PROVINCIAL</span><b>Simulá un distrito</b><p>Trabajá con una provincia y sus fuerzas políticas.</p><strong>Abrir simulador provincial →</strong></button>
+      <button className="home-action-card" onClick={()=>setActive("Resultados 2023/2025")}><span>04 / ANTECEDENTES</span><b>Resultados 2023 y 2025</b><p>Votos, porcentajes, bancas y mapa por fuerza.</p><strong>Ver resultados →</strong></button>
+      <button className="home-action-card" onClick={()=>setActive("Comparar resultados")}><span>05 / COMPARACIÓN</span><b>Compará escenarios</b><p>Contrastá una simulación con el antecedente que corresponde.</p><strong>Ir al comparador →</strong></button>
+      <button className="home-action-card" onClick={()=>setActive("Noticias")}><span>06 / SEGUIMIENTO</span><b>Noticias y agenda</b><p>Seguimiento de novedades electorales, decisiones oficiales y alianzas.</p><strong>Ver actualidad →</strong></button>
     </div>
     <div className="section-intro"><div><span className="section-index">05 / BASE HISTÓRICA</span><h2>Los antecedentes para entender 2027</h2><p>Datos históricos separados de las simulaciones.</p></div></div>
     <div className="history-strip"><button onClick={()=>setActive("Resultados 2023/2025")}><b>2025</b><span>Legislativas nacionales · actas por distrito</span><strong>Explorar resultados →</strong></button><button onClick={()=>setActive("Resultados 2023/2025")}><b>2023</b><span>Presidencial · primera vuelta y balotaje</span><strong>Explorar resultados →</strong></button></div>
