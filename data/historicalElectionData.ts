@@ -67,7 +67,7 @@ export const legislative2025NationalDeputies = {
   forces:[
     {name:"La Libertad Avanza",votes:9437860,pct:40.66,seats:64},
     {name:"Fuerza Patria y listas vinculadas",votes:7824427,pct:33.70,seats:47},
-    {name:"Provincias Unidas",votes:1099412,pct:4.73,seats:5},
+    {name:"Provincias Unidas y listas vinculadas",votes:1792675,pct:7.73,seats:8},
     {name:"Frente de Izquierda y de Trabajadores - Unidad",votes:904434,pct:3.90,seats:3},
   ],
   otherSeats:8,
