@@ -57,7 +57,8 @@ export const legislative2023National = {
     {name:"Juntos por el Cambio y listas vinculadas",votes:2969070,pct:25.57,seats:2},
     {name:"Frente de Izquierda y de Trabajadores - Unidad",votes:438922,pct:3.78,seats:0},
     {name:"Por Santa Cruz",votes:58500,pct:0.50,seats:2},
-    {name:"Hacemos por Nuestro País y listas vinculadas",votes:34079,pct:0.29,seats:0},\n    {name:"Partido Agrario y Social",votes:25985,pct:0.22,seats:0},
+    {name:"Hacemos por Nuestro País y listas vinculadas",votes:34079,pct:0.29,seats:0},
+    {name:"Partido Agrario y Social",votes:25985,pct:0.22,seats:0},
   ],
   forces:[
     {name:"Unión por la Patria",votes:9298491,pct:37.89,deputies:58,senators:13},
