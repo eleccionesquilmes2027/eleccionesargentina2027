@@ -102,13 +102,13 @@ export default function Home() {
   },[]);
   useEffect(()=>{window.scrollTo({top:0,left:0,behavior:"instant"});document.getElementById("main-content")?.focus({preventScroll:true});},[active]);
   const go=(item:string)=>{if(item===active){setMenuOpen(false);window.scrollTo({top:0,left:0,behavior:"instant"});return;}setHistory(items=>[...items,active]);setActive(item);setFilter("");setMenuOpen(false);};
-  const back=()=>{setHistory(items=>{if(!items.length)return items;const next=[...items];const previous=next.pop()!;setActive(previous);return next;});setMenuOpen(false);};
+  const back=()=>{if(!history.length)return;const previous=history[history.length-1];setHistory(items=>items.slice(0,-1));setActive(previous);setMenuOpen(false);};
   const home=()=>{setHistory([]);setActive("Inicio");setMenuOpen(false);};
   return <main className="app-shell">
     <a className="skip-link" href="#main-content">Saltar al contenido</a>
     <header className={compactHeader?"topbar compact":"topbar"}>
       <div className="topbar-title">{compactHeader?"Elecciones 2027":<div className="breadcrumb">Argentina <span>/</span> {active}</div>}</div>
-      <div className="topbar-right"><button type="button" className="header-back" onClick={back} disabled={!history.length} aria-label="Volver a la sección anterior">← Volver</button><button type="button" className="header-home" onClick={home}>Inicio</button><button type="button" className="menu-toggle" aria-expanded={menuOpen} aria-label={menuOpen?"Cerrar menú de navegación":"Abrir menú de navegación"} onClick={()=>setMenuOpen(value=>!value)}>MENU</button></div>
+      <div className="topbar-right"><span className="public-label">INFORMACIÓN PÚBLICA</span><button type="button" className="menu-toggle" aria-expanded={menuOpen} aria-label={menuOpen?"Cerrar menú de navegación":"Abrir menú de navegación"} onClick={()=>setMenuOpen(value=>!value)}>MENU</button></div>
     </header>
     <div className={menuOpen?"app-body menu-open":"app-body menu-collapsed"}>
       <aside className="sidebar">
