@@ -8,7 +8,6 @@ import { congressSnapshot } from "../data/congress";
 
 type Force = { name: string; color: string; pct: number };
 type SavedScenario = { id:string; name:string; jurisdiction:string; category:string; forces:Force[]; seats:number; registeredVoters:number|null; affirmativeVotes:number; participation:number; createdAt:string };
-type NewsItem = { title:string; url:string; source:string; publishedAt:string; query:string };
 const groups = [
   ["CENTRO 2027", "Panorama nacional", "Elecciones", "Simulador electoral", "Comparador", "Actualidad"],
   ["RESULTADOS", "Histórico electoral"],
@@ -191,35 +190,20 @@ function HistoricalComparisonModule({setActive}:{setActive:(s:string)=>void}) {
 }
 
 function ElectionNewsModule() {
-  const [items,setItems]=useState<NewsItem[]>([]);
-  const [loading,setLoading]=useState(true);
-  const [error,setError]=useState(false);
-  const [query,setQuery]=useState("Todas");
-  useEffect(()=>{
-    let active=true;
-    fetch("/api/news").then(response=>{if(!response.ok)throw new Error("No se pudo consultar el feed");return response.json();})
-      .then(data=>{if(active)setItems(Array.isArray(data.items)?data.items:[]);})
-      .catch(()=>{if(active)setError(true);})
-      .finally(()=>{if(active)setLoading(false);});
-    return ()=>{active=false;};
-  },[]);
-  const filtered=items.filter(item=>query==="Todas"||item.query===query);
-  const topics=["Todas","elecciones Argentina 2027","calendario elecciones provinciales 2027 Argentina","reforma electoral Argentina 2027","encuestas presidenciales Argentina 2027"];
-  const topicLabel=(value:string)=>value==="Todas"?"Todas las noticias":value==="elecciones Argentina 2027"?"Elecciones 2027":value==="calendario elecciones provinciales 2027 Argentina"?"Calendario provincial":value==="reforma electoral Argentina 2027"?"Reforma electoral":"Encuestas";
+  const topics=[
+    {name:"Elecciones nacionales 2027",description:"Novedades sobre la elección presidencial, Diputados, Senado y convocatoria nacional.",query:"elecciones nacionales Argentina 2027"},
+    {name:"Calendario provincial",description:"Fechas, decretos, desdoblamientos y cronogramas de las provincias.",query:"calendario elecciones provinciales Argentina 2027"},
+    {name:"Reforma y reglas electorales",description:"PASO, boleta, financiamiento, normativa y decisiones judiciales.",query:"reforma electoral Argentina PASO 2027"},
+    {name:"Encuestas y opinión pública",description:"Estudios de intención de voto y escenarios de opinión publicados por consultoras.",query:"encuestas presidenciales Argentina 2027"}
+  ];
   return <>
-    <section className="methodology-hero"><span className="section-index">ACTUALIDAD · CICLO 2027</span><h2>Las novedades que pueden cambiar el calendario.</h2><p>Noticias recientes sobre elecciones, calendario provincial, reglas electorales y encuestas. Los titulares provienen de un agregador de noticias y enlazan a la publicación original; no son comunicados oficiales ni validaciones de esta plataforma.</p></section>
-    <Panel title="Noticias electorales" tag="AGREGADOR RSS · ACTUALIZACIÓN CADA 30 MIN">
-      <div className="news-filter-row">{topics.map(topic=><button type="button" key={topic} className={query===topic?"active":""} onClick={()=>setQuery(topic)}>{topicLabel(topic)}</button>)}</div>
-      {loading&&<div className="news-empty-state"><b>Buscando novedades…</b><p>Consultando publicaciones recientes relacionadas con el ciclo electoral 2027.</p></div>}
-      {!loading&&error&&<div className="news-empty-state"><b>No se pudo actualizar el feed.</b><p>Podés consultar directamente los sitios institucionales y volver a intentar más tarde.</p><button className="outline-button" onClick={()=>{setLoading(true);setError(false);fetch("/api/news").then(r=>r.json()).then(data=>setItems(Array.isArray(data.items)?data.items:[])).catch(()=>setError(true)).finally(()=>setLoading(false));}}>Reintentar</button></div>}
-      {!loading&&!error&&filtered.length===0&&<div className="news-empty-state"><b>No hay publicaciones para este filtro.</b><p>Probá otro tema o volvé a consultar más tarde.</p></div>}
-      <div className="news-feed">{filtered.map(item=><article className="news-feed-item" key={item.url}><div className="news-feed-meta"><span>{item.source}</span><time dateTime={item.publishedAt}>{Number.isNaN(new Date(item.publishedAt).getTime())?"Fecha no informada":new Date(item.publishedAt).toLocaleString("es-AR",{dateStyle:"medium",timeStyle:"short"})}</time></div><h4>{item.title}</h4><a href={item.url} target="_blank" rel="noreferrer">Leer publicación original ↗</a></article>)}</div>
-      {!loading&&!error&&items.length>0&&<p className="method-note">Se muestran hasta 30 resultados deduplicados. La relevancia, exactitud y orientación editorial corresponden a cada medio; verificá los datos importantes en fuentes primarias antes de tomarlos como confirmados.</p>}
-    </Panel>
+    <section className="methodology-hero"><span className="section-index">ACTUALIDAD · CICLO 2027</span><h2>Las novedades que pueden cambiar el calendario.</h2><p>Un centro de seguimiento de noticias electorales. Abrí búsquedas actualizadas por tema y verificá cada información importante en la publicación original y en las fuentes institucionales.</p></section>
+    <Panel title="Noticias por tema" tag="BÚSQUEDAS ACTUALIZADAS"><div className="news-topic-grid">{topics.map(topic=><article className="news-topic-card" key={topic.name}><span>SEGUIMIENTO 2027</span><h4>{topic.name}</h4><p>{topic.description}</p><a href={"https://news.google.com/search?q="+encodeURIComponent(topic.query)+"&hl=es-419&gl=AR&ceid=AR:es-419"} target="_blank" rel="noreferrer">Ver noticias recientes ↗</a></article>)}</div><p className="method-note">Las búsquedas se abren en Google News. Los titulares, la fecha, la relevancia y la orientación editorial pertenecen a los medios que publican cada nota; no son información oficial ni están validados automáticamente por esta plataforma.</p></Panel>
     <Panel title="Fuentes institucionales" tag="VERIFICACIÓN PRIMARIA"><div className="method-source-list">
       <article><div><h4>Cámara Nacional Electoral</h4><p>Convocatorias, cronogramas, padrones y documentación electoral.</p></div><a href="https://www.electoral.gov.ar/" target="_blank" rel="noreferrer">Abrir sitio ↗</a></article>
-      <article><div><h4>Dirección Nacional Electoral</h4><p>Información institucional y resultados electorales.</p></div><a href="https://www.argentina.gob.ar/interior/dine" target="_blank" rel="noreferrer">Abrir sitio ↗</a></article>
+      <article><div><h4>Dirección Nacional Electoral</h4><p>Información institucional, normativa y resultados electorales.</p></div><a href="https://www.argentina.gob.ar/interior/dine" target="_blank" rel="noreferrer">Abrir sitio ↗</a></article>
       <article><div><h4>Boletín Oficial</h4><p>Decretos, resoluciones y normativa nacional.</p></div><a href="https://www.boletinoficial.gob.ar/" target="_blank" rel="noreferrer">Abrir sitio ↗</a></article>
+      <article><div><h4>Portal oficial de noticias del Gobierno nacional</h4><p>Comunicados y anuncios institucionales, a contrastar con la norma correspondiente.</p></div><a href="https://www.argentina.gob.ar/noticias" target="_blank" rel="noreferrer">Abrir sitio ↗</a></article>
     </div></Panel>
   </>;
 }
