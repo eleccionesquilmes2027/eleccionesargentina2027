@@ -9,13 +9,6 @@ import { congressSnapshot } from "../data/congress";
 type Force = { name: string; color: string; pct: number };
 type SavedScenario = { id:string; name:string; jurisdiction:string; category:string; forces:Force[]; seats:number; registeredVoters:number|null; affirmativeVotes:number; participation:number; createdAt:string };
 type NewsItem = { title:string; url:string; source:string; publishedAt:string; query:string };
-const initial: Force[] = [
-  { name: "Lista hipotética A", color: "#315b8a", pct: 38 },
-  { name: "Lista hipotética B", color: "#9b7a56", pct: 29 },
-  { name: "Lista hipotética C", color: "#478477", pct: 18 },
-  { name: "Lista hipotética D", color: "#bd9250", pct: 9 },
-  { name: "Otras listas", color: "#8993a2", pct: 6 },
-];
 const groups = [
   ["CENTRO 2027", "Panorama nacional", "Elecciones", "Simulador electoral", "Comparador", "Actualidad"],
   ["RESULTADOS", "Histórico electoral"],
@@ -58,34 +51,9 @@ function DataTable({heads,rows}:{heads:string[];rows:string[][]}) {
 }
 export default function Home() {
   const [active,setActive] = useState("Panorama nacional");
-  const [forces,setForces] = useState(initial);
-  const [seats,setSeats] = useState(35);
-  const [scenario,setScenario] = useState("Escenario de trabajo");
-  const [notice,setNotice] = useState("");
   const [jurisdiction,setJurisdiction] = useState("Todas las jurisdicciones");
   const [filter,setFilter] = useState("");
   const [comparison,setComparison] = useState(["Escenario base","Alternativo"]);
-  const total = forces.reduce((sum,f)=>sum+f.pct,0);
-  const allocation = useMemo(()=>allocate(forces,seats),[forces,seats]);
-  const valid = Math.abs(total-100)<0.001;
-  const changeForce = (name:string,value:number) => {
-    setForces(current=>current.map(f=>f.name===name?{...f,pct:Math.max(0,Math.min(100,Number.isFinite(value)?value:0))}:f));
-    setNotice("");
-  };
-  const saveScenario = () => {
-    if(!valid){setNotice("Para guardar, los porcentajes deben sumar exactamente 100%.");return;}
-    try {
-      const current:SavedScenario[] = JSON.parse(localStorage.getItem("a27-scenarios")||"[]");
-      current.unshift({name:scenario,forces,seats,createdAt:new Date().toISOString()});
-      localStorage.setItem("a27-scenarios",JSON.stringify(current.slice(0,20)));
-      setNotice("Escenario guardado en este dispositivo.");
-    } catch { setNotice("No se pudo guardar el escenario en este dispositivo."); }
-  };
-  const exportScenario = () => {
-    const payload={product:"ARGENTINA 2027",kind:"simulated-scenario",scenario,forces,seats,createdAt:new Date().toISOString(),notice:"Datos hipotéticos. No son resultados oficiales ni proyecciones."};
-    const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
-    const link=document.createElement("a");link.href=url;link.download="argentina-2027-escenario.json";link.click();URL.revokeObjectURL(url);
-  };
   return <main className="app-shell">
     <a className="skip-link" href="#main-content">Saltar al contenido</a>
     <aside className="sidebar">
