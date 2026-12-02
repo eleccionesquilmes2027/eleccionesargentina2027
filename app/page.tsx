@@ -121,7 +121,7 @@ export default function Home() {
   return <main className="app-shell">
     <a className="skip-link" href="#main-content">Saltar al contenido</a>
     <header className={compactHeader?"topbar compact":"topbar"}>
-      <div className="topbar-title">{compactHeader?"Elecciones Argentina 2027":<div className="breadcrumb">Argentina <span>/</span> {active}</div>}</div>
+      <div className="topbar-title"><img className="topbar-brand-logo" src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027"/><span className="topbar-current">{compactHeader?"":active}</span></div>
       <div className="topbar-right"><span className="public-label">INFORMACIÓN PÚBLICA</span><button type="button" className="menu-toggle" aria-expanded={menuOpen} aria-controls="primary-navigation" aria-label={menuOpen?"Cerrar menú de navegación":"Abrir menú de navegación"} onClick={()=>setMenuOpen(value=>!value)}><span className="menu-toggle-icon" aria-hidden="true">{menuOpen?"×":"☰"}</span>{menuOpen?"CERRAR":"MENÚ"}</button></div>
     </header>
     <div className={menuOpen?"app-body menu-open":"app-body menu-collapsed"}>
