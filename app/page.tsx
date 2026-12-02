@@ -905,11 +905,21 @@ function ElectionNewsModule() {
     const load=async()=>{
       try{
         setLoading(true);setError("");
-        const response=await fetch("/api/news?topic="+encodeURIComponent(topic),{signal:controller.signal,cache:"no-store"});
-        const payload=await response.json() as {items?:GoogleNewsItem[];error?:string};
-        if(!response.ok)throw new Error(payload.error||"El servicio de noticias no respondió correctamente.");
-        setItems(payload.items||[]);
-        if(!payload.items?.length)setError("No hay publicaciones disponibles para esta búsqueda.");
+        const proxyUrl="https://api.allorigins.win/raw?url="+encodeURIComponent(feedUrl);
+        let response=await fetch(proxyUrl,{signal:controller.signal,cache:"no-store"});
+        if(!response.ok)response=await fetch("https://corsproxy.io/?url="+encodeURIComponent(feedUrl),{signal:controller.signal,cache:"no-store"});
+        if(!response.ok)throw new Error("Google News y los servicios de lectura no respondieron correctamente.");
+        const xmlText=await response.text();
+        const xml=new DOMParser().parseFromString(xmlText,"application/xml");
+        if(xml.querySelector("parsererror"))throw new Error("El feed recibido no se pudo interpretar.");
+        const parsed=Array.from(xml.querySelectorAll("item")).map(node=>({
+          title:node.querySelector("title")?.textContent?.trim()||"",
+          link:node.querySelector("link")?.textContent?.trim()||"",
+          source:node.querySelector("source")?.textContent?.trim()||"Medio de comunicación",
+          published:node.querySelector("pubDate")?.textContent?.trim()||""
+        })).filter(item=>item.title&&item.link).slice(0,15);
+        setItems(parsed);
+        if(!parsed.length)setError("No hay publicaciones disponibles para esta búsqueda.");
       }catch(err){
         if(!controller.signal.aborted){setItems([]);setError(err instanceof Error?err.message:"No se pudo cargar el feed.");}
       }finally{if(!controller.signal.aborted)setLoading(false);}
@@ -926,7 +936,7 @@ function ElectionNewsModule() {
       {loading&&<div className="news-feed-empty">Cargando noticias de {topic.toLocaleLowerCase("es-AR")}…</div>}
       {!loading&&items.length>0&&<div className="news-feed-list">{items.map((item,index)=><article className="news-feed-item" key={item.link+index}><div><span className="news-feed-source">{item.source}</span><span className="news-feed-date">{formatDate(item.published)}</span></div><a href={item.link} target="_blank" rel="noreferrer">{item.title} ↗</a></article>)}</div>}
       {!loading&&error&&<div className="news-feed-empty"><b>No se pudieron cargar las noticias automáticamente.</b><p>{error} También podés consultar la búsqueda de Google News directamente.</p><a className="source-link" href={feedUrl} target="_blank" rel="noreferrer">Abrir noticias de {topic.toLocaleLowerCase("es-AR")} ↗</a></div>}
-      <p className="method-note">Las noticias se consultan desde Google News RSS mediante un endpoint del sitio. La disponibilidad depende de Google News; se muestran titulares, fuente, fecha y enlace al medio.</p>
+      <p className="method-note">Las noticias se consultan desde Google News RSS mediante un proxy de lectura con alternativa automática. La disponibilidad depende de Google News y del servicio externo; se muestran titulares, fuente, fecha y enlace al medio.</p>
     </Panel>
     <Panel title="Fuentes institucionales" tag="DOCUMENTACIÓN PRIMARIA">
       <div className="source-row"><div><b>Cámara Nacional Electoral</b><small>Convocatorias, escrutinios, normativa y comunicados institucionales.</small></div><a href="https://www.electoral.gov.ar/" target="_blank" rel="noreferrer">Abrir sitio ↗</a></div>
