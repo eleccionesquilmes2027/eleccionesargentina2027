@@ -686,109 +686,42 @@ function PoliticalMapExplorer({setActive}:{setActive:(s:string)=>void}) {
   </Panel>;
 }
 
+
+function calculateDistrictSeats(partyVotes:{name:string;votes:number}[],seats:number,threshold:number) {
+  if(!partyVotes.length||seats<=0)return [];
+  const eligible=partyVotes.filter(p=>p.votes>=threshold);
+  const quotients=eligible.flatMap(p=>Array.from({length:seats},(_,index)=>({name:p.name,value:p.votes/(index+1)}))).sort((a,b)=>b.value-a.value).slice(0,seats);
+  return eligible.map(p=>({name:p.name,seats:quotients.filter(q=>q.name===p.name).length})).filter(p=>p.seats>0).sort((a,b)=>b.seats-a.seats);
+}
 function LegislativeResultsExplorer() {
-  const [selected,setSelected] = useState("Buenos Aires");
-  const [category,setCategory] = useState("Diputados nacionales");
-  const district = legislative2025Districts.find(d => d.jurisdiction === selected || (selected === "CABA" && d.jurisdiction === "Ciudad Autónoma de Buenos Aires"));
-  const result = legislative2025DistrictResults.find(d => d.jurisdiction === district?.jurisdiction);
-  const unverified = legislative2025UnverifiedFigures.find(d => d.jurisdiction === district?.jurisdiction);
-  const selectedCategory = result?.categories.find(c => c.category === category) || result?.categories[0];
-  const unverifiedCategory = unverified?.categories.find(c => c.category === category) || unverified?.categories[0];
-  const statusLabel = district?.actaStatus === "transcribed-primary-source-validated" ? "Transcripción conciliada" : district?.actaStatus === "transcribed-primary-source-review-required" ? "Transcripción en revisión" : "Acta publicada · transcripción pendiente";
-  const tileName = selected === "CABA" ? "Ciudad Autónoma de Buenos Aires" : selected;
-  return <Panel title="Explorador federal de actas · elecciones 2025" tag="24 DISTRITOS">
-    <div className="explorer-intro">
-      <div><h4>Elegí un distrito para consultar su acta</h4><p>Seleccioná una provincia en el cartograma o usá el listado. La ficha y los resultados aparecen debajo.</p></div>
-      <span className="map-key"><i className="key-validated"/> Conciliada <i className="key-review"/> En revisión <i className="key-pending"/> Pendiente</span>
-    </div>
-    <div className="explorer-layout">
-      <div className="cartogram-wrap">
-        <div className="argentina-cartogram" role="group" aria-label="Cartograma esquemático de las 24 jurisdicciones argentinas">
-          {districtTiles.map(tile => {
-            const item = legislative2025Districts.find(d => d.jurisdiction === tile.name || (tile.name === "CABA" && d.jurisdiction === "Ciudad Autónoma de Buenos Aires"));
-            const status = item?.actaStatus || "published-pending-transcription";
-            return <button type="button" key={tile.name} className={"district-tile " + status + (selected === tile.name ? " is-selected" : "")} style={{gridColumn:tile.col,gridRow:tile.row}} aria-pressed={selected === tile.name} aria-label={tile.name + ": " + (status === "transcribed-primary-source-validated" ? "transcripción conciliada" : status === "transcribed-primary-source-review-required" ? "en revisión" : "pendiente") + "; seleccionar"} onClick={()=>{setSelected(tile.name);setCategory("Diputados nacionales");}}>
-              <span>{tile.short}</span>
-            </button>;
-          })}
-        </div>
-        <p className="cartogram-caption">Cartograma de ubicación aproximada. No representa límites ni superficies provinciales a escala.</p>
-        <label className="field-label" htmlFor="district-select">Seleccionar distrito</label>
-        <select id="district-select" className="text-input" value={selected} onChange={e=>{setSelected(e.target.value);setCategory("Diputados nacionales");}}>
-          {districtTiles.map(tile=><option key={tile.name} value={tile.name}>{tile.name}</option>)}
-        </select>
+  const [selected,setSelected]=useState("Buenos Aires");
+  const [category,setCategory]=useState("Diputados nacionales");
+  const district=legislative2025Districts.find(d=>d.jurisdiction===selected);
+  const result=legislative2025DistrictResults.find(d=>d.jurisdiction===selected);
+  const unverified=legislative2025UnverifiedFigures.find(d=>d.jurisdiction===selected);
+  const officialCategory=result?.categories.find(c=>c.category===category);
+  const secondaryCategory=unverified?.categories.find(c=>c.category===category);
+  const partyVotes=officialCategory?.partyVotes||secondaryCategory?.partyVotes||[];
+  const partyVotesComplete=officialCategory?true:secondaryCategory?.partyVotesComplete===true;
+  const affirmative=officialCategory?.affirmative??secondaryCategory?.affirmative??null;
+  const emitted=officialCategory?.emitted??secondaryCategory?.emitted??null;
+  const seats=category==="Diputados nacionales"?(district?.deputies||0):(district?.senators||0);
+  const allocation=category==="Senadores nacionales"&&partyVotesComplete&&seats>0?partyVotes.slice().sort((a,b)=>b.votes-a.votes).slice(0,2).map((p,index)=>({name:p.name,seats:index===0?2:1})):category==="Diputados nacionales"&&partyVotesComplete&&seats>0?calculateDistrictSeats(partyVotes,seats,((result?.registeredVoters||0)*0.03)): [];
+  const status=result?.status==="transcribed-primary-source-validated"?"Acta transcripta y conciliada":result?.status==="transcribed-primary-source-review-required"?"Transcripción en revisión":unverified?"Datos secundarios · no cotejados con CNE":"Acta publicada · transcripción pendiente";
+  return <Panel title="Resultados por distrito · 2025" tag="DESPLEGÁ UNA PROVINCIA">
+    <div className="district-results-controls"><div><label className="field-label" htmlFor="results-2025-district">Distrito</label><select id="results-2025-district" className="text-input" value={selected} onChange={event=>setSelected(event.target.value)}>{jurisdictions.map(j=><option key={j.name} value={j.name}>{j.name}</option>)}</select></div><div><label className="field-label" htmlFor="results-2025-category">Categoría</label><select id="results-2025-category" className="text-input" value={category} onChange={event=>setCategory(event.target.value)}><option>Diputados nacionales</option><option>Senadores nacionales</option></select></div></div>
+    <div className="district-detail-head"><h3>{selected}</h3><span className="status-chip">{status}</span></div>
+    {!partyVotes.length?<div className="sim-warning">Todavía no hay un desglose estructurado de votos para esta categoría. El acta definitiva está disponible en el enlace de fuente.</div>:<>
+      <div className="metric-grid"><Metric value={emitted===null?"s/d":fmt(emitted)} label="Votos emitidos"/><Metric value={affirmative===null?"s/d":fmt(affirmative)} label="Votos afirmativos"/><Metric value={result?.voters===null||!result?.voters?"s/d":fmt(result.voters)} label="Votantes"/><Metric value={result?.participationPct===null||!result?.participationPct?"s/d":fmt(result.participationPct)+"%"} label="Participación"/></div>
+      <div className="party-results"><div className="party-results-heading"><b>Votos por fuerza</b><span>{partyVotes.length} listas cargadas</span></div>
+        {partyVotes.slice().sort((a,b)=>b.votes-a.votes).map((party,index)=><div className="party-result-row" key={party.name}><span className="party-rank">{index+1}</span><span className="party-result-name">{party.name}</span><strong>{fmt(party.votes)}</strong><small>{affirmative?fmt(party.votes/affirmative*100)+"%":"s/d"}</small></div>)}
       </div>
-      <section className="district-detail" aria-live="polite">
-        <div className="district-detail-head">
-          <div><span className="section-index">DISTRITO SELECCIONADO</span><h3>{district?.jurisdiction || tileName}</h3></div>
-          <span className={"status-chip " + (district?.actaStatus || "published-pending-transcription")}>{statusLabel}</span>
-        </div>
-        {district && <div className="district-meta">
-          <span>{district.deputies} bancas de Diputados en renovación</span>
-          {district.senators > 0 && <span>{district.senators} bancas de Senado en renovación</span>}
-        </div>}
-        <a className="source-link" href={district?.sourceUrl} target="_blank" rel="noreferrer">Abrir acta oficial del distrito ↗</a>
-        {result ? <>
-          <div className="district-tabs" role="group" aria-label="Categoría electoral">
-            {result.categories.map(item=><button type="button" key={item.category} className={category===item.category?"active":""} onClick={()=>setCategory(item.category)}>{item.category}</button>)}
-          </div>
-          {selectedCategory && <>
-            <div className="district-metrics">
-              <Metric value={result.participationPct===null?"s/d":result.participationPct.toLocaleString("es-AR")+"%"} label="Participación"/>
-              <Metric value={result.voters===null?"s/d":result.voters.toLocaleString("es-AR")} label="Votantes"/>
-              <Metric value={selectedCategory.affirmative.toLocaleString("es-AR")} label="Votos afirmativos"/>
-              <Metric value={selectedCategory.emitted.toLocaleString("es-AR")} label="Votos emitidos"/>
-            </div>
-            <div className="party-results">
-              <div className="party-results-heading"><b>Votos por agrupación</b><span>{selectedCategory.partyVotes.length} agrupaciones</span></div>
-              {selectedCategory.partyVotes.slice().sort((a,b)=>b.votes-a.votes).map((party,index)=><div className="party-result-row" key={party.name}>
-                <span className="party-rank">{index+1}</span><span className="party-result-name">{party.name}</span><strong>{party.votes.toLocaleString("es-AR")}</strong>
-                <div className="party-result-track"><i style={{width:(selectedCategory.affirmative ? party.votes/selectedCategory.affirmative*100 : 0) + "%"}}/></div>
-              </div>)}
-            </div>
-            <div className="vote-breakdown">
-              <span>Afirmativos <b>{selectedCategory.affirmative.toLocaleString("es-AR")}</b></span>
-              <span>Blancos <b>{selectedCategory.blank.toLocaleString("es-AR")}</b></span>
-              <span>Nulos <b>{selectedCategory.nullVotes.toLocaleString("es-AR")}</b></span>
-              <span>Emitidos <b>{selectedCategory.emitted.toLocaleString("es-AR")}</b></span>
-            </div>
-            <p className="method-note">Acta N.º {result.actaNumber} · {result.actaDate}. {result.note}</p>
-            {selectedCategory.sourceReportedAffirmative!==undefined && selectedCategory.sourceReportedAffirmative!==selectedCategory.affirmative && <p className="method-note">El acta informa {selectedCategory.sourceReportedAffirmative.toLocaleString("es-AR")} votos afirmativos, mientras que la suma de agrupaciones transcritas es {selectedCategory.affirmative.toLocaleString("es-AR")}. La diferencia se conserva documentada y requiere revisión.</p>}
-            <p className="method-note">Controles: agrupaciones vs. afirmativos {result.validation.deputyPartyVotesMatchAffirmative?"OK":"REVISAR"} · categorías vs. emitidos {result.validation.categoryTotalsMatchEmitted?"OK":"REVISAR"}.</p>
-          </>}
-        </> : unverified ? <>
-          <span className="status-chip not-verified">Cifras secundarias no cotejadas con CNE</span>
-          <p className="body-copy">{unverified.sourceNote}</p>
-          <div className="district-tabs" role="group" aria-label="Categoría electoral">
-            {unverified.categories.map(item=><button type="button" key={item.category} className={category===item.category?"active":""} onClick={()=>setCategory(item.category)}>{item.category}</button>)}
-          </div>
-          {unverifiedCategory && <>
-            <div className="district-metrics">
-              <Metric value={unverified.voters===null?"s/d":unverified.voters.toLocaleString("es-AR")} label="Votantes (fuente secundaria)"/>
-              <Metric value={unverifiedCategory.affirmative===null?"s/d":unverifiedCategory.affirmative.toLocaleString("es-AR")} label="Afirmativos informados"/>
-            </div>
-            {unverifiedCategory.partyVotes.length>0 && <div className="party-results">
-              <div className="party-results-heading"><b>Agrupaciones publicadas</b><span>{unverifiedCategory.partyVotesComplete?"Desglose completo":"Desglose parcial"}</span></div>
-              {unverifiedCategory.partyVotes.slice().sort((a,b)=>b.votes-a.votes).map(p=><div className="party-result-row" key={p.name}><span className="party-result-name">{p.name}</span><strong>{p.votes.toLocaleString("es-AR")}</strong></div>)}
-            </div>}
-            <div className="vote-breakdown">
-              <span>Afirmativos <b>{unverifiedCategory.affirmative===null?"s/d":unverifiedCategory.affirmative.toLocaleString("es-AR")}</b></span>
-              <span>Blancos <b>{unverifiedCategory.blank===null?"s/d":unverifiedCategory.blank.toLocaleString("es-AR")}</b></span>
-              <span>Nulos <b>{unverifiedCategory.nullVotes===null?"s/d":unverifiedCategory.nullVotes.toLocaleString("es-AR")}</b></span>
-              <span>Emitidos <b>{unverifiedCategory.emitted===null?"s/d":unverifiedCategory.emitted.toLocaleString("es-AR")}</b></span>
-            </div>
-            <p className="method-note">Estas cifras se muestran separadas de las transcripciones oficiales validadas y no deben interpretarse como resultados cotejados.</p>
-          </>}
-        </> : <div className="district-pending">
-          <b>El acta está publicada, pero todavía no hay resultados estructurados para mostrar.</b>
-          <p>Podés consultar el documento original de la Junta Electoral Nacional. La ausencia de cifras en esta ficha no significa cero votos ni falta de acta.</p>
-        </div>}
-      </section>
-    </div>
-    <details className="all-districts">
-      <summary>Ver estado de transcripción de los 24 distritos</summary>
-      <div className="district-status-list">{legislative2025Districts.map(d=><button type="button" key={d.jurisdiction} onClick={()=>{setSelected(d.jurisdiction==="Ciudad Autónoma de Buenos Aires"?"CABA":d.jurisdiction);setCategory("Diputados nacionales");}}><span>{d.jurisdiction}</span><small>{d.actaStatus==="transcribed-primary-source-validated"?"Conciliada":d.actaStatus==="transcribed-primary-source-review-required"?"En revisión":"Pendiente"}</small></button>)}</div>
-    </details>
+      <h4 className="sim-result-heading">Bancas obtenidas en 2025 · {seats}</h4>
+      {allocation.length?<DataTable heads={["Fuerza","Bancas"]} rows={allocation.map(item=>[item.name,String(item.seats)])}/>:<p className="sim-warning">{category==="Senadores nacionales"?"No hay datos completos para asignar las bancas de Senado con seguridad.":"No se calculan bancas a partir de un desglose parcial o no conciliado."}</p>}
+      {officialCategory&&<p className="method-note">Blancos: {fmt(officialCategory.blank)} · Nulos: {fmt(officialCategory.nullVotes)}. Los porcentajes se calculan sobre votos afirmativos. {result?.note}</p>}
+      {secondaryCategory&&<p className="sim-warning">{unverified?.sourceNote}</p>}
+    </>}
+    {district?.sourceUrl&&<a className="source-link" href={district.sourceUrl} target="_blank" rel="noreferrer">Abrir acta definitiva del distrito ↗</a>}
   </Panel>;
 }
 
