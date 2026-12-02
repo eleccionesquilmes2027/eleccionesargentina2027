@@ -12,13 +12,10 @@ import { presidentialDistrictResults2023, paso2023National, legislative2023Natio
 type Force = { name: string; color: string; pct: number };
 type SavedScenario = { id:string; name:string; jurisdiction:string; category:string; forces:Force[]; seats:number; registeredVoters:number|null; affirmativeVotes:number; participation:number; createdAt:string };
 const groups = [
-  ["ELECCIONES 2027", "Inicio", "Mi distrito", "Simulador 2027", "Simulación nacional"],
-  ["INFORMACIÓN", "Resultados 2023/2025", "Actualidad", "Instituciones"],
+  ["EXPLORAR", "Inicio", "Mi distrito", "Simulador 2027", "Simulación nacional", "Resultados 2023/2025"],
+  ["CONTEXTO", "Actualidad", "Instituciones", "Fuentes y metodología"],
 ];
-const moreGroups = [
-  ["INSTITUCIONES", "Congreso Nacional", "Presidente y ministros"],
-  ["FUENTES", "Fuentes y metodología"],
-];
+const moreGroups: string[][] = [];
 const provinces = jurisdictions.map(j => j.name);
 const descriptions: Record<string,string> = {
   "Inicio":"Tu punto de partida: qué se vota en 2027, cómo simular escenarios y cómo leer los antecedentes.",
@@ -90,44 +87,58 @@ export default function Home() {
   const [jurisdiction,setJurisdiction]=useState("Todas las jurisdicciones");
   const [filter,setFilter]=useState("");
   const [compactHeader,setCompactHeader]=useState(false);
-  const [menuOpen,setMenuOpen]=useState(true);
-  const [history,setHistory]=useState<string[]>([]);
+  const [menuOpen,setMenuOpen]=useState(false);
+  const [navHistory,setNavHistory]=useState<string[]>([]);
   useEffect(()=>{
     const onScroll=()=>setCompactHeader(window.scrollY>90);
     const syncMenu=()=>setMenuOpen(window.innerWidth>760);
+    const readLocation=(event:PopStateEvent)=>{
+      const section=typeof event.state?.section==="string"?event.state.section:decodeURIComponent(window.location.hash.slice(1))||"Inicio";
+      setActive(section);setMenuOpen(false);setNavHistory(items=>items.slice(0,-1));
+    };
+    const initial=decodeURIComponent(window.location.hash.slice(1));
+    if(initial){setActive(initial);window.history.replaceState({section:initial},"",window.location.href);}
+    else window.history.replaceState({section:"Inicio"},"",window.location.href);
     onScroll();syncMenu();
     window.addEventListener("scroll",onScroll,{passive:true});
     window.addEventListener("resize",syncMenu);
-    return ()=>{window.removeEventListener("scroll",onScroll);window.removeEventListener("resize",syncMenu);};
+    window.addEventListener("popstate",readLocation);
+    return ()=>{window.removeEventListener("scroll",onScroll);window.removeEventListener("resize",syncMenu);window.removeEventListener("popstate",readLocation);};
   },[]);
   useEffect(()=>{window.scrollTo({top:0,left:0,behavior:"auto"});document.getElementById("main-content")?.focus({preventScroll:true});},[active]);
-  const go=(item:string)=>{if(item===active){setMenuOpen(false);window.scrollTo({top:0,left:0,behavior:"auto"});return;}setHistory(items=>[...items,active]);setActive(item);setFilter("");setMenuOpen(false);};
-  const back=()=>{if(!history.length)return;const previous=history[history.length-1];setHistory(items=>items.slice(0,-1));setActive(previous);setMenuOpen(false);};
-  const home=()=>{setHistory([]);setActive("Inicio");setMenuOpen(false);};
+  const go=(item:string)=>{
+    if(item===active){setMenuOpen(false);window.scrollTo({top:0,left:0,behavior:"auto"});return;}
+    window.history.pushState({section:item},"",`#${encodeURIComponent(item)}`);
+    setNavHistory(items=>[...items,active]);setActive(item);setFilter("");setMenuOpen(false);
+  };
+  const home=()=>{if(active!=="Inicio")window.history.pushState({section:"Inicio"},"","#Inicio");setNavHistory([]);setActive("Inicio");setMenuOpen(false);};
+  const back=()=>{if(navHistory.length>0)window.history.back();else home();};
   return <main className="app-shell">
     <a className="skip-link" href="#main-content">Saltar al contenido</a>
     <header className={compactHeader?"topbar compact":"topbar"}>
-      <div className="topbar-title">{compactHeader?"Elecciones 2027":<div className="breadcrumb">Argentina <span>/</span> {active}</div>}</div>
-      <div className="topbar-right"><span className="public-label">INFORMACIÓN PÚBLICA</span><button type="button" className="menu-toggle" aria-expanded={menuOpen} aria-label={menuOpen?"Cerrar menú de navegación":"Abrir menú de navegación"} onClick={()=>setMenuOpen(value=>!value)}>MENU</button></div>
+      <div className="topbar-title">{compactHeader?"Elecciones Argentina 2027":<div className="breadcrumb">Argentina <span>/</span> {active}</div>}</div>
+      <div className="topbar-right"><span className="public-label">INFORMACIÓN PÚBLICA</span><button type="button" className="menu-toggle" aria-expanded={menuOpen} aria-label={menuOpen?"Cerrar menú de navegación":"Abrir menú de navegación"} onClick={()=>setMenuOpen(value=>!value)}>{menuOpen?"CERRAR":"MENÚ"}</button></div>
     </header>
     <div className={menuOpen?"app-body menu-open":"app-body menu-collapsed"}>
-      <aside className="sidebar">
-        <a className="brand" href="#" aria-label="Elecciones Argentina 2027 — inicio" onClick={e=>{e.preventDefault();home()}}><img className="brand-logo" src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027"/></a>
+      <aside className="sidebar" aria-label="Navegación principal">
+        <a className="brand" href="#Inicio" aria-label="Elecciones Argentina 2027 — inicio" onClick={e=>{e.preventDefault();home()}}><img className="brand-logo" src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027"/></a>
         <div className="sidebar-rule"/>
         <div className="nav-scroll">
-          {groups.map(group=><nav className="nav-group" key={group[0]}><p>{group[0]}</p>{group.slice(1).map(item=><button key={item} className={active===item?"nav-link selected":"nav-link"} aria-current={active===item?"page":undefined} onClick={()=>go(item)}><span className="nav-dot"/>{item}</button>)}</nav>)}
+          {groups.map(group=><nav className="nav-group" key={group[0]} aria-label={group[0]}><p>{group[0]}</p>{group.slice(1).map(item=><button key={item} className={active===item?"nav-link selected":"nav-link"} aria-current={active===item?"page":undefined} onClick={()=>go(item)}><span className="nav-dot"/>{item}</button>)}</nav>)}
           {moreGroups.map(group=><nav className="nav-group" key={group[0]}><p>{group[0]}</p>{group.slice(1).map(item=><button key={item} className={active===item?"nav-link selected":"nav-link"} aria-current={active===item?"page":undefined} onClick={()=>go(item)}><span className="nav-dot"/>{item}</button>)}</nav>)}
         </div>
-        <div className="sidebar-bottom"><span className="status-dot"/> Guía electoral argentina <small>ENFOQUE 2027 · DATOS TRAZABLES</small></div>
+        <div className="sidebar-bottom"><span className="status-dot"/> Guía electoral argentina <small>VERSIÓN 1.0 · DATOS TRAZABLES</small></div>
       </aside>
+      {menuOpen&&<button type="button" className="nav-backdrop" aria-label="Cerrar menú" onClick={()=>setMenuOpen(false)}/>}
       <section className="workspace">
         <div className="page-content" id="main-content" tabIndex={-1} key={active}>
           <div className="page-kicker">GUÍA ELECTORAL ARGENTINA <span/> ELECCIONES 2027</div>
-          <div className="page-heading"><div><h1>{active}</h1><p>{descriptions[active]||"Explorá información electoral con fuentes y metodología documentadas."}</p></div><div className="edition">CICLO <b>2027</b></div></div>
-          <div className="integrity-banner"><span className="integrity-icon">i</span><p><b>Cómo leer esta plataforma:</b> los datos oficiales están identificados como históricos o documentales; las simulaciones son hipótesis editables y nunca resultados reales.</p></div>
+          <div className="page-heading"><div><h1>{active}</h1><p>{descriptions[active]||"Explorá información electoral con fuentes y metodología documentadas."}</p></div><div className="edition">VERSIÓN <b>1.0</b></div></div>
+          <div className="integrity-banner"><span className="integrity-icon">i</span><p><b>Cómo leer esta plataforma:</b> los resultados históricos identifican su fuente; las simulaciones son hipótesis editables y nunca resultados reales.</p></div>
+          <div className="section-navigation" aria-label="Navegación de sección"><button type="button" onClick={back} disabled={navHistory.length===0}>← Volver</button><button type="button" onClick={home}>Inicio</button><span>{active}</span></div>
           {active==="Inicio" ? <OverviewDashboard setActive={go}/> : active==="Simulador 2027" ? <ElectionSimulator2027/> : active==="Simulación nacional" ? <NationalSimulator2027/> : <Module active={active} jurisdiction={jurisdiction} setJurisdiction={setJurisdiction} filter={filter} setFilter={setFilter} setActive={go}/ >}
           <section className="principles"><div><span>01</span><b>Fuente visible</b><p>Cada dato debe poder rastrearse a su documento.</p></div><div><span>02</span><b>Hechos y escenarios separados</b><p>Un resultado hipotético nunca se presenta como real.</p></div><div><span>03</span><b>Comparaciones equivalentes</b><p>Solo se comparan categorías y distritos compatibles.</p></div></section>
-          <footer className="footer"><img src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027" /><span>Plataforma independiente · Información pública</span><span>En desarrollo</span></footer>
+          <footer className="footer"><img src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027"/><span>Plataforma independiente · Información pública</span><span>Versión 1.0</span></footer>
         </div>
       </section>
     </div>
@@ -690,18 +701,53 @@ function HistoricalComparisonModule({setActive}:{setActive:(s:string)=>void}) {
 
 
 
+type GoogleNewsItem={title:string;link:string;source:string;published:string};
 function ElectionNewsModule() {
+  const [items,setItems]=useState<GoogleNewsItem[]>([]);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState("");
+  const feedUrl="https://news.google.com/rss/search?q=elecciones+Argentina+OR+Congreso+OR+pol%C3%ADtica+when%3A7d&hl=es-419&gl=AR&ceid=AR%3Aes-419";
+  useEffect(()=>{
+    const controller=new AbortController();
+    const load=async()=>{
+      try{
+        setLoading(true);setError("");
+        const response=await fetch("https://proxy.cors.dev/"+feedUrl,{signal:controller.signal,headers:{"Accept":"application/rss+xml, application/xml, text/xml"}});
+        if(!response.ok)throw new Error("No se pudo consultar Google News.");
+        const xmlText=await response.text();
+        const xml=new DOMParser().parseFromString(xmlText,"application/xml");
+        if(xml.querySelector("parsererror"))throw new Error("Google News devolvió un feed que no se pudo interpretar.");
+        const parsed=Array.from(xml.querySelectorAll("item")).map(node=>({
+          title:node.querySelector("title")?.textContent?.trim()||"",
+          link:node.querySelector("link")?.textContent?.trim()||"",
+          source:node.querySelector("source")?.textContent?.trim()||"Medio de comunicación",
+          published:node.querySelector("pubDate")?.textContent?.trim()||""
+        })).filter(item=>item.title&&item.link).slice(0,12);
+        if(!parsed.length)throw new Error("El feed no devolvió noticias disponibles.");
+        setItems(parsed);
+      }catch(err){
+        if(!controller.signal.aborted)setError(err instanceof Error?err.message:"No se pudo cargar el feed de noticias.");
+      }finally{if(!controller.signal.aborted)setLoading(false);}
+    };
+    load();
+    return ()=>controller.abort();
+  },[]);
+  const formatDate=(value:string)=>{const date=new Date(value);return Number.isNaN(date.getTime())?"Fecha no informada":date.toLocaleDateString("es-AR",{day:"2-digit",month:"short",year:"numeric"});};
   return <>
-    <section className="methodology-hero"><span className="section-index">ACTUALIDAD · SEGUIMIENTO</span><h2>Noticias y panorama electoral.</h2><p>El espacio de actualidad se mantiene separado de los resultados oficiales y de las simulaciones. Las novedades se incorporarán con su fuente y fecha de publicación.</p></section>
-    <Panel title="Fuentes para seguir el ciclo electoral" tag="LECTURA Y VERIFICACIÓN">
+    <section className="methodology-hero"><span className="section-index">ACTUALIDAD · SEGUIMIENTO</span><h2>Noticias electorales de Argentina.</h2><p>Un feed de Google News con publicaciones recientes. Los titulares pertenecen a sus medios originales; la plataforma no los presenta como información oficial.</p></section>
+    <Panel title="Últimas noticias" tag="GOOGLE NEWS · ARGENTINA">
+      <div className="news-feed-toolbar"><span>{loading?"Consultando titulares…":items.length?items.length+" publicaciones recientes":"Feed no disponible"}</span><a href={feedUrl} target="_blank" rel="noreferrer">Abrir Google News ↗</a></div>
+      {loading&&<div className="news-feed-empty">Cargando titulares de Google News…</div>}
+      {!loading&&items.length>0&&<div className="news-feed-list">{items.map((item,index)=><article className="news-feed-item" key={item.link+index}><div><span className="news-feed-source">{item.source}</span><span className="news-feed-date">{formatDate(item.published)}</span></div><a href={item.link} target="_blank" rel="noreferrer">{item.title} ↗</a></article>)}</div>}
+      {!loading&&error&&<div className="news-feed-empty"><b>No se pudo cargar el feed automáticamente.</b><p>{error} Podés consultar la búsqueda de Google News directamente.</p><a className="source-link" href={feedUrl} target="_blank" rel="noreferrer">Ver noticias en Google News ↗</a></div>}
+      <p className="method-note">Las noticias se consultan desde Google News RSS mediante un proxy público de lectura. La disponibilidad depende de Google News y del servicio intermediario. No almacenamos ni reproducimos artículos completos.</p>
+    </Panel>
+    <Panel title="Fuentes institucionales" tag="DOCUMENTACIÓN PRIMARIA">
       <div className="source-row"><div><b>Cámara Nacional Electoral</b><small>Convocatorias, escrutinios, normativa y comunicados institucionales.</small></div><a href="https://www.electoral.gov.ar/" target="_blank" rel="noreferrer">Abrir sitio ↗</a></div>
       <div className="source-row"><div><b>Ministerio del Interior</b><small>Información institucional sobre elecciones y calendario nacional.</small></div><a href="https://www.argentina.gob.ar/interior" target="_blank" rel="noreferrer">Abrir sitio ↗</a></div>
-      <div className="source-row"><div><b>Google News · Elecciones Argentina 2027</b><small>Búsqueda externa de cobertura periodística; todavía no está integrada como feed dentro de la plataforma.</small></div><a href="https://news.google.com/search?q=elecciones%20Argentina%202027&hl=es-419&gl=AR&ceid=AR%3Aes-419" target="_blank" rel="noreferrer">Ver noticias ↗</a></div>
     </Panel>
-    <Panel title="Cómo se incorporarán las noticias" tag="CRITERIO EDITORIAL"><p className="body-copy">La integración automática con Google News queda para una etapa posterior. Cuando se incorpore, cada noticia deberá mostrar medio, fecha, título y enlace original; no se mezclarán titulares periodísticos con resultados oficiales ni se publicarán notas sin fuente verificable.</p></Panel>
   </>;
 }
-
 function SourcesMethodologyModule() {
   const validated=legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-validated").length;
   const review=legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-review-required").length;
