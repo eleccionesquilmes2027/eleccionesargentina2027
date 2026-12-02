@@ -22,7 +22,6 @@ const descriptions: Record<string,string> = {
   "Panorama nacional":"Tu punto de partida para el ciclo electoral 2027.",
   "Noticias":"Novedades electorales y fuentes institucionales para seguir el ciclo 2027.",
   "Actualidad":"Noticias y panorama del ciclo electoral, con fuentes identificadas.",
-  "Actualidad":"Agenda pública y seguimiento de acontecimientos institucionales.",
   "Mapa político":"Información territorial de las 24 jurisdicciones argentinas.",
   "Elecciones 2027":"Qué se vota, cuándo, dónde y qué está confirmado en cada jurisdicción.",
   "Mi distrito":"Elegí tu provincia o CABA y consultá qué cargos se votan y qué fechas están confirmadas para 2027.",
