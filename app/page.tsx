@@ -834,45 +834,56 @@ function ElectionNewsModule() {
   const [items,setItems]=useState<GoogleNewsItem[]>([]);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
-  const feedUrl="https://news.google.com/rss/search?q=elecciones+Argentina+OR+Congreso+OR+pol%C3%ADtica+when%3A7d&hl=es-419&gl=AR&ceid=AR%3Aes-419";
+  const [topic,setTopic]=useState<"Política nacional"|"Elecciones 2027"|"Congreso">("Política nacional");
+  const [refreshKey,setRefreshKey]=useState(0);
+  const queries={
+    "Política nacional":"política Argentina OR Gobierno nacional OR Casa Rosada when:7d",
+    "Elecciones 2027":"elecciones Argentina 2027 OR elecciones provinciales Argentina when:30d",
+    "Congreso":"Congreso Argentina OR Diputados OR Senado Argentina when:7d"
+  };
+  const feedUrl="https://news.google.com/rss/search?q="+encodeURIComponent(queries[topic])+"&hl=es-419&gl=AR&ceid=AR%3Aes-419";
   useEffect(()=>{
     const controller=new AbortController();
     const load=async()=>{
       try{
-        setLoading(true);setError("");
+        setLoading(true);setError("");setItems([]);
         const response=await fetch("https://proxy.cors.dev/"+feedUrl,{signal:controller.signal,credentials:"omit",headers:{"Accept":"application/rss+xml, application/xml, text/xml"}});
-        if(!response.ok)throw new Error("No se pudo consultar Google News.");
+        if(!response.ok)throw new Error("Google News o el servicio de lectura no respondió correctamente.");
         const xmlText=await response.text();
         const xml=new DOMParser().parseFromString(xmlText,"application/xml");
-        if(xml.querySelector("parsererror"))throw new Error("Google News devolvió un feed que no se pudo interpretar.");
+        if(xml.querySelector("parsererror"))throw new Error("El feed recibido no se pudo interpretar.");
         const parsed=Array.from(xml.querySelectorAll("item")).map(node=>({
           title:node.querySelector("title")?.textContent?.trim()||"",
           link:node.querySelector("link")?.textContent?.trim()||"",
           source:node.querySelector("source")?.textContent?.trim()||"Medio de comunicación",
           published:node.querySelector("pubDate")?.textContent?.trim()||""
-        })).filter(item=>item.title&&item.link).slice(0,12);
-        if(!parsed.length)throw new Error("El feed no devolvió noticias disponibles.");
+        })).filter(item=>item.title&&item.link).slice(0,15);
+        if(!parsed.length)throw new Error("No hay publicaciones disponibles para esta búsqueda.");
         setItems(parsed);
       }catch(err){
-        if(!controller.signal.aborted)setError(err instanceof Error?err.message:"No se pudo cargar el feed de noticias.");
+        if(!controller.signal.aborted)setError(err instanceof Error?err.message:"No se pudo cargar el feed.");
       }finally{if(!controller.signal.aborted)setLoading(false);}
     };
     load();
     return ()=>controller.abort();
-  },[]);
+  },[topic,refreshKey]);
   const formatDate=(value:string)=>{const date=new Date(value);return Number.isNaN(date.getTime())?"Fecha no informada":date.toLocaleDateString("es-AR",{day:"2-digit",month:"short",year:"numeric"});};
   return <>
-    <section className="methodology-hero"><span className="section-index">ACTUALIDAD · SEGUIMIENTO</span><h2>Noticias electorales de Argentina.</h2><p>Un feed de Google News con publicaciones recientes. Los titulares pertenecen a sus medios originales; la plataforma no los presenta como información oficial.</p></section>
-    <Panel title="Últimas noticias" tag="GOOGLE NEWS · ARGENTINA">
-      <div className="news-feed-toolbar"><span>{loading?"Consultando titulares…":items.length?items.length+" publicaciones recientes":"Feed no disponible"}</span><a href={feedUrl} target="_blank" rel="noreferrer">Abrir Google News ↗</a></div>
-      {loading&&<div className="news-feed-empty">Cargando titulares de Google News…</div>}
+    <section className="methodology-hero"><span className="section-index">ACTUALIDAD · ARGENTINA</span><h2>Política, elecciones y Congreso.</h2><p>Noticias recientes de medios argentinos, agrupadas por tema desde Google News. Cada titular enlaza a su publicación original.</p></section>
+    <Panel title="Noticias nacionales" tag="GOOGLE NEWS · RSS">
+      <div className="news-topic-switch" role="group" aria-label="Tema de noticias">
+        {(["Política nacional","Elecciones 2027","Congreso"] as const).map(item=><button type="button" key={item} className={topic===item?"active":""} aria-pressed={topic===item} onClick={()=>setTopic(item)}>{item}</button>)}
+      </div>
+      <div className="news-feed-toolbar"><span>{loading?"Buscando publicaciones…":items.length?items.length+" publicaciones":"Sin publicaciones cargadas"}</span><div><button type="button" className="text-action" onClick={()=>setRefreshKey(value=>value+1)} disabled={loading}>Actualizar ↻</button> <a href={feedUrl} target="_blank" rel="noreferrer">Abrir en Google News ↗</a></div></div>
+      {loading&&<div className="news-feed-empty">Cargando noticias de {topic.toLocaleLowerCase("es-AR")}…</div>}
       {!loading&&items.length>0&&<div className="news-feed-list">{items.map((item,index)=><article className="news-feed-item" key={item.link+index}><div><span className="news-feed-source">{item.source}</span><span className="news-feed-date">{formatDate(item.published)}</span></div><a href={item.link} target="_blank" rel="noreferrer">{item.title} ↗</a></article>)}</div>}
-      {!loading&&error&&<div className="news-feed-empty"><b>No se pudo cargar el feed automáticamente.</b><p>{error} Podés consultar la búsqueda de Google News directamente.</p><a className="source-link" href={feedUrl} target="_blank" rel="noreferrer">Ver noticias en Google News ↗</a></div>}
-      <p className="method-note">Las noticias se consultan desde Google News RSS mediante un proxy público de lectura. La disponibilidad depende de Google News y del servicio intermediario. No almacenamos ni reproducimos artículos completos.</p>
+      {!loading&&error&&<div className="news-feed-empty"><b>No se pudo cargar el feed automáticamente.</b><p>{error} La búsqueda sigue disponible directamente en Google News.</p><a className="source-link" href={feedUrl} target="_blank" rel="noreferrer">Abrir noticias de {topic.toLocaleLowerCase("es-AR")} ↗</a></div>}
+      <p className="method-note">Las noticias se consultan desde Google News RSS mediante un servicio público de lectura. La disponibilidad depende de Google News y del proxy. No se almacenan ni reproducen artículos completos.</p>
     </Panel>
     <Panel title="Fuentes institucionales" tag="DOCUMENTACIÓN PRIMARIA">
       <div className="source-row"><div><b>Cámara Nacional Electoral</b><small>Convocatorias, escrutinios, normativa y comunicados institucionales.</small></div><a href="https://www.electoral.gov.ar/" target="_blank" rel="noreferrer">Abrir sitio ↗</a></div>
       <div className="source-row"><div><b>Ministerio del Interior</b><small>Información institucional sobre elecciones y calendario nacional.</small></div><a href="https://www.argentina.gob.ar/interior" target="_blank" rel="noreferrer">Abrir sitio ↗</a></div>
+      <div className="source-row"><div><b>Honorable Congreso de la Nación</b><small>Actividad parlamentaria, sesiones, leyes y autoridades.</small></div><a href="https://www.congreso.gob.ar/" target="_blank" rel="noreferrer">Abrir sitio ↗</a></div>
     </Panel>
   </>;
 }
