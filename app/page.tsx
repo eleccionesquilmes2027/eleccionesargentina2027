@@ -688,6 +688,21 @@ function HistoricalComparisonModule({setActive}:{setActive:(s:string)=>void}) {
 }
 
 
+
+function SourcesMethodologyModule() {
+  const validated=legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-validated").length;
+  const review=legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-review-required").length;
+  const pending=legislative2025Districts.filter(d=>d.actaStatus==="published-pending-transcription").length;
+  return <>
+    <section className="methodology-hero"><span className="section-index">TRANSPARENCIA · FUENTES</span><h2>De dónde sale cada dato y cómo se calcula.</h2><p>Los resultados oficiales, las transcripciones en revisión y las síntesis secundarias se identifican por separado. Una simulación nunca se presenta como un resultado real.</p></section>
+    <Panel title="Estado de la transcripción 2025" tag="ACTAS DE LA CNE"><div className="coverage-summary"><div><strong>{validated}</strong><span>Validados</span></div><div><strong>{review}</strong><span>En revisión</span></div><div><strong>{pending}</strong><span>Pendientes</span></div></div><p className="body-copy">Las 24 actas distritales están publicadas. La transcripción de resultados se mantiene separada de las cifras secundarias no cotejadas.</p><a className="source-link" href="https://www.electoral.gov.ar/nuevo/paginas/btn/actas2025.php" target="_blank" rel="noreferrer">Actas definitivas 2025 · CNE ↗</a></Panel>
+    <Panel title="Fuentes oficiales nacionales" tag="DOCUMENTACIÓN PRIMARIA"><div className="source-row"><div><b>Elecciones generales 2023</b><small>Actas de escrutinio definitivo por distrito.</small></div><a href="https://www.electoral.gob.ar/nuevo/paginas/btn/actas_esc_generales2023.php" target="_blank" rel="noreferrer">Consultar ↗</a></div><div className="source-row"><div><b>Balotaje 2023</b><small>Actas de escrutinio definitivo de segunda vuelta.</small></div><a href="https://www.electoral.gob.ar/nuevo/paginas/btn/actas_esc_segvta2023.php" target="_blank" rel="noreferrer">Consultar ↗</a></div><div className="source-row"><div><b>Código Electoral Nacional</b><small>Reglas de convocatoria, reparto de bancas y umbrales.</small></div><a href="https://www.argentina.gob.ar/interior/observatorioelectoral/normativa-electoral/normativa-electoral-nacional/codigo-electoral" target="_blank" rel="noreferrer">Consultar ↗</a></div></Panel>
+    <Panel title="Fuentes secundarias" tag="USO CON ETIQUETA"><p className="body-copy">Cuando todavía no existe una transcripción estructurada en esta plataforma, se utiliza la síntesis de Wikipedia como referencia secundaria. Se enlaza la página original y no se la etiqueta como acta oficial.</p><div className="source-row"><div><b>Legislativas 2025</b><small>Totales nacionales agrupados por alianzas.</small></div><a href={legislative2025NationalDeputies.sourceUrl} target="_blank" rel="noreferrer">Consultar ↗</a></div><div className="source-row"><div><b>Presidenciales y legislativas 2023</b><small>Resultados nacionales y tablas distritales secundarias.</small></div><a href={legislative2023National.sourceUrl} target="_blank" rel="noreferrer">Consultar ↗</a></div></Panel>
+    <Panel title="Reglas de cálculo" tag="METODOLOGÍA"><div className="validation-rules"><div><b>Diputados</b><p>Sistema D’Hondt por distrito, con el umbral legal del 3% del padrón.</p></div><div><b>Senado</b><p>En cada distrito que renueva, dos bancas para la lista más votada y una para la segunda.</p></div><div><b>Presidencia</b><p>Primera vuelta con los umbrales constitucionales de 45%, o 40% con más de 10 puntos de diferencia.</p></div></div></Panel>
+    <Panel title="Cartografía" tag="ATRIBUCIÓN"><p className="body-copy">La geometría provincial del mapa está basada en los datos geográficos de amCharts. Se conserva la licencia y la atribución requerida por el proveedor.</p><a className="source-link" href="https://amcharts.com/svg-maps/argentina/" target="_blank" rel="noreferrer">Fuente cartográfica y atribución ↗</a></Panel>
+  </>;
+}
+
 function PoliticalMapExplorer({setActive}:{setActive:(s:string)=>void}) {
   const [year,setYear]=useState<"2025"|"2023">("2025");
   const [stage,setStage]=useState<"runoff"|"firstRound"|"paso">("runoff");
