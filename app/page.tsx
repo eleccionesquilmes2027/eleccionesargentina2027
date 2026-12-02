@@ -6,11 +6,13 @@ import { legislative2025DataStatus, legislative2025Districts, legislative2025Tot
 import { legislative2025DistrictResults, legislative2025UnverifiedFigures } from "../data/legislative2025Results";
 import { congressSnapshot } from "../data/congress";
 import { authoritiesAsOf, executiveAuthorities, bcraAuthorities } from "../data/authorities";
+import argentinaProvincesGeo from "../data/argentinaProvincesGeo";
+import { presidentialDistrictResults2023, paso2023National, legislative2023National, legislative2025NationalDeputies, legislative2025NationalSenate } from "../data/historicalElectionData";
 
 type Force = { name: string; color: string; pct: number };
 type SavedScenario = { id:string; name:string; jurisdiction:string; category:string; forces:Force[]; seats:number; registeredVoters:number|null; affirmativeVotes:number; participation:number; createdAt:string };
 const groups = [
-  ["ELECCIONES 2027", "Inicio", "Mi distrito", "Simulador 2027"],
+  ["ELECCIONES 2027", "Inicio", "Mi distrito", "Simulador 2027", "Simulación nacional"],
   ["INFORMACIÓN", "Resultados 2023/2025", "Actualidad", "Instituciones"],
 ];
 const moreGroups = [
@@ -31,7 +33,8 @@ const descriptions: Record<string,string> = {
   "Elecciones":"Qué se vota en 2027, cuándo, dónde y qué está confirmado en cada jurisdicción.",
   "Resultados 2023/2025":"Resultados históricos por elección, distrito y categoría.",
   "Histórico electoral":"Evolución electoral con documentación y fuentes verificables.",
-  "Simulador 2027":"Armá una hipótesis de votos y mirá con claridad qué resultado produce.",
+  "Simulador 2027":"Simulá un distrito con la base electoral 2025.",
+  "Simulación nacional":"Proyectá las bancas de Diputados y Senado distrito por distrito y mirá el resultado nacional.",
   "Simulador electoral":"Construí escenarios hipotéticos para 2027 y observá cómo cambian los votos y la representación.",
   "Comparar resultados":"Contrastá escenarios con antecedentes de 2025 y 2023, sin mezclar categorías.",
   "Comparador":"Compará escenarios 2027 con resultados oficiales de 2025 y 2023.",
@@ -83,40 +86,46 @@ function DataTable({heads,rows}:{heads:string[];rows:string[][]}) {
   return <div className="table-scroll"><table><thead><tr>{heads.map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map((r,i)=><tr key={i}>{r.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody></table></div>;
 }
 export default function Home() {
-  const [active,setActive] = useState("Inicio");
-  const [jurisdiction,setJurisdiction] = useState("Todas las jurisdicciones");
-  const [filter,setFilter] = useState("");
-  const [compactHeader,setCompactHeader] = useState(false);
-  const [menuOpen,setMenuOpen] = useState(false);
+  const [active,setActive]=useState("Inicio");
+  const [jurisdiction,setJurisdiction]=useState("Todas las jurisdicciones");
+  const [filter,setFilter]=useState("");
+  const [compactHeader,setCompactHeader]=useState(false);
+  const [menuOpen,setMenuOpen]=useState(true);
+  const [history,setHistory]=useState<string[]>([]);
   useEffect(()=>{
     const onScroll=()=>setCompactHeader(window.scrollY>90);
-    onScroll();
+    const syncMenu=()=>setMenuOpen(window.innerWidth>760);
+    onScroll();syncMenu();
     window.addEventListener("scroll",onScroll,{passive:true});
-    return ()=>window.removeEventListener("scroll",onScroll);
+    window.addEventListener("resize",syncMenu);
+    return ()=>{window.removeEventListener("scroll",onScroll);window.removeEventListener("resize",syncMenu);};
   },[]);
-  const go=(item:string)=>{setActive(item);setFilter("");setMenuOpen(false);window.scrollTo({top:0,behavior:"smooth"});};
+  useEffect(()=>{window.scrollTo({top:0,left:0,behavior:"auto"});document.getElementById("main-content")?.focus({preventScroll:true});},[active]);
+  const go=(item:string)=>{if(item===active){setMenuOpen(false);window.scrollTo({top:0,left:0,behavior:"auto"});return;}setHistory(items=>[...items,active]);setActive(item);setFilter("");setMenuOpen(false);};
+  const back=()=>{if(!history.length)return;const previous=history[history.length-1];setHistory(items=>items.slice(0,-1));setActive(previous);setMenuOpen(false);};
+  const home=()=>{setHistory([]);setActive("Inicio");setMenuOpen(false);};
   return <main className="app-shell">
     <a className="skip-link" href="#main-content">Saltar al contenido</a>
     <header className={compactHeader?"topbar compact":"topbar"}>
       <div className="topbar-title">{compactHeader?"Elecciones 2027":<div className="breadcrumb">Argentina <span>/</span> {active}</div>}</div>
-      <div className="topbar-right"><span className="public-label">INFORMACIÓN PÚBLICA</span><button type="button" className="menu-toggle" aria-expanded={menuOpen} aria-label="Abrir o cerrar menú de navegación" onClick={()=>setMenuOpen(value=>!value)}>MENU</button></div>
+      <div className="topbar-right"><span className="public-label">INFORMACIÓN PÚBLICA</span><button type="button" className="menu-toggle" aria-expanded={menuOpen} aria-label={menuOpen?"Cerrar menú de navegación":"Abrir menú de navegación"} onClick={()=>setMenuOpen(value=>!value)}>MENU</button></div>
     </header>
-    <div className={menuOpen?"app-body menu-open":"app-body"}>
+    <div className={menuOpen?"app-body menu-open":"app-body menu-collapsed"}>
       <aside className="sidebar">
-        <a className="brand" href="#" aria-label="Elecciones Argentina 2027 — inicio" onClick={e=>{e.preventDefault();go("Inicio")}}><img className="brand-logo" src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027"/></a>
+        <a className="brand" href="#" aria-label="Elecciones Argentina 2027 — inicio" onClick={e=>{e.preventDefault();home()}}><img className="brand-logo" src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027"/></a>
         <div className="sidebar-rule"/>
         <div className="nav-scroll">
           {groups.map(group=><nav className="nav-group" key={group[0]}><p>{group[0]}</p>{group.slice(1).map(item=><button key={item} className={active===item?"nav-link selected":"nav-link"} aria-current={active===item?"page":undefined} onClick={()=>go(item)}><span className="nav-dot"/>{item}</button>)}</nav>)}
-          <details className="nav-more"><summary>Más herramientas</summary>{moreGroups.map(group=><nav className="nav-group" key={group[0]}><p>{group[0]}</p>{group.slice(1).map(item=><button key={item} className={active===item?"nav-link selected":"nav-link"} aria-current={active===item?"page":undefined} onClick={()=>go(item)}><span className="nav-dot"/>{item}</button>)}</nav>)}</details>
+          {moreGroups.map(group=><nav className="nav-group" key={group[0]}><p>{group[0]}</p>{group.slice(1).map(item=><button key={item} className={active===item?"nav-link selected":"nav-link"} aria-current={active===item?"page":undefined} onClick={()=>go(item)}><span className="nav-dot"/>{item}</button>)}</nav>)}
         </div>
         <div className="sidebar-bottom"><span className="status-dot"/> Guía electoral argentina <small>ENFOQUE 2027 · DATOS TRAZABLES</small></div>
       </aside>
       <section className="workspace">
-        <div className="page-content" id="main-content" tabIndex={-1}>
+        <div className="page-content" id="main-content" tabIndex={-1} key={active}>
           <div className="page-kicker">GUÍA ELECTORAL ARGENTINA <span/> ELECCIONES 2027</div>
           <div className="page-heading"><div><h1>{active}</h1><p>{descriptions[active]||"Explorá información electoral con fuentes y metodología documentadas."}</p></div><div className="edition">CICLO <b>2027</b></div></div>
           <div className="integrity-banner"><span className="integrity-icon">i</span><p><b>Cómo leer esta plataforma:</b> los datos oficiales están identificados como históricos o documentales; las simulaciones son hipótesis editables y nunca resultados reales.</p></div>
-          {active==="Inicio" ? <OverviewDashboard setActive={go}/> : active==="Simulador 2027" ? <ElectionSimulator2027/> : <Module active={active} jurisdiction={jurisdiction} setJurisdiction={setJurisdiction} filter={filter} setFilter={setFilter} setActive={go}/ >}
+          {active==="Inicio" ? <OverviewDashboard setActive={go}/> : active==="Simulador 2027" ? <ElectionSimulator2027/> : active==="Simulación nacional" ? <NationalSimulator2027/> : <Module active={active} jurisdiction={jurisdiction} setJurisdiction={setJurisdiction} filter={filter} setFilter={setFilter} setActive={go}/ >}
           <section className="principles"><div><span>01</span><b>Fuente visible</b><p>Cada dato debe poder rastrearse a su documento.</p></div><div><span>02</span><b>Hechos y escenarios separados</b><p>Un resultado hipotético nunca se presenta como real.</p></div><div><span>03</span><b>Comparaciones equivalentes</b><p>Solo se comparan categorías y distritos compatibles.</p></div></section>
           <footer className="footer"><img src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027" /><span>Plataforma independiente · Información pública</span><span>En desarrollo</span></footer>
         </div>
@@ -134,7 +143,7 @@ function Module({active,jurisdiction,setJurisdiction,filter,setFilter,setActive}
   if(active==="Mapa político") return <PoliticalMapExplorer setActive={setActive}/>;
   if(active==="Gobiernos") return <><div className="two-column"><Panel title="Organización federal" tag="24 JURISDICCIONES"><div className="map-placeholder"><div className="map-silhouette">ARGENTINA</div><span>Representación territorial esquemática</span></div></Panel><Panel title="Directorio jurisdiccional"><label className="field-label" htmlFor="jurisdiction">Seleccionar jurisdicción</label><select className="text-input" id="jurisdiction" value={jurisdiction} onChange={e=>setJurisdiction(e.target.value)}><option>Todas las jurisdicciones</option>{provinces.map(p=><option key={p}>{p}</option>)}</select><div className="jurisdiction-list">{jurisdictions.filter(j=>jurisdiction==="Todas las jurisdicciones"||j.name===jurisdiction).map(j=><div key={j.name}><b>{j.name}</b><span>{j.type==="provincia"?"Provincia":"Ciudad autónoma"} · ficha institucional pendiente</span></div>)}</div></Panel></div><Panel title="Ficha institucional"><p className="body-copy">Autoridades ejecutivas, composición legislativa, calendario electoral, resultados, partidos e indicadores, con fuentes documentales asociadas.</p></Panel></>;
   if(active==="Elecciones 2027" || active==="Elecciones") return <Election2027Module setActive={setActive}/>;
-  if(active==="Resultados 2023/2025" || active==="Histórico electoral") return <><HistoricalResultsNationalOverview setActive={setActive}/><Panel title="Resultados históricos incorporados" tag="FUENTES OFICIALES"><input className="text-input search-input" aria-label="Buscar elecciones" placeholder="Filtrar por año, categoría o estado…" value={filter} onChange={e=>setFilter(e.target.value)}/><DataTable heads={["Año","Proceso","Etapa","Estado de los datos"]} rows={electionRows.filter(row=>row.join(" ").toLowerCase().includes(filter.toLowerCase()))}/><p className="method-note">La existencia de un acta publicada no significa que sus resultados estén ya transcritos a esta plataforma. Se indica el estado de cada conjunto.</p></Panel>{active==="Resultados 2023/2025" || active==="Histórico electoral"?<><Panel title="Legislativas nacionales 2025 · cobertura por distrito" tag="MATRIZ OFICIAL DE CARGOS" id="resultados-legislativos-2025"><div className="metric-grid"><Metric value={String(legislative2025Totals.deputies)} label="Bancas de Diputados renovadas"/><Metric value={String(legislative2025Totals.senators)} label="Bancas de Senado renovadas"/><Metric value={String(legislative2025Totals.districts)} label="Distritos con actas publicadas"/><Metric value={String(legislative2025Totals.senateDistricts)} label="Distritos que eligieron senadores"/></div><p className="body-copy">{legislative2025DataStatus.note}</p><DataTable heads={["Distrito","Diputados","Senadores","Acta definitiva"]} rows={legislative2025Districts.map(d=>[d.jurisdiction,String(d.deputies),String(d.senators), d.actaStatus==="transcribed-primary-source-validated"?"Transcripta · controles OK":d.actaStatus==="transcribed-primary-source-review-required"?"Transcripta · revisar discrepancia":"Publicada · transcripción pendiente"])}/><p className="method-note">Las cantidades corresponden a bancas sometidas a renovación, no a votos ni a bancas ganadas por cada fuerza. Las 24 actas oficiales están enlazadas individualmente; la transcripción estructurada y conciliación de resultados sigue en curso.</p><div className="source-row"><div><b>Actas definitivas por distrito</b><small>Acceso directo a los 24 documentos originales de la CNE</small></div><div>{legislative2025Districts.map(d=><a key={d.jurisdiction} href={d.sourceUrl} target="_blank" rel="noreferrer" className="source-link">{d.jurisdiction} ↗</a>)}</div></div><div className="source-row"><div><b>Decreto 335/2025 · convocatoria y distribución de cargos</b><small>Normativa oficial que establece la fecha y las bancas a renovar por distrito</small></div><a href={legislative2025DataStatus.legalSourceUrl} target="_blank" rel="noreferrer">Consultar decreto ↗</a></div><div className="source-row"><div><b>CNE · Actas definitivas 2025</b><small>Documentación primaria de escrutinio definitivo de los 24 distritos</small></div><a href={legislative2025DataStatus.sourceUrl} target="_blank" rel="noreferrer">Consultar actas ↗</a></div></Panel><LegislativeResultsExplorer/><Panel title="Elección presidencial 2023 · primera vuelta" tag="ESCRUTINIO DEFINITIVO" id="resultados-presidenciales-2023"><div className="metric-grid"><Metric value={presidential2023.participation.toLocaleString("es-AR")+"%"} label="Participación"/><Metric value={presidential2023.totals.emitted.toLocaleString("es-AR")} label="Votos emitidos"/><Metric value={presidential2023.totals.affirmative.toLocaleString("es-AR")} label="Votos afirmativos"/><Metric value={presidential2023.totals.blank.toLocaleString("es-AR")} label="Votos en blanco"/></div><DataTable heads={["Agrupación","Votos","% afirmativos"]} rows={presidential2023.votes.map(v=>[v.name,v.votes.toLocaleString("es-AR"),v.affirmativePct.toLocaleString("es-AR")+"%"])}/><p className="method-note">{presidential2023.note}</p><a className="source-link" href={presidential2023.sourceUrl} target="_blank" rel="noreferrer">Consultar actas oficiales de la CNE ↗</a></Panel><Panel title="Elección presidencial 2023 · balotaje" tag="ESCRUTINIO DEFINITIVO"><div className="metric-grid"><Metric value={presidentialRunoff2023.participation.toLocaleString("es-AR")+"%"} label="Participación"/><Metric value={presidentialRunoff2023.totals.emitted.toLocaleString("es-AR")} label="Votos emitidos"/><Metric value={presidentialRunoff2023.totals.affirmative.toLocaleString("es-AR")} label="Votos afirmativos"/><Metric value={presidentialRunoff2023.totals.blank.toLocaleString("es-AR")} label="Votos en blanco"/></div><DataTable heads={["Fórmula / agrupación","Votos","% afirmativos"]} rows={presidentialRunoff2023.votes.map(v=>[v.name,v.votes.toLocaleString("es-AR"),v.affirmativePct.toLocaleString("es-AR")+"%"])}/><p className="method-note">{presidentialRunoff2023.note}</p><a className="source-link" href={presidentialRunoff2023.sourceUrl} target="_blank" rel="noreferrer">Consultar actas definitivas de segunda vuelta de la CNE ↗</a></Panel></>:<><Panel title="Calendario electoral 2027" tag="ACTUALIZACIÓN · DICIEMBRE 2026"><div className="metric-grid"><Metric value="24 OCT" label="Fecha nacional prevista"/><Metric value="PASO" label="Situación pendiente de definición legislativa"/><Metric value={String(election2027Calendar.length-1)} label="Hitos provinciales registrados"/></div><p className="body-copy"><b>{election2027Status.status}.</b> {election2027Status.nationalDateStatus} {election2027Status.primariesStatus}</p><DataTable heads={["Distrito","Fecha","Instancia","Estado documental"]} rows={election2027Calendar.map(e=>[e.jurisdiction,new Date(e.date+"T12:00:00").toLocaleDateString("es-AR"),e.event,e.status==="decreto-publicado"?"Decreto publicado":e.status==="anunciado-pendiente-decreto"?"Anunciado · formalización pendiente":"Fecha legal prevista"])}/><p className="method-note">Las fechas anunciadas no equivalen a convocatorias formalizadas. El calendario se debe revisar ante nuevos decretos, leyes o resoluciones. La eventual segunda vuelta presidencial no tiene fecha fija cargada.</p>{election2027Calendar.map(e=><div className="source-row" key={e.jurisdiction+e.date}><div><b>{e.jurisdiction} · {e.event}</b><small>{e.detail}</small></div><a href={e.sourceUrl} target="_blank" rel="noreferrer">Fuente ↗</a></div>)}</Panel></>}<Panel title="Fuentes documentales" tag="REGISTRO DE FUENTES">{officialSources.map(source=><div className="source-row" key={source.id}><div><b>{source.name}</b><small>{source.institution} · {source.scope}</small></div><a href={source.url} target="_blank" rel="noreferrer">{source.status} ↗</a></div>)}</Panel></>;
+  if(active==="Resultados 2023/2025" || active==="Histórico electoral") return <HistoricalResultsNationalOverview/>;
   if(active==="Noticias" || active==="Actualidad") return <ElectionNewsModule/>;
   if(active==="Comparar resultados" || active==="Comparador") return <HistoricalComparisonModule setActive={setActive}/>;
   const content:Record<string,{title:string;stats:string[];description:string}>={
@@ -177,17 +186,20 @@ function OverviewDashboard({setActive}:{setActive:(s:string)=>void}) {
       <p>Consultá qué se vota, seguí el calendario por provincia, simulá resultados y comparalos con los antecedentes de 2025 y 2023.</p>
       <div className="home-hero-actions">
         <button className="primary-button" onClick={()=>setActive("Mi distrito")}>Elegir mi distrito →</button>
-        <button className="outline-button" onClick={()=>setActive("Simulador 2027")}>Crear una simulación</button>
+        <button className="outline-button" onClick={()=>setActive("Simulación nacional")}>Simular todos los distritos</button>
       </div>
     </section>
     <div className="section-intro"><div><span className="section-index">01 / AGENDA ELECTORAL</span><h2>El calendario 2027, primero</h2><p>Fechas y convocatorias con su estado documental.</p></div><button className="text-action" onClick={()=>setActive("Elecciones 2027")}>Ver calendario completo →</button></div>
     <div className="home-calendar-list">
+      <article className="home-calendar-item home-national-event"><div className="home-calendar-date"><b>24</b><span>OCT</span></div><div className="home-calendar-copy"><b>Elección nacional · Presidencia y Congreso</b><p>Fecha prevista por el Código Electoral Nacional. La convocatoria formal todavía está pendiente.</p></div><span className="calendar-status anunciado-pendiente-decreto">Fecha prevista · falta convocatoria</span></article>
       {nextEvents.map(e=><article key={e.jurisdiction+e.date} className="home-calendar-item"><div className="home-calendar-date"><b>{new Date(e.date+"T12:00:00").toLocaleDateString("es-AR",{day:"2-digit"})}</b><span>{new Date(e.date+"T12:00:00").toLocaleDateString("es-AR",{month:"short"}).replace(".","").toUpperCase()}</span></div><div className="home-calendar-copy"><b>{e.jurisdiction} · {e.event}</b><p>{e.detail}</p></div><span className={"calendar-status "+e.status}>{e.status==="decreto-publicado"?"Decreto publicado":e.status==="anunciado-pendiente-decreto"?"Anunciado":"Fecha legal prevista"}</span></article>)}
     </div>
     <div className="home-action-grid">
-      <button className="home-action-card featured" onClick={()=>setActive("Simulador 2027")}><span>02 / LABORATORIO</span><b>Simulá 2027</b><p>Probá escenarios de voto y explorá sus posibles efectos en la representación.</p><strong>Ir al simulador →</strong></button>
-      <button className="home-action-card" onClick={()=>setActive("Comparar resultados")}><span>03 / COMPARACIÓN</span><b>Compará ciclos</b><p>La referencia histórica: resultados 2025 y 2023 frente a tus escenarios.</p><strong>Ir al comparador →</strong></button>
-      <button className="home-action-card" onClick={()=>setActive("Noticias")}><span>04 / SEGUIMIENTO</span><b>Noticias y agenda</b><p>Seguimiento de novedades electorales, decisiones oficiales y alianzas.</p><strong>Ver actualidad →</strong></button>
+      <button className="home-action-card featured" onClick={()=>setActive("Simulación nacional")}><span>02 / LABORATORIO NACIONAL</span><b>Simulá los 24 distritos</b><p>Proyectá bancas por provincia, Senado y resultado presidencial nacional.</p><strong>Abrir simulación nacional →</strong></button>
+      <button className="home-action-card" onClick={()=>setActive("Simulador 2027")}><span>03 / LABORATORIO PROVINCIAL</span><b>Simulá un distrito</b><p>Trabajá con una provincia y sus fuerzas políticas.</p><strong>Abrir simulador provincial →</strong></button>
+      <button className="home-action-card" onClick={()=>setActive("Resultados 2023/2025")}><span>04 / ANTECEDENTES</span><b>Resultados 2023 y 2025</b><p>Votos, porcentajes, bancas y mapa por fuerza.</p><strong>Ver resultados →</strong></button>
+      <button className="home-action-card" onClick={()=>setActive("Comparar resultados")}><span>05 / COMPARACIÓN</span><b>Compará escenarios</b><p>Contrastá una simulación con el antecedente que corresponde.</p><strong>Ir al comparador →</strong></button>
+      <button className="home-action-card" onClick={()=>setActive("Noticias")}><span>06 / SEGUIMIENTO</span><b>Noticias y agenda</b><p>Seguimiento de novedades electorales, decisiones oficiales y alianzas.</p><strong>Ver actualidad →</strong></button>
     </div>
     <div className="section-intro"><div><span className="section-index">05 / BASE HISTÓRICA</span><h2>Los antecedentes para entender 2027</h2><p>Datos históricos separados de las simulaciones.</p></div></div>
     <div className="history-strip"><button onClick={()=>setActive("Resultados 2023/2025")}><b>2025</b><span>Legislativas nacionales · actas por distrito</span><strong>Explorar resultados →</strong></button><button onClick={()=>setActive("Resultados 2023/2025")}><b>2023</b><span>Presidencial · primera vuelta y balotaje</span><strong>Explorar resultados →</strong></button></div>
@@ -198,29 +210,32 @@ function OverviewDashboard({setActive}:{setActive:(s:string)=>void}) {
 function Election2027Module({setActive}:{setActive:(s:string)=>void}) {
   const [filter,setFilter]=useState("");
   const [status,setStatus]=useState("Todas");
-  const filtered=election2027Calendar.filter(e=>(e.jurisdiction+" "+e.event+" "+e.detail).toLocaleLowerCase("es-AR").includes(filter.toLocaleLowerCase("es-AR"))&&(status==="Todas"||e.status===status));
+  const filtered=election2027Calendar.filter(e=>e.jurisdiction!=="Argentina"&&(e.jurisdiction+" "+e.event+" "+e.detail).toLocaleLowerCase("es-AR").includes(filter.toLocaleLowerCase("es-AR"))&&(status==="Todas"||e.status===status)).sort((a,b)=>a.date.localeCompare(b.date));
   const rows=filtered.map(e=>[new Date(e.date+"T12:00:00").toLocaleDateString("es-AR"),e.jurisdiction,e.event,e.status==="decreto-publicado"?"Decreto publicado":e.status==="anunciado-pendiente-decreto"?"Anunciado · falta decreto":"Fecha legal prevista"]);
   const executiveRows=executiveElections2027.filter(e=>(e.jurisdiction+" "+e.office).toLocaleLowerCase("es-AR").includes(filter.toLocaleLowerCase("es-AR"))).map(e=>{const event=e.date?election2027Calendar.find(item=>item.jurisdiction===e.jurisdiction&&item.date===e.date):undefined;return [e.jurisdiction,e.office,e.date?new Date(e.date+"T12:00:00").toLocaleDateString("es-AR"):"Fecha provincial no publicada",event?.status==="decreto-publicado"?"Decreto publicado":event?.status==="anunciado-pendiente-decreto"?"Anunciada · falta decreto":"Sin fecha formal publicada"];});
   return <>
-    <section className="methodology-hero election-module-hero"><span className="section-index">AGENDA ELECTORAL · 2027</span><h2>Qué se vota, dónde y cuándo.</h2><p>El calendario distingue convocatorias formalizadas, anuncios pendientes de decreto y fechas previstas por ley. Se actualizará a medida que se publiquen normas oficiales.</p><div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Simulador 2027")}>Simular un escenario →</button><button className="outline-button" onClick={()=>setActive("Resultados 2023/2025")}>Ver antecedentes 2025/2023</button></div></section>
-    <div className="metric-grid"><Metric value={String(election2027Calendar.length)} label="Hitos cargados"/><Metric value={String(election2027Calendar.filter(e=>e.status==="decreto-publicado").length)} label="Con decreto publicado"/><Metric value={String(election2027Calendar.filter(e=>e.status==="anunciado-pendiente-decreto").length)} label="Anunciados · pendientes"/><Metric value="24/10/2027" label="Fecha nacional prevista"/></div>
-    <Panel title="Calendario de elecciones 2027" tag="BUSCÁ Y FILTRÁ POR ESTADO">
-      <div className="calendar-filters"><input className="text-input" aria-label="Buscar en el calendario" placeholder="Buscar jurisdicción o tipo de elección…" value={filter} onChange={e=>setFilter(e.target.value)}/><select className="text-input" aria-label="Filtrar por estado de convocatoria" value={status} onChange={e=>setStatus(e.target.value)}><option value="Todas">Todos los estados</option><option value="decreto-publicado">Decreto publicado</option><option value="anunciado-pendiente-decreto">Anunciado · falta decreto</option><option value="fecha-legal-prevista">Fecha legal prevista</option></select></div>
+    <section className="methodology-hero election-module-hero"><span className="section-index">AGENDA ELECTORAL · 2027</span><h2>Primero, la elección nacional. Después, cada provincia.</h2><p>La fecha nacional prevista y su estado de convocatoria aparecen arriba. Las fechas provinciales se consultan por separado porque cada jurisdicción define su propio calendario.</p><div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Simulación nacional")}>Simular todos los distritos →</button><button className="outline-button" onClick={()=>setActive("Mi distrito")}>Ver mi distrito</button></div></section>
+    <Panel title="Convocatoria nacional 2027" tag="PRIMERO · ELECCIÓN GENERAL">
+      <div className="national-callout-large"><div><span className="section-index">FECHA NACIONAL PREVISTA</span><strong>24 OCTUBRE 2027</strong><small>Domingo · elección general nacional</small></div><span className="status-chip announced">Convocatoria formal pendiente</span></div>
+      <div className="metric-grid"><Metric value="24/10/2027" label="Fecha prevista por el art. 53 del Código Electoral"/><Metric value="Pendiente" label="Decreto de convocatoria"/><Metric value="En revisión" label="PASO nacionales"/><Metric value="Presidencia + Congreso" label="Categorías nacionales previstas"/></div>
+      <p className="body-copy"><b>{election2027Status.status}.</b> {election2027Status.nationalDateStatus} {election2027Status.primariesStatus}</p>
+      <div className="validation-rules"><div><b>Presidencia</b><p>Elección de presidente y vicepresidente; las reglas de primera vuelta y eventual balotaje se aplican según los artículos 97 y 98 de la Constitución.</p></div><div><b>Congreso</b><p>Renovación parcial de Diputados y del Senado en los distritos correspondientes. El detalle se confirmará con la convocatoria oficial.</p></div><div><b>PASO</b><p>No se presenta como fecha confirmada mientras no exista una definición normativa vigente.</p></div></div>
+      <div className="source-row"><div><b>Código Electoral Nacional · artículo 53</b><small>Base legal de la fecha prevista; no reemplaza el decreto de convocatoria.</small></div><a href="https://www.argentina.gob.ar/interior/observatorioelectoral/normativa-electoral/normativa-electoral-nacional/codigo-electoral" target="_blank" rel="noreferrer">Consultar norma ↗</a></div>
+    </Panel>
+    <Panel title="Calendario provincial 2027" tag="DESPUÉS · POR JURISDICCIÓN">
+      <p className="body-copy">Las provincias pueden desdoblar sus elecciones. Una fecha nacional prevista no implica que la elección provincial se realice el mismo día. Los anuncios pendientes de decreto se distinguen de las convocatorias formalizadas.</p>
+      <div className="calendar-filters"><input className="text-input" aria-label="Buscar en el calendario provincial" placeholder="Buscar provincia o tipo de elección…" value={filter} onChange={e=>setFilter(e.target.value)}/><select className="text-input" aria-label="Filtrar por estado de convocatoria" value={status} onChange={e=>setStatus(e.target.value)}><option value="Todas">Todos los estados</option><option value="decreto-publicado">Decreto publicado</option><option value="anunciado-pendiente-decreto">Anunciado · falta decreto</option><option value="fecha-legal-prevista">Fecha legal prevista</option></select></div>
       <DataTable heads={["Fecha","Jurisdicción","Elección / evento","Estado"]} rows={rows}/>
       {filtered.map(e=><div className="source-row" key={e.jurisdiction+e.date}><div><b>{e.jurisdiction} · {e.event}</b><small>{e.detail}</small></div><a href={e.sourceUrl} target="_blank" rel="noreferrer">Ver fuente ↗</a></div>)}
       {filtered.length===0&&<p className="method-note">No hay hitos que coincidan con esos filtros.</p>}
-    </Panel>
-    <Panel title="Elecciones a gobernador y jefe de Gobierno" tag="21 PROVINCIAS + CABA">
-      <p className="body-copy">En 2027 vencen los mandatos ejecutivos de 21 provincias y de la Ciudad Autónoma de Buenos Aires. Corrientes y Santiago del Estero no eligen gobernador ese año. Cuando la fecha provincial no fue publicada, se muestra el cargo que se elige sin inventar un día.</p>
+      <div className="section-intro compact-intro"><div><span className="section-index">CARGOS EJECUTIVOS</span><h3>Gobernadores y jefe de Gobierno</h3><p>Mandatos que vencen en 2027 y situación de las fechas provinciales.</p></div></div>
       <DataTable heads={["Distrito","Cargo ejecutivo","Fecha provincial","Estado"]} rows={executiveRows}/>
-      <a className="source-link" href="https://www.clarin.com/informacion-general/vota-argentina-2027-cargos-juego-fechas-clave-elecciones_0_zbZlAL8re6.html" target="_blank" rel="noreferrer">Fuente de mandatos y cargos ejecutivos 2027 ↗</a>
+      <p className="method-note">En 2027 vencen los mandatos ejecutivos de 21 provincias y CABA. Corrientes y Santiago del Estero no eligen gobernador ese año. Los demás cargos provinciales y municipales se completarán con cada convocatoria.</p>
+      <a className="source-link" href="https://www.clarin.com/informacion-general/vota-argentina-2027-cargos-juego-fechas-clave-elecciones_0_zbZlAL8re6.html" target="_blank" rel="noreferrer">Fuente secundaria de mandatos y cargos ejecutivos ↗</a>
     </Panel>
-    <Panel title="Elecciones nacionales" tag="OCTUBRE 2027"><div className="election-national-callout"><b>24 de octubre de 2027</b><span>Fecha prevista por el artículo 53 del Código Electoral Nacional. La convocatoria formal todavía está pendiente.</span></div><div className="validation-rules"><div><b>PASO nacionales</b><p>{election2027Status.primariesStatus}</p></div><div><b>Candidaturas y alianzas</b><p>No se publican como confirmadas hasta contar con oficialización documental.</p></div><div><b>Categorías nacionales</b><p>Presidencia, Diputados y Senado según los cargos que correspondan renovar y la convocatoria oficial. El detalle por distrito debe confirmarse con el cronograma y la normativa vigente.</p></div></div></Panel>
     <Panel title="Criterio de publicación" tag="TRANSPARENCIA"><p className="body-copy">Una fecha con decreto publicado tiene respaldo normativo. Un anuncio político o institucional se muestra como pendiente de formalización. Una fecha derivada del Código Electoral se identifica como prevista por ley, no como convocatoria ya emitida.</p></Panel>
   </>;
 }
-
-
 function District2027Module({jurisdiction,setJurisdiction,setActive}:{jurisdiction:string;setJurisdiction:(s:string)=>void;setActive:(s:string)=>void}) {
   const selected=jurisdiction==="Todas las jurisdicciones"?"Buenos Aires":jurisdiction;
   const district=legislative2025Districts.find(d=>d.jurisdiction===selected);
@@ -297,6 +312,91 @@ function ExecutiveAuthoritiesModule() {
     <p className="method-note">Corte de consulta: {authoritiesAsOf}. Las autoridades pueden cambiar durante el mandato; la fecha y los enlaces de cada ficha permiten volver a verificar la vigencia. Nómina del Poder Ejecutivo basada en comunicación oficial del 8/11/2026 y páginas institucionales; BCRA según su Directorio oficial.</p>
   </>;
 }
+
+type NationalDistrictScenario={jurisdiction:string;forces:Force[];affirmative:number|null;registeredVoters:number|null;complete:boolean;status:string;sourceUrl?:string};
+function buildNationalDistrictScenarios():NationalDistrictScenario[] {
+  return jurisdictions.map(j=>{
+    const official=legislative2025DistrictResults.find(d=>d.jurisdiction===j.name);
+    const secondary=legislative2025UnverifiedFigures.find(d=>d.jurisdiction===j.name);
+    const category=official?.categories.find(c=>c.category==="Diputados nacionales")||secondary?.categories.find(c=>c.category==="Diputados nacionales");
+    const partyVotes=category?.partyVotes||[];
+    const total=category?.affirmative??partyVotes.reduce((sum,p)=>sum+p.votes,0);
+    const complete=!!official||secondary?.categories.find(c=>c.category==="Diputados nacionales")?.partyVotesComplete===true;
+    const forces=partyVotes.map((p,index)=>({name:p.name,color:["#315b8a","#9b7a56","#478477","#bd9250","#8993a2","#8b6a9c","#4f83a1","#b56d60"][index%8],pct:total?Number((p.votes/total*100).toFixed(4)):0}));
+    if(!complete&&total>partyVotes.reduce((sum,p)=>sum+p.votes,0))forces.push({name:"Votos de otras listas no desglosadas",color:"#c8d0d7",pct:Number(((total-partyVotes.reduce((sum,p)=>sum+p.votes,0))/total*100).toFixed(4))});
+    const sum=forces.reduce((acc,p)=>acc+p.pct,0);
+    if(forces.length)forces[forces.length-1].pct=Number((forces[forces.length-1].pct+100-sum).toFixed(4));
+    return {jurisdiction:j.name,forces,affirmative:total||null,registeredVoters:official?.registeredVoters??null,complete,status:official?.status==="transcribed-primary-source-validated"?"Acta validada":official?.status==="transcribed-primary-source-review-required"?"Acta en revisión":secondary?"Datos secundarios no cotejados":"Sin transcripción estructurada",sourceUrl:official?.sourceUrl||legislative2025Districts.find(d=>d.jurisdiction===j.name)?.sourceUrl};
+  });
+}
+function NationalSimulator2027() {
+  const [tab,setTab]=useState<"deputies"|"senate"|"president">("deputies");
+  const [selected,setSelected]=useState("Buenos Aires");
+  const [districts,setDistricts]=useState<NationalDistrictScenario[]>(()=>buildNationalDistrictScenarios());
+  const [presidential,setPresidential]=useState(()=>presidentialDistrictResults2023.map(d=>{const votes=[{name:"Unión por la Patria",votes:d.firstRound.massa,color:"#00a4d6"},{name:"La Libertad Avanza",votes:d.firstRound.milei,color:"#6c4c99"},{name:"Juntos por el Cambio",votes:d.firstRound.bullrich,color:"#d6a800"},{name:"Hacemos por Nuestro País",votes:d.firstRound.schiaretti,color:"#2e8b73"},{name:"Frente de Izquierda",votes:d.firstRound.bregman,color:"#d85b62"}];const total=votes.reduce((sum,p)=>sum+p.votes,0);return {jurisdiction:d.jurisdiction,baseVotes:total,forces:votes.map(p=>({...p,pct:Number((p.votes/total*100).toFixed(4))}))};}));
+  const current=districts.find(d=>d.jurisdiction===selected)||districts[0];
+  const presidentCurrent=presidential.find(d=>d.jurisdiction===selected)||presidential[0];
+  const deputySeats=deputies2027ByDistrict.find(d=>d.jurisdiction===selected)?.seats||0;
+  const senateSeats=senate2027Districts.includes(selected)?3:0;
+  const forces=tab==="president"?presidentCurrent.forces:current.forces;
+  const totalPct=forces.reduce((sum,f)=>sum+f.pct,0);
+  const validPct=Math.abs(totalPct-100)<0.02;
+  const updateForce=(index:number,value:number)=>tab==="president"?setPresidential(rows=>rows.map(d=>d.jurisdiction===selected?{...d,forces:d.forces.map((f,i)=>i===index?{...f,pct:Math.max(0,Math.min(100,Number.isFinite(value)?value:0))}:f)}:d)):setDistricts(rows=>rows.map(d=>d.jurisdiction===selected?{...d,forces:d.forces.map((f,i)=>i===index?{...f,pct:Math.max(0,Math.min(100,Number.isFinite(value)?value:0))}:f)}:d));
+  const addForce=()=>tab==="president"?setPresidential(rows=>rows.map(d=>d.jurisdiction===selected?{...d,forces:[...d.forces,{name:"Nueva fuerza "+(d.forces.length+1),color:"#8993a2",votes:0,pct:0}]}:d)):setDistricts(rows=>rows.map(d=>d.jurisdiction===selected?{...d,forces:[...d.forces,{name:"Nueva fuerza "+(d.forces.length+1),color:"#8993a2",pct:0}]}:d));
+  const removeForce=(index:number)=>tab==="president"?setPresidential(rows=>rows.map(d=>d.jurisdiction===selected?{...d,forces:d.forces.filter((_,i)=>i!==index)}:d)):setDistricts(rows=>rows.map(d=>d.jurisdiction===selected?{...d,forces:d.forces.filter((_,i)=>i!==index)}:d));
+  const baseVotes=tab==="president"?presidentCurrent.baseVotes:current.affirmative||0;
+  const voteRows=forces.map(f=>({...f,votes:Math.round(baseVotes*f.pct/100)})).sort((a,b)=>b.votes-a.votes);
+  const seatsInDistrict=tab==="deputies"?deputySeats:senateSeats;
+  const eligible=tab==="deputies"?voteRows.filter(f=>current.registeredVoters&&f.votes>=current.registeredVoters*.03):voteRows;
+  const dhondt=eligible.flatMap(f=>Array.from({length:Math.max(0,seatsInDistrict)},(_,index)=>({name:f.name,value:f.votes/(index+1)}))).sort((a,b)=>b.value-a.value).slice(0,seatsInDistrict);
+  const allocation=tab==="deputies"?eligible.map(f=>({name:f.name,seats:dhondt.filter(q=>q.name===f.name).length})).filter(f=>f.seats>0).sort((a,b)=>b.seats-a.seats):tab==="senate"?voteRows.slice(0,2).map((f,index)=>({name:f.name,seats:index===0?2:1})):[];
+  const nationalVotes=presidential.reduce((sum,d)=>sum+d.baseVotes,0);
+  const presidentialNational=presidential.flatMap(d=>d.forces.map(f=>({name:f.name,votes:Math.round(d.baseVotes*f.pct/100)}))).reduce((acc,item)=>{acc[item.name]=(acc[item.name]||0)+item.votes;return acc;},{} as Record<string,number>);
+  const presidentialTotals=Object.entries(presidentialNational).map(([name,votes])=>({name,votes,pct:nationalVotes?votes/nationalVotes*100:0})).sort((a,b)=>b.votes-a.votes);
+  const presidentTop=presidentialTotals[0],presidentSecond=presidentialTotals[1];
+  const presidentFirstRound=!!presidentTop&&(presidentTop.pct>45||(presidentTop.pct>=40&&!!presidentSecond&&presidentTop.pct-presidentSecond.pct>10));
+  const districtSummary=districts.map(d=>{
+    const seats=deputies2027ByDistrict.find(x=>x.jurisdiction===d.jurisdiction)?.seats||0;
+    if(!d.complete||!d.affirmative||!d.registeredVoters||!seats)return {jurisdiction:d.jurisdiction,seats:0,status:d.status,allocation:[] as {name:string;seats:number}[]};
+    const rows=d.forces.map(f=>({name:f.name,votes:Math.round(d.affirmative!*f.pct/100)}));
+    const eligibleRows=rows.filter(f=>f.votes>=d.registeredVoters!*.03);
+    const q=eligibleRows.flatMap(f=>Array.from({length:seats},(_,index)=>({name:f.name,value:f.votes/(index+1)}))).sort((a,b)=>b.value-a.value).slice(0,seats);
+    return {jurisdiction:d.jurisdiction,seats:q.length,status:d.status,allocation:eligibleRows.map(f=>({name:f.name,seats:q.filter(item=>item.name===f.name).length})).filter(x=>x.seats>0)};
+  });
+  const nationalSeatTotals=districtSummary.flatMap(d=>d.allocation||[]).reduce((acc,item)=>{acc[item.name]=(acc[item.name]||0)+item.seats;return acc;},{} as Record<string,number>);
+  const senateSummary=senate2027Districts.map(jurisdiction=>{
+    const d=districts.find(item=>item.jurisdiction===jurisdiction);
+    if(!d||!d.complete||!d.affirmative)return {jurisdiction,first:"s/d",second:"s/d",status:d?.status||"Sin base"};
+    const rows=d.forces.map(force=>({name:force.name,votes:Math.round(d.affirmative!*force.pct/100)})).sort((a,b)=>b.votes-a.votes);
+    return {jurisdiction,first:rows[0]?.name||"s/d",second:rows[1]?.name||"s/d",status:d.status};
+  });
+  const senateMapScenario=senate2027Districts.map(jurisdiction=>districts.find(item=>item.jurisdiction===jurisdiction)).filter((item):item is NationalDistrictScenario=>!!item);
+  const coveredDistricts=districtSummary.filter(d=>d.seats>0).length;
+  const allocatedSeats=districtSummary.reduce((sum,d)=>sum+d.seats,0);
+  const statusText=tab==="deputies"?current.status:tab==="senate"?"Base de fuerzas: Diputados nacionales 2025 · proxy para Senado 2027":"Base presidencial: primera vuelta 2023";
+  return <>
+    <section className="methodology-hero simulator-hero"><span className="section-index">LABORATORIO · PROYECCIÓN NACIONAL 2027</span><h2>Simulá distrito por distrito y mirá el resultado nacional.</h2><p>La simulación nacional es independiente del simulador provincial. Usa 2025 como base legislativa y 2023 como antecedente presidencial. Podés editar las fuerzas de cada distrito.</p><span className="demo-pill">SIMULACIÓN · NO ES PRONÓSTICO</span></section>
+    <div className="results-stage-switch national-sim-tabs"><button className={tab==="deputies"?"active":""} onClick={()=>setTab("deputies")}>Diputados</button><button className={tab==="senate"?"active":""} onClick={()=>setTab("senate")}>Senado</button><button className={tab==="president"?"active":""} onClick={()=>setTab("president")}>Presidencia</button></div>
+    {tab==="deputies"?<Panel title="Resultado nacional · Diputados" tag="BASE 2025 · 130 BANCAS EN JUEGO"><div className="metric-grid"><Metric value={String(coveredDistricts)+"/24"} label="Distritos con base suficiente"/><Metric value={String(allocatedSeats)+"/130"} label="Bancas simuladas en cobertura disponible"/><Metric value={String(Object.keys(nationalSeatTotals).length)} label="Fuerzas con bancas"/><Metric value={String(130-allocatedSeats)} label="Bancas aún sin proyectar"/></div><DataTable heads={["Fuerza","Bancas proyectadas"]} rows={Object.entries(nationalSeatTotals).sort((a,b)=>b[1]-a[1]).map(([name,seats])=>[name,String(seats)])}/><p className="results-footnote">La cobertura incompleta no se rellena con votos estimados. El resultado actual suma únicamente distritos con transcripción completa, padrón disponible y base de votos suficiente. La composición final de la Cámara requiere incorporar las bancas que continúan en mandato; esta tabla muestra solo bancas a renovar en 2027.</p></Panel>:tab==="senate"?<Panel title="Renovación del Senado · 2027" tag="8 DISTRITOS · 24 BANCAS"><div className="metric-grid"><Metric value="8" label="Distritos previstos"/><Metric value="24" label="Bancas en renovación"/><Metric value={String(senateSeats)} label="Bancas en el distrito seleccionado"/><Metric value="2 + 1" label="Regla de asignación"/></div><DataTable heads={["Distrito","2 bancas · primera fuerza","1 banca · segunda fuerza","Base"]} rows={senateSummary.map(row=>[row.jurisdiction,row.first,row.second,row.status])}/><p className="results-footnote">Para los distritos de la cohorte 2027, la base de fuerzas se toma de Diputados nacionales 2025 porque no renovaron Senado en 2025. Es un proxy de fuerza electoral, no un resultado histórico de Senado. Se asignan dos bancas a la fuerza más votada y una a la segunda.</p></Panel>:<Panel title="Resultado presidencial nacional" tag="BASE 2023 · PRIMERA VUELTA"><div className="metric-grid"><Metric value={fmt(nationalVotes)} label="Votos afirmativos de referencia"/><Metric value={presidentTop?fmt(presidentTop.pct)+"%":"—"} label="Porcentaje de la fuerza más votada"/><Metric value={presidentSecond?fmt(presidentSecond.pct)+"%":"—"} label="Segunda fuerza"/><Metric value={presidentFirstRound?"Primera vuelta":"Balotaje"} label="Resultado según umbral constitucional"/></div><DataTable heads={["Fuerza","Votos simulados","% nacional"]} rows={presidentialTotals.map(f=>[f.name,fmt(f.votes),fmt(f.pct)+"%"])}/><p className={presidentFirstRound?"sim-info":"sim-warning"}>{presidentFirstRound?"El escenario alcanza el umbral constitucional para ganar en primera vuelta.":"El escenario no alcanza los umbrales constitucionales para ganar en primera vuelta; correspondería un balotaje."}</p><p className="results-footnote">Cada provincia conserva su propio escenario; los votos se agregan al total nacional. La base es la primera vuelta de 2023, ya que en 2025 no hubo elección presidencial.</p></Panel>}
+    {tab==="deputies"?<Panel title="Mapa de proyección · Diputados" tag="ESCENARIO 2027"><p className="body-copy">El mapa se actualiza con la fuerza más votada en cada distrito según los porcentajes que editaste. Tocá una provincia para abrir su escenario.</p><ArgentinaResultsMap year="2025" stage="firstRound" selected={selected} setSelected={setSelected} scenario={districts}/></Panel>:tab==="senate"?<Panel title="Mapa de renovación · Senado" tag="COHORTE 2027"><p className="body-copy">Se colorean solo los ocho distritos que renuevan senadores en 2027. La base de fuerzas es Diputados 2025.</p><ArgentinaResultsMap year="2025" stage="firstRound" selected={selected} setSelected={setSelected} scenario={senateMapScenario}/></Panel>:<Panel title="Mapa presidencial · escenario 2027" tag="24 PROVINCIAS Y CABA"><p className="body-copy">Cada provincia conserva su propio escenario; el mapa marca la fuerza que lidera en cada una.</p><ArgentinaResultsMap year="2023" stage="firstRound" selected={selected} setSelected={setSelected} scenario={presidential}/></Panel>}
+    <div className="national-sim-workspace">
+      <Panel title="Elegí un distrito" tag="24 JURISDICCIONES"><label className="field-label" htmlFor="national-sim-district">Provincia o CABA</label><select id="national-sim-district" className="text-input" value={selected} onChange={event=>setSelected(event.target.value)}>{jurisdictions.map(j=><option key={j.name}>{j.name}</option>)}</select><div className="district-meta"><span>{tab==="deputies"?deputySeats+" bancas de Diputados previstas 2027":tab==="senate"?(senateSeats?"3 bancas de Senado previstas 2027":"No renueva Senado en 2027"):"Escenario presidencial provincial"}</span><span>{statusText}</span></div>{tab==="senate"&&!senateSeats&&<p className="sim-warning">Este distrito no integra la cohorte de renovación del Senado 2027.</p>}{tab==="deputies"&&(!current.complete||!current.registeredVoters)&&<p className="sim-warning">La base de este distrito está incompleta o no tiene padrón transcripto. Se puede explorar la distribución de votos disponible, pero no se calcula un reparto de bancas hasta completar la información.</p>}</Panel>
+      <Panel title="Editá los porcentajes por fuerza" tag="ESCENARIO DEL DISTRITO">
+        <p className="body-copy">{tab==="president"?"Base: votos presidenciales de primera vuelta 2023. Modificá las cinco fuerzas principales y agregá otras si lo necesitás.":"Base: resultados legislativos 2025 de Diputados en este distrito. Se cargan las listas que compitieron; editá porcentajes y agregá fuerzas si lo necesitás."}</p>
+        {forces.length?forces.map((force,index)=><div className="scenario-force-row" key={force.name+"-"+index}><span className="force-color" style={{background:force.color}}/><input aria-label="Nombre de la fuerza" className="text-input" value={force.name} onChange={event=>tab==="president"?setPresidential(rows=>rows.map(d=>d.jurisdiction===selected?{...d,forces:d.forces.map((f,i)=>i===index?{...f,name:event.target.value}:f)}:d)):setDistricts(rows=>rows.map(d=>d.jurisdiction===selected?{...d,forces:d.forces.map((f,i)=>i===index?{...f,name:event.target.value}:f)}:d))}/><input aria-label={"Porcentaje de "+force.name} className="text-input scenario-percent" type="number" min="0" max="100" step="0.1" value={force.pct} onChange={event=>updateForce(index,Number(event.target.value))}/><span>%</span><button type="button" className="remove-force" aria-label={"Quitar "+force.name} disabled={forces.length<=2} onClick={()=>removeForce(index)}>×</button></div>):<p className="sim-warning">No hay una base de votos estructurada para este distrito.</p>}
+        <div className="total-line"><span>Total de porcentajes</span><strong className={validPct?"good":"warning"}>{fmt(totalPct)}%</strong></div><div className="sim-action-row"><button className="outline-button" onClick={addForce}>+ Agregar fuerza</button></div>
+        {!validPct&&<p className="sim-warning">Los porcentajes deben sumar 100% para calcular resultados y bancas.</p>}
+      </Panel>
+      <Panel title={tab==="president"?"Resultado presidencial en este distrito":"Bancas proyectadas en este distrito"} tag="CÁLCULO AUTOMÁTICO">
+        {tab==="president"?<><div className="metric-grid"><Metric value={fmt(baseVotes)} label="Votos afirmativos base 2023"/><Metric value={voteRows[0]?fmt(voteRows[0].pct)+"%":"—"} label="Fuerza más votada"/><Metric value={fmt(voteRows[0]?.votes||0)} label="Votos simulados"/></div><DataTable heads={["Fuerza","Votos simulados","%"]} rows={voteRows.map(f=>[f.name,fmt(f.votes),fmt(f.pct)+"%"])}/></>:<>{tab==="deputies"&&<p className="sim-muted">Umbral legal de referencia: 3% del padrón 2025 ({current.registeredVoters?fmt(current.registeredVoters*.03):"sin padrón"} votos).</p>}{validPct&&current.complete&&current.registeredVoters&&seatsInDistrict>0?<DataTable heads={["Fuerza","Bancas"]} rows={allocation.map(item=>[item.name,String(item.seats)])}/>:<p className="sim-warning">{tab==="senate"&&!senateSeats?"Este distrito no renueva senadores en 2027.":"No se puede calcular el reparto con la información disponible o los porcentajes no suman 100%."}</p>}</>}
+      </Panel>
+    </div>
+    {tab==="deputies"&&<Panel title="Bancas de Diputados por distrito" tag="RESUMEN DE LOS 24 DISTRITOS"><DataTable heads={["Distrito","Bancas 2027","Reparto simulado","Estado de base"]} rows={districtSummary.map(d=>[d.jurisdiction,String(deputies2027ByDistrict.find(x=>x.jurisdiction===d.jurisdiction)?.seats||0),d.allocation?.map(item=>item.name+" · "+item.seats).join(" / ")||"Sin cálculo",d.seats?d.status:"Sin cálculo"])}/></Panel>}
+    {tab==="president"&&<Panel title="Resultados presidenciales por provincia" tag="AGREGACIÓN NACIONAL"><DataTable heads={["Provincia","Fuerza más votada","%"]} rows={presidential.map(d=>{const top=d.forces.slice().sort((a,b)=>b.pct-a.pct)[0];return [d.jurisdiction,top.name,fmt(top.pct)+"%"];})}/></Panel>}
+    <p className="method-note">Las simulaciones son hipótesis editables, no pronósticos. La base legislativa 2025 se identifica por estado de validación; para Senado 2027 se usa explícitamente una referencia de Diputados 2025 en los distritos que no renovaron Senado ese año. El cálculo nacional de bancas muestra solo los escaños en renovación, no la composición completa posterior del Congreso.</p>
+  </>;
+}
+
 function ElectionSimulator2027() {
   const [jurisdiction,setJurisdiction]=useState("Buenos Aires");
   const [category,setCategory]=useState("Diputados nacionales");
@@ -415,35 +515,145 @@ function ElectionSimulator2027() {
   </>;
 }
 
-function HistoricalResultsNationalOverview({setActive}:{setActive:(s:string)=>void}) {
-  const topPresidential=[...presidential2023.votes].sort((a,b)=>b.votes-a.votes).slice(0,3);
+
+type ArgentinaGeoFeature={properties:{name:string;id:string};geometry:{type:string;coordinates:any}};
+const argentinaMapFeatures=(argentinaProvincesGeo as unknown as {features:ArgentinaGeoFeature[]}).features;
+const argentinaMapProjection=(()=>{
+  const points:number[][]=[];
+  const walk=(coords:any)=>{if(typeof coords?.[0]==="number"){points.push(coords as number[]);return;}if(Array.isArray(coords))coords.forEach(walk);};
+  argentinaMapFeatures.forEach(feature=>walk(feature.geometry.coordinates));
+  const xValues=points.map(point=>point[0]*Math.cos(38*Math.PI/180));
+  const yValues=points.map(point=>-point[1]);
+  const minX=Math.min(...xValues),maxX=Math.max(...xValues),minY=Math.min(...yValues),maxY=Math.max(...yValues);
+  const width=520,height=850,padding=16;
+  const scale=Math.min((width-padding*2)/(maxX-minX),(height-padding*2)/(maxY-minY));
+  const offsetX=(width-(maxX-minX)*scale)/2,offsetY=(height-(maxY-minY)*scale)/2;
+  return {width,height,project:(point:number[])=>[offsetX+(point[0]*Math.cos(38*Math.PI/180)-minX)*scale,offsetY+(-point[1]-minY)*scale]};
+})();
+function argentinaFeaturePath(feature:ArgentinaGeoFeature) {
+  const polygons=feature.geometry.type==="Polygon"?[feature.geometry.coordinates]:feature.geometry.coordinates;
+  return polygons.map((polygon:any[])=>polygon.map((ring:any[])=>ring.map((point:number[],index:number)=>{const [x,y]=argentinaMapProjection.project(point);return (index===0?"M":"L")+x.toFixed(1)+" "+y.toFixed(1);}).join(" ")+" Z").join(" ")).join(" ");
+}
+function argentinaJurisdiction(name:string) {
+  if(name==="Ciudad de Buenos Aires"||name==="Capital Federal")return "Ciudad Autónoma de Buenos Aires";
+  if(name==="Tierra del Fuego")return "Tierra del Fuego, Antártida e Islas del Atlántico Sur";
+  return name;
+}
+
+function forceGroup(name:string) {
+  const value=name.toLocaleLowerCase("es-AR");
+  if(value.includes("libertad avanza"))return "La Libertad Avanza";
+  if(value.includes("fuerza patria")||value.includes("unión por la patria")||value.includes("union por la patria"))return "Fuerza Patria / Unión por la Patria";
+  if(value.includes("juntos por el cambio"))return "Juntos por el Cambio";
+  if(value.includes("izquierda"))return "Frente de Izquierda";
+  if(value.includes("hacemos por nuestro país")||value.includes("hacemos por nuestro pais"))return "Hacemos por Nuestro País";
+  return name.replace(/^Alianza /i,"");
+}
+function forceColor(group:string) {
+  const colors:Record<string,string>={"La Libertad Avanza":"#6c4c99","Fuerza Patria / Unión por la Patria":"#00a4d6","Juntos por el Cambio":"#d6a800","Frente de Izquierda":"#d85b62","Hacemos por Nuestro País":"#2e8b73"};
+  if(colors[group])return colors[group];
+  let hash=0;for(let i=0;i<group.length;i++)hash=(hash*31+group.charCodeAt(i))>>>0;
+  return "hsl("+hash%360+" 42% 55%)";
+}
+
+function ArgentinaResultsMap({year,stage,selected,setSelected,category="Diputados nacionales",scenario}:{year:"2023"|"2025";stage:"runoff"|"firstRound"|"paso";selected:string;setSelected:(s:string)=>void;category?:"Diputados nacionales"|"Senadores nacionales";scenario?:Array<{jurisdiction:string;forces:Array<{name:string;pct:number}>;affirmative?:number|null;baseVotes?:number;complete?:boolean}>}) {
+  const winnerFor=(jurisdiction:string)=>{
+    if(scenario){
+      const district=scenario.find(item=>item.jurisdiction===jurisdiction);
+      if(!district||district.complete===false)return null;
+      const winner=district.forces.slice().sort((a,b)=>b.pct-a.pct)[0];
+      if(!winner)return null;
+      const total=district.affirmative??district.baseVotes??0;
+      return {name:winner.name,group:forceGroup(winner.name),votes:Math.round(total*winner.pct/100),pct:winner.pct,status:"simulated"};
+    }
+    if(year==="2023"){
+      if(stage==="paso")return null;
+      const item=presidentialDistrictResults2023.find(d=>d.jurisdiction===jurisdiction);
+      if(!item)return null;
+      const votes=stage==="runoff"?[
+        {name:"La Libertad Avanza — Javier Milei / Victoria Villarruel",votes:item.runoff.milei},
+        {name:"Unión por la Patria — Sergio Massa / Agustín Rossi",votes:item.runoff.massa}
+      ]:[
+        {name:"Unión por la Patria",votes:item.firstRound.massa},
+        {name:"La Libertad Avanza",votes:item.firstRound.milei},
+        {name:"Juntos por el Cambio",votes:item.firstRound.bullrich},
+        {name:"Hacemos por Nuestro País",votes:item.firstRound.schiaretti},
+        {name:"Frente de Izquierda y de Trabajadores - Unidad",votes:item.firstRound.bregman}
+      ];
+      const winner=votes.sort((a,b)=>b.votes-a.votes)[0];
+      return {name:winner.name,group:forceGroup(winner.name),votes:winner.votes,pct:undefined as number|undefined,status:"secondary"};
+    }
+    const result=legislative2025DistrictResults.find(d=>d.jurisdiction===jurisdiction);
+    const unverified=legislative2025UnverifiedFigures.find(d=>d.jurisdiction===jurisdiction);
+    const categoryResult=result?.categories.find(c=>c.category===category)||unverified?.categories.find(c=>c.category===category);
+    if(!categoryResult?.partyVotes.length)return null;
+    const winner=categoryResult.partyVotes.slice().sort((a,b)=>b.votes-a.votes)[0];
+    return {name:winner.name,group:forceGroup(winner.name),votes:winner.votes,pct:undefined as number|undefined,status:result?.status||"secondary"};
+  };
+  const mapRows=argentinaMapFeatures.map(feature=>{const jurisdiction=argentinaJurisdiction(feature.properties.name);return {feature,jurisdiction,winner:winnerFor(jurisdiction)};});
+  const selectedWinner=winnerFor(selected);
+  const groups=Array.from(new Set(mapRows.map(row=>row.winner?.group).filter(Boolean))) as string[];
+  return <div className="argentina-results-map-layout">
+    <div className="argentina-results-map"><svg viewBox={`0 0 ${argentinaMapProjection.width} ${argentinaMapProjection.height}`} role="img" aria-label={year==="2025"?"Mapa de Argentina coloreado por fuerza ganadora en Diputados nacionales 2025":stage==="runoff"?"Mapa de resultados presidenciales del balotaje 2023":"Mapa de resultados presidenciales de primera vuelta 2023"}>
+      {mapRows.map(({feature,jurisdiction,winner})=><path key={feature.properties.id||jurisdiction} d={argentinaFeaturePath(feature)} fill={winner?forceColor(winner.group):"#e8eef2"} stroke={selected===jurisdiction?"#153d5b":"#fff"} strokeWidth={selected===jurisdiction?2.8:1.15} role="button" tabIndex={0} aria-label={jurisdiction+": "+(winner?.name||"sin datos")+". Seleccionar distrito"} onClick={()=>setSelected(jurisdiction)} onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setSelected(jurisdiction);}}}><title>{jurisdiction}: {winner?.name||"Sin datos"}</title></path>)}
+    </svg><div className="map-credit">Geometría provincial: amCharts · licencia linkware · <a href="https://amcharts.com/svg-maps/argentina/" target="_blank" rel="noreferrer">fuente y licencia</a></div></div>
+    <div className="argentina-map-legend"><b>Fuerza más votada</b>{groups.map(group=><span key={group}><i style={{background:forceColor(group)}}/>{group}</span>)}<p>Seleccioná una provincia en el mapa o en el desplegable para ver los votos.</p><div className="map-selected-winner"><small>{selected}</small><strong>{selectedWinner?.name||"Sin desglose cargado"}</strong>{selectedWinner&&<span>{selectedWinner.status==="simulated"?fmt(selectedWinner.pct||0)+"% proyectado":fmt(selectedWinner.votes)+" votos de la fuerza ganadora"}</span>}</div></div>
+  </div>;
+}
+function HistoricalResultsNationalOverview() {
+  const [year,setYear]=useState<"2025"|"2023">("2025");
+  const [stage,setStage]=useState<"runoff"|"firstRound"|"paso">("runoff");
+  const [selected,setSelected]=useState("Buenos Aires");
+  const [mapDistrict,setMapDistrict]=useState("Buenos Aires");
+  const [chamber,setChamber]=useState<"deputies"|"senate">("deputies");
   const validated=legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-validated").length;
   const review=legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-review-required").length;
   const pending=legislative2025Districts.filter(d=>d.actaStatus==="published-pending-transcription").length;
+  const presidentialRows=stage==="runoff"?presidentialRunoff2023.votes.map(v=>[v.name,fmt(v.votes),fmt(v.affirmativePct)+"%"]):stage==="firstRound"?presidential2023.votes.map(v=>[v.name,fmt(v.votes),fmt(v.affirmativePct)+"%"]):paso2023National.forces.map(v=>[v.name,fmt(v.votes),fmt(v.pct)+"%"]);
+  const presidentialTotals=stage==="runoff"?presidentialRunoff2023.totals:stage==="firstRound"?presidential2023.totals:paso2023National;
+  const selected2023=presidentialDistrictResults2023.find(d=>d.jurisdiction===selected);
+  const selectedPresVotesRaw=selected2023?(stage==="runoff"?[{name:"La Libertad Avanza — Javier Milei / Victoria Villarruel",votes:selected2023.runoff.milei},{name:"Unión por la Patria — Sergio Massa / Agustín Rossi",votes:selected2023.runoff.massa}]:[{name:"Unión por la Patria — Sergio Massa / Agustín Rossi",votes:selected2023.firstRound.massa},{name:"La Libertad Avanza — Javier Milei / Victoria Villarruel",votes:selected2023.firstRound.milei},{name:"Juntos por el Cambio — Patricia Bullrich / Luis Petri",votes:selected2023.firstRound.bullrich},{name:"Hacemos por Nuestro País — Juan Schiaretti / Florencio Randazzo",votes:selected2023.firstRound.schiaretti},{name:"Frente de Izquierda — Myriam Bregman / Nicolás del Caño",votes:selected2023.firstRound.bregman}].sort((a,b)=>b.votes-a.votes)):[];
+  const selectedPresTotal=selectedPresVotesRaw.reduce((sum,item)=>sum+item.votes,0);
+  const selectedPresVotes=selectedPresVotesRaw.map(item=>({...item,pct:selectedPresTotal?item.votes/selectedPresTotal*100:0}));
+  const congressTotals=chamber==="deputies"?legislative2023National:legislative2023National.senate;
+  const congressRows=chamber==="deputies"?legislative2023National.forces.map(force=>[force.name,fmt(force.votes),fmt(force.pct)+"%",String(force.deputies)]):legislative2023National.senateForces.map(force=>[force.name,fmt(force.votes),fmt(force.pct)+"%",String(force.seats)]);
   return <>
-    <section className="methodology-hero results-national-hero"><span className="section-index">RESULTADOS · VISTA NACIONAL</span><h2>Primero, qué pasó en todo el país.</h2><p>Consultá cada elección por separado. Después podés bajar al detalle por distrito y, al final, abrir las actas definitivas.</p></section>
-    <div className="two-column results-national-grid">
-      <Panel title="Presidencial 2023" tag="RESULTADO NACIONAL">
-        <div className="metric-grid"><Metric value={fmt(presidential2023.participation)+"%"} label="Participación"/><Metric value={fmt(presidential2023.totals.affirmative)} label="Votos afirmativos"/></div>
-        {topPresidential.map((item,index)=><div className="national-result-row" key={item.name}><span>{index+1}</span><b>{item.name}</b><strong>{fmt(item.affirmativePct)}%</strong><small>{fmt(item.votes)} votos</small></div>)}
-        <button className="text-action" onClick={()=>document.getElementById("resultados-presidenciales-2023")?.scrollIntoView({behavior:"smooth",block:"start"})}>Ver resultado completo y actas ↓</button>
+    <section className="methodology-hero results-national-hero"><span className="section-index">RESULTADOS HISTÓRICOS · 2023 / 2025</span><h2>Resultados primero. Actas y metodología después.</h2><p>Elegí el año, mirá el resultado nacional y bajá al distrito que te interesa. Cada conjunto informa si proviene de actas definitivas o de una síntesis secundaria.</p></section>
+    <div className="results-year-switch" role="group" aria-label="Elegir año de resultados"><button type="button" className={year==="2025"?"active":""} onClick={()=>setYear("2025")}>2025 · Legislativas</button><button type="button" className={year==="2023"?"active":""} onClick={()=>setYear("2023")}>2023 · Presidenciales y Congreso</button></div>
+    {year==="2025"?<>
+      <div className="results-year-heading"><div><span className="section-index">ELECCIONES GENERALES · 26 OCTUBRE 2025</span><h2>Resultados legislativos nacionales</h2><p>Elegí una cámara para ver votos, porcentajes y bancas.</p></div><span className="source-status secondary">Síntesis secundaria para el total nacional</span></div>
+      <div className="results-stage-switch chamber-switch"><button className={chamber==="deputies"?"active":""} onClick={()=>{setChamber("deputies");setMapDistrict("Buenos Aires");}}>Diputados</button><button className={chamber==="senate"?"active":""} onClick={()=>{setChamber("senate");setMapDistrict("Chaco");}}>Senado</button></div>
+      {chamber==="deputies"?<Panel title="Diputados nacionales · total por fuerza" tag="127 BANCAS RENOVADAS">
+        <div className="metric-grid"><Metric value="127" label="Bancas en renovación"/><Metric value={fmt(legislative2025NationalDeputies.affirmative)} label="Votos afirmativos nacionales"/><Metric value="24" label="Distritos electorales"/><Metric value={String(validated)} label="Actas transcritas y validadas"/></div>
+        <div className="national-force-table">{legislative2025NationalDeputies.forces.map((force,index)=><div className="national-force-row" key={force.name}><span>{index+1}</span><b>{force.name}</b><strong>{fmt(force.votes)}</strong><em>{fmt(force.pct)}%</em><small>{force.seats} bancas</small></div>)}</div>
+        <div className="results-footnote">“Otras fuerzas” agrupa por diferencia las listas que no aparecen individualizadas en las cuatro alianzas principales. La síntesis agrupa listas vinculadas a alianzas según Wikipedia y no reemplaza una sumatoria oficial de las 24 actas.</div>
+        <a className="source-link" href={legislative2025NationalDeputies.sourceUrl} target="_blank" rel="noreferrer">Ver síntesis secundaria y referencias ↗</a>
+      </Panel>:<Panel title="Senadores nacionales · total por fuerza" tag="24 BANCAS RENOVADAS">
+        <div className="metric-grid"><Metric value="24" label="Bancas en renovación"/><Metric value={fmt(legislative2025NationalSenate.affirmative)} label="Votos afirmativos nacionales"/><Metric value="8" label="Distritos electorales"/><Metric value="13" label="Bancas de La Libertad Avanza"/></div>
+        <div className="national-force-table">{legislative2025NationalSenate.forces.map((force,index)=><div className="national-force-row" key={force.name}><span>{index+1}</span><b>{force.name}</b><strong>{fmt(force.votes)}</strong><em>{fmt(force.pct)}%</em><small>{force.seats} bancas</small></div>)}</div>
+        <div className="results-footnote">La fuente agrupa listas por alianza. “Otras fuerzas” reúne por diferencia las listas restantes. Los porcentajes se muestran tal como aparecen en la síntesis consultada; los distritos y las actas de origen se detallan más abajo.</div>
+        <a className="source-link" href={legislative2025NationalSenate.sourceUrl} target="_blank" rel="noreferrer">Ver síntesis secundaria y referencias ↗</a>
+      </Panel>}
+      <Panel title="Mapa nacional de ganadores" tag={chamber==="deputies"?"DIPUTADOS · 2025":"SENADO · 2025"}><p className="body-copy">Cada provincia se colorea según la fuerza más votada en la cámara seleccionada. En Senado, solo se colorean los ocho distritos que eligieron senadores en 2025.</p><ArgentinaResultsMap year="2025" stage="firstRound" category={chamber==="deputies"?"Diputados nacionales":"Senadores nacionales"} selected={mapDistrict} setSelected={setMapDistrict}/><div className="map-select-row"><label className="field-label" htmlFor="map-2025-select">Consultar distrito</label><select id="map-2025-select" className="text-input" value={mapDistrict} onChange={event=>setMapDistrict(event.target.value)}>{jurisdictions.map(j=><option key={j.name}>{j.name}</option>)}</select><button className="outline-button" onClick={()=>document.getElementById("explorador-2025")?.scrollIntoView({behavior:"smooth",block:"start"})}>Ver resultados →</button></div></Panel>
+      <div id="explorador-2025"><LegislativeResultsExplorer key={chamber} initialCategory={chamber==="deputies"?"Diputados nacionales":"Senadores nacionales"} selected={mapDistrict} setSelected={setMapDistrict}/></div>
+      <Panel title="Distritos y bancas renovadas" tag={chamber==="deputies"?"127 DIPUTADOS":"24 SENADORES"}><DataTable heads={["Distrito","Bancas renovadas","Estado del acta"]} rows={legislative2025Districts.filter(d=>chamber==="deputies"?d.deputies>0:d.senators>0).map(d=>[d.jurisdiction,String(chamber==="deputies"?d.deputies:d.senators),d.actaStatus==="transcribed-primary-source-validated"?"Validada":d.actaStatus==="transcribed-primary-source-review-required"?"En revisión":"Pendiente"])}/><a className="source-link" href="https://www.electoral.gov.ar/nuevo/paginas/btn/actas2025.php" target="_blank" rel="noreferrer">Consultar las actas definitivas 2025 de la CNE ↗</a></Panel>
+    </>:<>
+      <div className="results-year-heading"><div><span className="section-index">ELECCIONES NACIONALES · 2023</span><h2>Presidenciales: del balotaje hacia atrás</h2><p>Primero la segunda vuelta, después la primera vuelta y las PASO.</p></div><span className="source-status official">Presidenciales · escrutinio definitivo nacional</span></div>
+      <div className="results-stage-switch" role="group" aria-label="Etapa presidencial 2023"><button className={stage==="runoff"?"active":""} onClick={()=>setStage("runoff")}>Balotaje</button><button className={stage==="firstRound"?"active":""} onClick={()=>setStage("firstRound")}>Primera vuelta</button><button className={stage==="paso"?"active":""} onClick={()=>setStage("paso")}>PASO</button></div>
+      <Panel title={stage==="runoff"?"Balotaje · 19 de noviembre de 2023":stage==="firstRound"?"Primera vuelta · 22 de octubre de 2023":"PASO · 13 de agosto de 2023"} tag={stage==="paso"?"SÍNTESIS SECUNDARIA":"ESCRUTINIO DEFINITIVO NACIONAL"}>
+        <div className="metric-grid"><Metric value={fmt(stage==="runoff"?presidentialRunoff2023.participation:stage==="firstRound"?presidential2023.participation:paso2023National.participation)+"%"} label="Participación"/><Metric value={fmt(presidentialTotals.emitted)} label="Votos emitidos"/><Metric value={fmt(presidentialTotals.affirmative)} label="Votos afirmativos"/><Metric value={fmt(presidentialTotals.blank)} label="Votos en blanco"/></div><DataTable heads={["Fuerza / fórmula","Votos",stage==="paso"?"% de votos válidos":"% de votos afirmativos"]} rows={presidentialRows}/><p className="results-footnote">{stage==="paso"?"Síntesis secundaria: solo se muestran los totales nacionales recuperados de la fuente consultada.":stage==="runoff"?presidentialRunoff2023.note:presidential2023.note}</p><a className="source-link" href={stage==="runoff"?"https://www.electoral.gob.ar/nuevo/paginas/btn/actas_esc_segvta2023.php":"https://www.electoral.gob.ar/nuevo/paginas/btn/actas_esc_generales2023.php"} target="_blank" rel="noreferrer">Consultar actas definitivas de la CNE ↗</a>{stage==="paso"&&<a className="source-link" href={paso2023National.sourceUrl} target="_blank" rel="noreferrer">Consultar síntesis secundaria de PASO ↗</a>}
       </Panel>
-      <Panel title="Legislativas 2025" tag="COBERTURA NACIONAL">
-        <div className="metric-grid"><Metric value="24/24" label="Actas distritales publicadas"/><Metric value={String(validated)} label="Distritos validados"/></div>
-        <div className="coverage-summary results-coverage"><div><strong>{validated}</strong><span>Validados</span></div><div><strong>{review}</strong><span>En revisión</span></div><div><strong>{pending}</strong><span>Transcripción pendiente</span></div></div>
-        <p className="method-note">No se publica un total nacional de votos porque la transcripción y conciliación de todos los distritos aún no está completa.</p>
-        <button className="text-action" onClick={()=>document.getElementById("resultados-legislativos-2025")?.scrollIntoView({behavior:"smooth",block:"start"})}>Ver detalle por distrito ↓</button>
-      </Panel>
-    </div>
+      {stage!=="paso"?<Panel title="Mapa de resultados por provincia" tag={stage==="runoff"?"BALOTAJE 2023":"PRIMERA VUELTA 2023"}><p className="body-copy">El mapa muestra qué fórmula fue la más votada en cada provincia. Seleccioná un distrito para ver los votos de todas las fórmulas principales.</p><ArgentinaResultsMap year="2023" stage={stage} selected={selected} setSelected={setSelected}/><div className="map-select-row"><label className="field-label" htmlFor="map-2023-select">Distrito</label><select id="map-2023-select" className="text-input" value={selected} onChange={event=>setSelected(event.target.value)}>{jurisdictions.map(j=><option key={j.name} value={j.name}>{j.name}</option>)}</select></div>{selected2023&&<><div className="district-detail-head"><h3>{selected}</h3><span className="status-chip">Datos distritales · síntesis secundaria</span></div><div className="metric-grid"><Metric value={fmt(stage==="runoff"?selected2023.runoff.emitted:selected2023.firstRound.emitted)} label="Votos emitidos"/><Metric value={fmt(stage==="runoff"?selected2023.runoff.participation:selected2023.firstRound.participation)+"%"} label="Participación"/></div><DataTable heads={["Fórmula / fuerza","Votos","% afirmativos"]} rows={selectedPresVotes.map(v=>[v.name,fmt(v.votes),fmt(v.pct)+"%"])}/></>}<p className="results-footnote">Valores provinciales transcritos de una síntesis secundaria y pendientes de cotejo con las actas CNE.</p><a className="source-link" href="https://es.wikipedia.org/wiki/Elecciones_presidenciales_de_Argentina_de_2023" target="_blank" rel="noreferrer">Fuente secundaria: resultados presidenciales 2023 por distrito ↗</a></Panel>:null}
+      <Panel title="Congreso nacional · legislativas 2023" tag="DIPUTADOS Y SENADO"><div className="metric-grid"><Metric value={chamber==="deputies"?"130":"24"} label={chamber==="deputies"?"Bancas de Diputados renovadas":"Bancas de Senado renovadas"}/><Metric value={fmt(congressTotals.emitted)} label="Votos emitidos"/><Metric value={fmt(congressTotals.affirmative)} label="Votos afirmativos"/><Metric value={fmt(congressTotals.participation)+"%"} label="Participación"/></div><div className="results-stage-switch chamber-switch"><button className={chamber==="deputies"?"active":""} onClick={()=>setChamber("deputies")}>Diputados</button><button className={chamber==="senate"?"active":""} onClick={()=>setChamber("senate")}>Senado</button></div><DataTable heads={["Fuerza","Votos","%","Bancas obtenidas"]} rows={congressRows}/><p className="results-footnote">Resumen nacional secundario de Wikipedia. Diputados y Senado tienen totales de votos y porcentajes distintos: el Senado solo se eligió en ocho distritos. Las actas definitivas por distrito están publicadas por la CNE; la transcripción distrital de legislativas 2023 todavía no está incorporada en esta plataforma.</p><a className="source-link" href={legislative2023National.sourceUrl} target="_blank" rel="noreferrer">Ver síntesis secundaria de legislativas 2023 ↗</a><a className="source-link" href="https://www.electoral.gob.ar/nuevo/paginas/btn/actas_esc_generales2023.php" target="_blank" rel="noreferrer">Consultar actas definitivas de 2023 por distrito ↗</a></Panel>
+    </>}
   </>;
 }
+
+
 function HistoricalComparisonModule({setActive}:{setActive:(s:string)=>void}) {
   const [scenarios,setScenarios]=useState<SavedScenario[]>([]);
   const [selectedId,setSelectedId]=useState("");
-  useEffect(()=>{
-    try{const parsed=JSON.parse(localStorage.getItem("a27-scenarios-2027")||"[]");if(Array.isArray(parsed)){setScenarios(parsed);if(parsed[0]?.id)setSelectedId(parsed[0].id);}}
-    catch{setScenarios([]);}
-  },[]);
+  useEffect(()=>{try{const parsed=JSON.parse(localStorage.getItem("a27-scenarios-2027")||"[]");if(Array.isArray(parsed)){setScenarios(parsed);if(parsed[0]?.id)setSelectedId(parsed[0].id);}}catch{setScenarios([]);}},[]);
   const selected=scenarios.find(item=>item.id===selectedId);
   const isPresidential=selected?.category==="Presidente y vicepresidente";
   const historicDistrict=selected&&!isPresidential?legislative2025DistrictResults.find(d=>d.jurisdiction===selected.jurisdiction):undefined;
@@ -451,242 +661,120 @@ function HistoricalComparisonModule({setActive}:{setActive:(s:string)=>void}) {
   const historicalVotes=isPresidential?presidential2023.votes.map(v=>({name:v.name,votes:v.votes,pct:v.affirmativePct})):historicCategory?historicCategory.partyVotes.map(p=>({name:p.name,votes:p.votes,pct:historicCategory.affirmative?p.votes/historicCategory.affirmative*100:0})):[];
   const scenarioRows=selected?.forces||[];
   const historyByName=new Map(historicalVotes.map(v=>[v.name,v]));
-  const scenarioNames=new Set(scenarioRows.map(f=>f.name));
-  const rows=Array.from(new Set([...historicalVotes.map(v=>v.name),...scenarioRows.map(f=>f.name)])).map(name=>{
-    const old=historyByName.get(name);const current=scenarioRows.find(f=>f.name===name);
-    return [name,old?fmt(old.pct)+"%":"—",current?fmt(current.pct)+"%":"—",old&&current?((current.pct-old.pct)>=0?"+":"")+fmt(current.pct-old.pct)+" pp":"No comparable exact label"];
-  });
-  const validated=legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-validated").length;
+  const rows=Array.from(new Set([...historicalVotes.map(v=>v.name),...scenarioRows.map(f=>f.name)])).map(name=>{const old=historyByName.get(name);const current=scenarioRows.find(f=>f.name===name);return [name,old?fmt(old.votes)+" votos · "+fmt(old.pct)+"%":"—",current?fmt(current.pct)+"%":"—",old&&current?((current.pct-old.pct)>=0?"+":"")+fmt(current.pct-old.pct)+" puntos":"Sin equivalencia exacta"];});
+  const validReference=isPresidential||historicCategory&&historicDistrict?.status==="transcribed-primary-source-validated";
   return <>
-    <section className="methodology-hero"><span className="section-index">COMPARADOR · 2023 / 2025 / 2027</span><h2>Medí tu escenario contra una referencia real.</h2><p>El comparador toma escenarios guardados en este dispositivo y busca antecedentes de la misma categoría y jurisdicción. Las diferencias solo se calculan cuando el nombre de la agrupación coincide exactamente.</p></section>
-    <Panel title="Elegí un escenario guardado" tag="ALMACENAMIENTO LOCAL"><div className="comparison-picker"><div><label className="field-label" htmlFor="saved-scenario">Escenario 2027</label><select id="saved-scenario" className="text-input" value={selectedId} onChange={e=>setSelectedId(e.target.value)}><option value="">Seleccionar escenario…</option>{scenarios.map(item=><option key={item.id} value={item.id}>{item.name} · {item.category} · {item.jurisdiction}</option>)}</select></div><button className="outline-button" onClick={()=>setActive("Simulador 2027")}>Crear escenario →</button></div>
-      {scenarios.length===0&&<div className="news-empty-state"><b>Todavía no hay escenarios guardados en este dispositivo.</b><p>Creá uno en el simulador y guardalo. Después vas a poder compararlo con la base histórica que corresponda.</p><button className="primary-button" onClick={()=>setActive("Simulador 2027")}>Abrir simulador 2027 →</button></div>}
-      {selected&&<><div className="metric-grid"><Metric value={selected.jurisdiction} label="Jurisdicción"/><Metric value={selected.category} label="Categoría"/><Metric value={fmt(selected.affirmativeVotes)} label="Votos afirmativos supuestos"/><Metric value={selected.forces.length.toString()} label="Fuerzas cargadas"/></div>
-      {isPresidential?<><div className="sim-info">Referencia: elección presidencial nacional de primera vuelta 2023, escrutinio definitivo. No se compara con el balotaje ni con elecciones legislativas.</div><DataTable heads={["Agrupación / fórmula","2023 · % afirmativos","Escenario 2027 · %","Diferencia"]} rows={rows}/><a className="source-link" href={presidential2023.sourceUrl} target="_blank" rel="noreferrer">Fuente oficial CNE · 2023 ↗</a></>:historicCategory&&historicDistrict?.status==="transcribed-primary-source-validated"?<><div className="sim-info">Referencia: acta definitiva 2025 de {selected.jurisdiction}, categoría {selected.category}. Los porcentajes se calculan sobre votos afirmativos del acta conciliada.</div><DataTable heads={["Agrupación","2025 · % afirmativos","Escenario 2027 · %","Diferencia"]} rows={rows}/><a className="source-link" href={historicDistrict.sourceUrl} target="_blank" rel="noreferrer">Abrir acta oficial 2025 ↗</a></>:<div className="sim-warning"><b>No hay una referencia histórica conciliada para esta combinación.</b><p>{selected.category==="Senadores nacionales"?"Los distritos que renuevan Senado en 2027 no son los mismos que lo renovaron en 2025. No se carga automáticamente una base de otra jurisdicción ni se inventa una comparación.":"El resultado de 2025 de este distrito está pendiente de transcripción o revisión; no se usa como referencia cuantitativa hasta conciliarlo con el acta."}</p></div>}
-      <p className="method-note">Las diferencias en puntos porcentuales solo aparecen para etiquetas de agrupación idénticas. Una alianza puede cambiar de nombre o composición entre elecciones: en ese caso se muestran ambas etiquetas sin atribuir continuidad política automática.</p>
-      </>}
+    <section className="methodology-hero"><span className="section-index">COMPARADOR · 2023 / 2025 / 2027</span><h2>Una comparación clara, sin mezclar elecciones distintas.</h2><p>Elegí una simulación guardada. La plataforma busca el antecedente de la misma categoría y distrito; solo calcula diferencias cuando la agrupación coincide exactamente.</p></section>
+    <Panel title="1. Elegí tu escenario 2027" tag="GUARDADO EN ESTE DISPOSITIVO">
+      <div className="comparison-picker"><div><label className="field-label" htmlFor="saved-scenario">Escenario</label><select id="saved-scenario" className="text-input" value={selectedId} onChange={event=>setSelectedId(event.target.value)}><option value="">Seleccionar escenario…</option>{scenarios.map(item=><option key={item.id} value={item.id}>{item.name} · {item.category} · {item.jurisdiction}</option>)}</select></div><button className="outline-button" onClick={()=>setActive("Simulador 2027")}>Crear escenario →</button></div>
+      {scenarios.length===0&&<div className="news-empty-state"><b>Todavía no hay escenarios guardados.</b><p>Primero creá y guardá una simulación. Después vas a poder compararla con el antecedente que corresponda.</p><button className="primary-button" onClick={()=>setActive("Simulador 2027")}>Abrir simulador →</button></div>}
     </Panel>
-    <Panel title="Referencia presidencial nacional · 2023" tag="ESCRUTINIO DEFINITIVO"><div className="metric-grid"><Metric value={presidential2023.participation.toLocaleString("es-AR")+"%"} label="Participación"/><Metric value={presidential2023.totals.affirmative.toLocaleString("es-AR")} label="Votos afirmativos"/><Metric value={String(validated)} label="Distritos 2025 conciliados"/></div><DataTable heads={["Agrupación","Votos","% afirmativos"]} rows={presidential2023.votes.map(v=>[v.name,fmt(v.votes),fmt(v.affirmativePct)+"%"])}/><a className="source-link" href={presidential2023.sourceUrl} target="_blank" rel="noreferrer">Consultar escrutinio definitivo ↗</a></Panel>
-    <Panel title="Qué falta para ampliar las comparaciones" tag="COBERTURA HISTÓRICA"><div className="validation-rules"><div><b>2023 por distrito y categoría</b><p>Incorporar transcripciones oficiales de Diputados y Senado por cada distrito para permitir comparaciones legislativas equivalentes.</p></div><div><b>2025 en revisión</b><p>Conciliar las actas de los distritos marcados en revisión antes de habilitar comparaciones cuantitativas automáticas.</p></div><div><b>Alianzas y continuidad</b><p>Agregar una tabla documentada de equivalencias entre fuerzas solo cuando existan fundamentos para vincularlas; no inferirlas por similitud de nombres.</p></div></div></Panel>
+    {selected&&<>
+      <Panel title="2. Referencia histórica correspondiente" tag={isPresidential?"PRESIDENCIAL 2023":"LEGISLATIVAS 2025"}>
+        <div className="metric-grid"><Metric value={selected.jurisdiction} label="Distrito del escenario"/><Metric value={selected.category} label="Categoría"/><Metric value={fmt(selected.affirmativeVotes)} label="Votos afirmativos supuestos"/><Metric value={String(selected.forces.length)} label="Fuerzas simuladas"/></div>
+        {isPresidential?<p className="sim-info">La referencia presidencial disponible es la primera vuelta nacional de 2023. No se usa el balotaje ni se mezcla con resultados legislativos.</p>:historicCategory&&historicDistrict?.status==="transcribed-primary-source-validated"?<p className="sim-info">Referencia: acta definitiva 2025 de {selected.jurisdiction}, categoría {selected.category}. Los porcentajes se calculan sobre votos afirmativos.</p>:<div className="sim-warning"><b>No hay una referencia histórica conciliada para esta combinación.</b><p>{selected.category==="Senadores nacionales"?"El distrito puede no haber elegido senadores en 2025. No se sustituye por resultados de otra categoría o provincia.":"El acta de 2025 está pendiente de transcripción o revisión; no se usa como referencia cuantitativa hasta conciliarla."}</p></div>}
+        {validReference&&<a className="source-link" href={isPresidential?presidential2023.sourceUrl:historicDistrict?.sourceUrl} target="_blank" rel="noreferrer">Abrir fuente de referencia ↗</a>}
+      </Panel>
+      {validReference&&<Panel title="3. Diferencia entre el resultado histórico y tu escenario" tag="PUNTOS PORCENTUALES">
+        <div className="comparison-legend"><span><i className="comparison-dot historical"/> Resultado histórico</span><span><i className="comparison-dot simulated"/> Tu escenario 2027</span></div>
+        <div className="comparison-result-table"><DataTable heads={["Fuerza","Antecedente","Escenario 2027","Variación"]} rows={rows}/></div>
+        <p className="results-footnote">La variación se calcula como escenario menos antecedente, en puntos porcentuales. Si una alianza cambió de nombre o composición, se muestra sin equivalencia automática; no se presume continuidad política por similitud de nombres.</p>
+      </Panel>}
+    </>}
+    <Panel title="Qué significa cada comparación" tag="REGLAS">
+      <div className="validation-rules"><div><b>Presidencial</b><p>Se compara con la primera vuelta presidencial 2023, no con las legislativas 2025.</p></div><div><b>Diputados y Senado</b><p>Se compara con la misma categoría y el mismo distrito cuando hay un acta 2025 transcripta y conciliada.</p></div><div><b>Fuerzas y alianzas</b><p>Solo se calcula la variación si el nombre de la agrupación coincide exactamente. Las equivalencias políticas requieren una tabla documentada.</p></div></div>
+    </Panel>
   </>;
 }
 
+
+
+
 function ElectionNewsModule() {
-  const topics=[
-    {name:"Elecciones nacionales 2027",description:"Novedades sobre la elección presidencial, Diputados, Senado y convocatoria nacional.",query:"elecciones nacionales Argentina 2027"},
-    {name:"Calendario provincial",description:"Fechas, decretos, desdoblamientos y cronogramas de las provincias.",query:"calendario elecciones provinciales Argentina 2027"},
-    {name:"Reforma y reglas electorales",description:"PASO, boleta, financiamiento, normativa y decisiones judiciales.",query:"reforma electoral Argentina PASO 2027"},
-    {name:"Encuestas y opinión pública",description:"Estudios de intención de voto y escenarios de opinión publicados por consultoras.",query:"encuestas presidenciales Argentina 2027"}
-  ];
   return <>
-    <section className="methodology-hero"><span className="section-index">ACTUALIDAD · CICLO 2027</span><h2>Las novedades que pueden cambiar el calendario.</h2><p>Un centro de seguimiento de noticias electorales. Abrí búsquedas actualizadas por tema y verificá cada información importante en la publicación original y en las fuentes institucionales.</p></section>
-    <Panel title="Noticias por tema" tag="BÚSQUEDAS ACTUALIZADAS"><div className="news-topic-grid">{topics.map(topic=><article className="news-topic-card" key={topic.name}><span>SEGUIMIENTO 2027</span><h4>{topic.name}</h4><p>{topic.description}</p><a href={"https://news.google.com/search?q="+encodeURIComponent(topic.query)+"&hl=es-419&gl=AR&ceid=AR:es-419"} target="_blank" rel="noreferrer">Ver noticias recientes ↗</a></article>)}</div><p className="method-note">Las búsquedas se abren en Google News. Los titulares, la fecha, la relevancia y la orientación editorial pertenecen a los medios que publican cada nota; no son información oficial ni están validados automáticamente por esta plataforma.</p></Panel>
-    <Panel title="Fuentes institucionales" tag="VERIFICACIÓN PRIMARIA"><div className="method-source-list">
-      <article><div><h4>Cámara Nacional Electoral</h4><p>Convocatorias, cronogramas, padrones y documentación electoral.</p></div><a href="https://www.electoral.gov.ar/" target="_blank" rel="noreferrer">Abrir sitio ↗</a></article>
-      <article><div><h4>Dirección Nacional Electoral</h4><p>Información institucional, normativa y resultados electorales.</p></div><a href="https://www.argentina.gob.ar/interior/dine" target="_blank" rel="noreferrer">Abrir sitio ↗</a></article>
-      <article><div><h4>Boletín Oficial</h4><p>Decretos, resoluciones y normativa nacional.</p></div><a href="https://www.boletinoficial.gob.ar/" target="_blank" rel="noreferrer">Abrir sitio ↗</a></article>
-      <article><div><h4>Portal oficial de noticias del Gobierno nacional</h4><p>Comunicados y anuncios institucionales, a contrastar con la norma correspondiente.</p></div><a href="https://www.argentina.gob.ar/noticias" target="_blank" rel="noreferrer">Abrir sitio ↗</a></article>
-    </div></Panel>
+    <section className="methodology-hero"><span className="section-index">ACTUALIDAD · SEGUIMIENTO</span><h2>Noticias y panorama electoral.</h2><p>El espacio de actualidad se mantiene separado de los resultados oficiales y de las simulaciones. Las novedades se incorporarán con su fuente y fecha de publicación.</p></section>
+    <Panel title="Fuentes para seguir el ciclo electoral" tag="LECTURA Y VERIFICACIÓN">
+      <div className="source-row"><div><b>Cámara Nacional Electoral</b><small>Convocatorias, escrutinios, normativa y comunicados institucionales.</small></div><a href="https://www.electoral.gov.ar/" target="_blank" rel="noreferrer">Abrir sitio ↗</a></div>
+      <div className="source-row"><div><b>Ministerio del Interior</b><small>Información institucional sobre elecciones y calendario nacional.</small></div><a href="https://www.argentina.gob.ar/interior" target="_blank" rel="noreferrer">Abrir sitio ↗</a></div>
+      <div className="source-row"><div><b>Google News · Elecciones Argentina 2027</b><small>Búsqueda externa de cobertura periodística; todavía no está integrada como feed dentro de la plataforma.</small></div><a href="https://news.google.com/search?q=elecciones%20Argentina%202027&hl=es-419&gl=AR&ceid=AR%3Aes-419" target="_blank" rel="noreferrer">Ver noticias ↗</a></div>
+    </Panel>
+    <Panel title="Cómo se incorporarán las noticias" tag="CRITERIO EDITORIAL"><p className="body-copy">La integración automática con Google News queda para una etapa posterior. Cuando se incorpore, cada noticia deberá mostrar medio, fecha, título y enlace original; no se mezclarán titulares periodísticos con resultados oficiales ni se publicarán notas sin fuente verificable.</p></Panel>
   </>;
 }
 
 function SourcesMethodologyModule() {
-  const primary=officialSources.filter(s=>s.status.toLowerCase().includes("primaria"));
-  const other=officialSources.filter(s=>!s.status.toLowerCase().includes("primaria"));
+  const validated=legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-validated").length;
+  const review=legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-review-required").length;
+  const pending=legislative2025Districts.filter(d=>d.actaStatus==="published-pending-transcription").length;
   return <>
-    <section className="methodology-hero">
-      <span className="section-index">TRANSPARENCIA Y TRAZABILIDAD</span>
-      <h2>Cada dato tiene que poder rastrearse.</h2>
-      <p>Consultá de dónde sale la información, qué alcance tiene cada fuente y cómo se tratan las diferencias entre documentos y transcripciones.</p>
-    </section>
-    <div className="methodology-principles">
-      <article><span>01</span><b>Fuente identificada</b><p>Institución, documento, fecha y alcance disponibles junto a cada conjunto de datos.</p></article>
-      <article><span>02</span><b>Estado explícito</b><p>Los datos conciliados, en revisión y pendientes no se presentan como equivalentes.</p></article>
-      <article><span>03</span><b>Sin correcciones ocultas</b><p>Las discrepancias se conservan documentadas; los valores desconocidos no se reemplazan por cero.</p></article>
-    </div>
-    <Panel title="Fuentes primarias" tag={String(primary.length)+" DOCUMENTOS"}>
-      <div className="method-source-list">{primary.map(source=><article key={source.id}>
-        <div><span className="source-status primary">{source.status}</span><h4>{source.name}</h4><p>{source.institution} · {source.scope}</p></div>
-        <a href={source.url} target="_blank" rel="noreferrer">Abrir fuente ↗</a>
-      </article>)}</div>
-    </Panel>
-    <Panel title="Fuentes oficiales complementarias" tag={String(other.length)+" REFERENCIAS"}>
-      <div className="method-source-list">{other.map(source=><article key={source.id}>
-        <div><span className="source-status secondary">{source.status}</span><h4>{source.name}</h4><p>{source.institution} · {source.scope}</p></div>
-        <a href={source.url} target="_blank" rel="noreferrer">Abrir fuente ↗</a>
-      </article>)}</div>
-    </Panel>
-    <Panel title="Cómo se validan los resultados" tag="CRITERIOS DE CONTROL">
-      <div className="validation-rules">
-        <div><b>Votos afirmativos</b><p>Se contrasta la suma de votos por agrupación con el total afirmativo informado. Si no coincide, se registra la diferencia y se mantiene el estado de revisión.</p></div>
-        <div><b>Votos emitidos</b><p>Se controla la consistencia entre afirmativos, blancos y nulos y el total de votos emitidos, respetando las categorías y notas del acta.</p></div>
-        <div><b>Datos faltantes</b><p>Un valor no informado se representa como “s/d” en la interfaz y como dato nulo en el dataset. Nunca se interpreta como cero.</p></div>
-        <div><b>Fuentes secundarias</b><p>Las cifras recuperadas de publicaciones o consultas auxiliares se muestran separadas hasta cotejarlas con el acta definitiva.</p></div>
-      </div>
-      <p className="method-note">La consulta estadística del padrón sirve como referencia auxiliar. El acta suscripta por la Junta Electoral Nacional es el documento legal definitivo del escrutinio.</p>
-    </Panel>
-    <Panel title="Cobertura de actas legislativas 2025" tag="24 DISTRITOS">
-      <div className="metric-grid">
-        <Metric value={String(legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-validated").length)} label="Conciliadas"/>
-        <Metric value={String(legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-review-required").length)} label="En revisión"/>
-        <Metric value={String(legislative2025Districts.filter(d=>d.actaStatus==="published-pending-transcription").length)} label="Pendientes"/>
-        <Metric value={String(legislative2025Districts.length)} label="Actas publicadas"/>
-      </div>
-      <p className="method-note">{legislative2025DataStatus.note}</p>
-      <a className="source-link" href={legislative2025DataStatus.sourceUrl} target="_blank" rel="noreferrer">Consultar repositorio de actas de la CNE ↗</a>
-    </Panel>
+    <section className="methodology-hero"><span className="section-index">TRANSPARENCIA · FUENTES</span><h2>De dónde sale cada dato y cómo se calcula.</h2><p>Los resultados oficiales, las transcripciones en revisión y las síntesis secundarias se identifican por separado. Una simulación nunca se presenta como un resultado real.</p></section>
+    <Panel title="Estado de la transcripción 2025" tag="ACTAS DE LA CNE"><div className="coverage-summary"><div><strong>{validated}</strong><span>Validados</span></div><div><strong>{review}</strong><span>En revisión</span></div><div><strong>{pending}</strong><span>Pendientes</span></div></div><p className="body-copy">Las 24 actas distritales están publicadas. La transcripción de resultados se mantiene separada de las cifras secundarias no cotejadas.</p><a className="source-link" href="https://www.electoral.gov.ar/nuevo/paginas/btn/actas2025.php" target="_blank" rel="noreferrer">Actas definitivas 2025 · CNE ↗</a></Panel>
+    <Panel title="Fuentes oficiales nacionales" tag="DOCUMENTACIÓN PRIMARIA"><div className="source-row"><div><b>Elecciones generales 2023</b><small>Actas de escrutinio definitivo por distrito.</small></div><a href="https://www.electoral.gob.ar/nuevo/paginas/btn/actas_esc_generales2023.php" target="_blank" rel="noreferrer">Consultar ↗</a></div><div className="source-row"><div><b>Balotaje 2023</b><small>Actas de escrutinio definitivo de segunda vuelta.</small></div><a href="https://www.electoral.gob.ar/nuevo/paginas/btn/actas_esc_segvta2023.php" target="_blank" rel="noreferrer">Consultar ↗</a></div><div className="source-row"><div><b>Código Electoral Nacional</b><small>Reglas de convocatoria, reparto de bancas y umbrales.</small></div><a href="https://www.argentina.gob.ar/interior/observatorioelectoral/normativa-electoral/normativa-electoral-nacional/codigo-electoral" target="_blank" rel="noreferrer">Consultar ↗</a></div></Panel>
+    <Panel title="Fuentes secundarias" tag="USO CON ETIQUETA"><p className="body-copy">Cuando todavía no existe una transcripción estructurada en esta plataforma, se utiliza la síntesis de Wikipedia como referencia secundaria. Se enlaza la página original y no se la etiqueta como acta oficial.</p><div className="source-row"><div><b>Legislativas 2025</b><small>Totales nacionales agrupados por alianzas.</small></div><a href={legislative2025NationalDeputies.sourceUrl} target="_blank" rel="noreferrer">Consultar ↗</a></div><div className="source-row"><div><b>Presidenciales y legislativas 2023</b><small>Resultados nacionales y tablas distritales secundarias.</small></div><a href={legislative2023National.sourceUrl} target="_blank" rel="noreferrer">Consultar ↗</a></div></Panel>
+    <Panel title="Reglas de cálculo" tag="METODOLOGÍA"><div className="validation-rules"><div><b>Diputados</b><p>Sistema D’Hondt por distrito, con el umbral legal del 3% del padrón.</p></div><div><b>Senado</b><p>En cada distrito que renueva, dos bancas para la lista más votada y una para la segunda.</p></div><div><b>Presidencia</b><p>Primera vuelta con los umbrales constitucionales de 45%, o 40% con más de 10 puntos de diferencia.</p></div></div></Panel>
+    <Panel title="Cartografía" tag="ATRIBUCIÓN"><p className="body-copy">La geometría provincial del mapa está basada en los datos geográficos de amCharts. Se conserva la licencia y la atribución requerida por el proveedor.</p><a className="source-link" href="https://amcharts.com/svg-maps/argentina/" target="_blank" rel="noreferrer">Fuente cartográfica y atribución ↗</a></Panel>
   </>;
 }
 
 function PoliticalMapExplorer({setActive}:{setActive:(s:string)=>void}) {
-  const [selected,setSelected] = useState("Buenos Aires");
-  const [query,setQuery] = useState("");
-  const selectedName = selected==="CABA" ? "Ciudad Autónoma de Buenos Aires" : selected;
-  const item = jurisdictions.find(j=>j.name===selectedName);
-  const acta = legislative2025Districts.find(d=>d.jurisdiction===selectedName);
-  const result = legislative2025DistrictResults.find(d=>d.jurisdiction===selectedName);
-  const status = acta?.actaStatus;
-  const statusText = status==="transcribed-primary-source-validated"?"Resultados conciliados":status==="transcribed-primary-source-review-required"?"Resultados en revisión":"Acta publicada · transcripción pendiente";
-  const filtered = districtTiles.filter(d=>d.name.toLocaleLowerCase("es-AR").includes(query.toLocaleLowerCase("es-AR")));
-  return <Panel title="Mapa político federal" tag="24 JURISDICCIONES">
-    <div className="political-map-intro">
-      <div><h4>Explorá las provincias y la Ciudad Autónoma</h4><p>Seleccioná una jurisdicción para consultar su ficha y acceder a la documentación electoral disponible.</p></div>
-      <span className="political-count">24 <small>jurisdicciones</small></span>
-    </div>
-    <div className="political-map-layout">
-      <div className="political-map-side">
-        <div className="argentina-cartogram political-cartogram" role="group" aria-label="Cartograma esquemático de las jurisdicciones argentinas">
-          {districtTiles.map(tile=>{
-            const d=legislative2025Districts.find(x=>x.jurisdiction===tile.name||(tile.name==="CABA"&&x.jurisdiction==="Ciudad Autónoma de Buenos Aires"));
-            const selectedTile=selected===tile.name;
-            return <button type="button" key={tile.name} className={"district-tile "+(d?.actaStatus||"published-pending-transcription")+(selectedTile?" is-selected":"")} style={{gridColumn:tile.col,gridRow:tile.row}} aria-pressed={selectedTile} onClick={()=>setSelected(tile.name)}>{tile.short}</button>;
-          })}
-        </div>
-        <p className="cartogram-caption">Cartograma de ubicación aproximada; no representa límites provinciales a escala.</p>
-        <label className="field-label" htmlFor="political-map-search">Buscar jurisdicción</label>
-        <input id="political-map-search" className="text-input" placeholder="Escribí el nombre de una provincia…" value={query} onChange={e=>setQuery(e.target.value)}/>
-        {query && <div className="map-search-results">{filtered.map(tile=><button type="button" key={tile.name} onClick={()=>{setSelected(tile.name);setQuery("");}}>{tile.name}<span>Seleccionar →</span></button>)}{filtered.length===0&&<p>No encontramos esa jurisdicción.</p>}</div>}
-      </div>
-      <section className="political-map-detail" aria-live="polite">
-        <span className="section-index">FICHA TERRITORIAL</span>
-        <h3>{selectedName}</h3>
-        <p>{item?.type==="ciudad autónoma"?"Ciudad autónoma":"Provincia"} · República Argentina</p>
-        {acta && <div className={"status-chip "+status}>{statusText}</div>}
-        <div className="political-detail-stats">
-          <div><b>{acta?.deputies ?? "—"}</b><span>Bancas de Diputados renovadas en 2025</span></div>
-          <div><b>{acta?.senators ?? "—"}</b><span>Bancas de Senado renovadas en 2025</span></div>
-        </div>
-        {acta ? <a className="source-link" href={acta.sourceUrl} target="_blank" rel="noreferrer">Consultar acta oficial 2025 ↗</a> : <p className="method-note">No hay una ficha de acta 2025 enlazada en este módulo.</p>}
-        {result && <button className="primary-button political-results-button" onClick={()=>setActive("Resultados 2023/2025")}>Ver resultados legislativos 2025 →</button>}
-        <p className="method-note">Las bancas indican cargos sometidos a renovación en 2025, no la composición actual de las cámaras ni los escaños obtenidos por una fuerza.</p>
-      </section>
-    </div>
-  </Panel>;
+  const [year,setYear]=useState<"2025"|"2023">("2025");
+  const [stage,setStage]=useState<"runoff"|"firstRound"|"paso">("runoff");
+  const [category,setCategory]=useState<"Diputados nacionales"|"Senadores nacionales">("Diputados nacionales");
+  const [selected,setSelected]=useState("Buenos Aires");
+  const selected2023=presidentialDistrictResults2023.find(d=>d.jurisdiction===selected);
+  const selected2025=legislative2025DistrictResults.find(d=>d.jurisdiction===selected);
+  const selectedCategory=selected2025?.categories.find(c=>c.category===category);
+  const selectedWinner=selected2023?(stage==="runoff"?(selected2023.runoff.milei>selected2023.runoff.massa?"La Libertad Avanza":"Unión por la Patria"):(()=>{const f=selected2023.firstRound;return [{name:"Unión por la Patria",votes:f.massa},{name:"La Libertad Avanza",votes:f.milei},{name:"Juntos por el Cambio",votes:f.bullrich},{name:"Hacemos por Nuestro País",votes:f.schiaretti},{name:"Frente de Izquierda",votes:f.bregman}].sort((a,b)=>b.votes-a.votes)[0].name;})()):"";
+  return <>
+    <section className="methodology-hero"><span className="section-index">MAPA ELECTORAL · ARGENTINA</span><h2>Qué fuerza ganó en cada provincia.</h2><p>Mapa geográfico con límites provinciales. Elegí año y categoría; seleccioná una provincia para consultar la fuerza más votada y los votos disponibles.</p></section>
+    <div className="results-year-switch"><button className={year==="2025"?"active":""} onClick={()=>setYear("2025")}>2025 · Legislativas</button><button className={year==="2023"?"active":""} onClick={()=>setYear("2023")}>2023 · Presidenciales</button></div>
+    {year==="2025"?<div className="results-stage-switch chamber-switch"><button className={category==="Diputados nacionales"?"active":""} onClick={()=>setCategory("Diputados nacionales")}>Diputados</button><button className={category==="Senadores nacionales"?"active":""} onClick={()=>setCategory("Senadores nacionales")}>Senado</button></div>:<div className="results-stage-switch"><button className={stage==="runoff"?"active":""} onClick={()=>setStage("runoff")}>Balotaje</button><button className={stage==="firstRound"?"active":""} onClick={()=>setStage("firstRound")}>Primera vuelta</button><button className={stage==="paso"?"active":""} onClick={()=>setStage("paso")}>PASO</button></div>}
+    <Panel title="Mapa de Argentina por fuerza ganadora" tag={year==="2025"?category+" · 2025":stage==="runoff"?"Balotaje 2023":stage==="firstRound"?"Primera vuelta 2023":"PASO 2023"}>
+      {year==="2023"&&stage==="paso"?<p className="sim-warning">El desglose provincial de PASO no está estructurado todavía. Se muestra el resultado nacional en Resultados 2023/2025; no se colorean provincias sin datos comprobables.</p>:null}
+      <ArgentinaResultsMap year={year} stage={stage} category={category} selected={selected} setSelected={setSelected}/>
+      <div className="map-select-row"><label className="field-label" htmlFor="political-map-district">Provincia o CABA</label><select id="political-map-district" className="text-input" value={selected} onChange={event=>setSelected(event.target.value)}>{jurisdictions.map(j=><option key={j.name}>{j.name}</option>)}</select></div>
+      {year==="2023"&&selected2023&&stage!=="paso"?<Panel title={selected} tag="RESULTADO PRESIDENCIAL"><div className="metric-grid"><Metric value={fmt(stage==="runoff"?selected2023.runoff.emitted:selected2023.firstRound.emitted)} label="Votos emitidos"/><Metric value={fmt(stage==="runoff"?selected2023.runoff.participation:selected2023.firstRound.participation)+"%"} label="Participación"/></div><p className="body-copy">Fuerza más votada: <b>{selectedWinner}</b></p></Panel>:null}
+      {year==="2025"&&selectedCategory?<Panel title={selected} tag={category}><div className="metric-grid"><Metric value={fmt(selectedCategory.emitted)} label="Votos emitidos"/><Metric value={fmt(selectedCategory.affirmative)} label="Votos afirmativos"/></div><DataTable heads={["Fuerza","Votos"]} rows={selectedCategory.partyVotes.slice().sort((a,b)=>b.votes-a.votes).slice(0,5).map(p=>[p.name,fmt(p.votes)])}/></Panel>:null}
+      <p className="results-footnote">La cartografía muestra los límites provinciales y no es un cartograma. Los resultados 2023 por distrito provienen de una síntesis secundaria pendiente de cotejo; los resultados 2025 usan las transcripciones disponibles y marcan por separado los datos no verificados.</p>
+    </Panel>
+    <div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Resultados 2023/2025")}>Ver resultados completos →</button></div>
+  </>;
 }
 
-function LegislativeResultsExplorer() {
-  const [selected,setSelected] = useState("Buenos Aires");
-  const [category,setCategory] = useState("Diputados nacionales");
-  const district = legislative2025Districts.find(d => d.jurisdiction === selected || (selected === "CABA" && d.jurisdiction === "Ciudad Autónoma de Buenos Aires"));
-  const result = legislative2025DistrictResults.find(d => d.jurisdiction === district?.jurisdiction);
-  const unverified = legislative2025UnverifiedFigures.find(d => d.jurisdiction === district?.jurisdiction);
-  const selectedCategory = result?.categories.find(c => c.category === category) || result?.categories[0];
-  const unverifiedCategory = unverified?.categories.find(c => c.category === category) || unverified?.categories[0];
-  const statusLabel = district?.actaStatus === "transcribed-primary-source-validated" ? "Transcripción conciliada" : district?.actaStatus === "transcribed-primary-source-review-required" ? "Transcripción en revisión" : "Acta publicada · transcripción pendiente";
-  const tileName = selected === "CABA" ? "Ciudad Autónoma de Buenos Aires" : selected;
-  return <Panel title="Explorador federal de actas · elecciones 2025" tag="24 DISTRITOS">
-    <div className="explorer-intro">
-      <div><h4>Elegí un distrito para consultar su acta</h4><p>Seleccioná una provincia en el cartograma o usá el listado. La ficha y los resultados aparecen debajo.</p></div>
-      <span className="map-key"><i className="key-validated"/> Conciliada <i className="key-review"/> En revisión <i className="key-pending"/> Pendiente</span>
-    </div>
-    <div className="explorer-layout">
-      <div className="cartogram-wrap">
-        <div className="argentina-cartogram" role="group" aria-label="Cartograma esquemático de las 24 jurisdicciones argentinas">
-          {districtTiles.map(tile => {
-            const item = legislative2025Districts.find(d => d.jurisdiction === tile.name || (tile.name === "CABA" && d.jurisdiction === "Ciudad Autónoma de Buenos Aires"));
-            const status = item?.actaStatus || "published-pending-transcription";
-            return <button type="button" key={tile.name} className={"district-tile " + status + (selected === tile.name ? " is-selected" : "")} style={{gridColumn:tile.col,gridRow:tile.row}} aria-pressed={selected === tile.name} aria-label={tile.name + ": " + (status === "transcribed-primary-source-validated" ? "transcripción conciliada" : status === "transcribed-primary-source-review-required" ? "en revisión" : "pendiente") + "; seleccionar"} onClick={()=>{setSelected(tile.name);setCategory("Diputados nacionales");}}>
-              <span>{tile.short}</span>
-            </button>;
-          })}
-        </div>
-        <p className="cartogram-caption">Cartograma de ubicación aproximada. No representa límites ni superficies provinciales a escala.</p>
-        <label className="field-label" htmlFor="district-select">Seleccionar distrito</label>
-        <select id="district-select" className="text-input" value={selected} onChange={e=>{setSelected(e.target.value);setCategory("Diputados nacionales");}}>
-          {districtTiles.map(tile=><option key={tile.name} value={tile.name}>{tile.name}</option>)}
-        </select>
+function calculateDistrictSeats(partyVotes:{name:string;votes:number}[],seats:number,threshold:number) {
+  if(!partyVotes.length||seats<=0)return [];
+  const eligible=partyVotes.filter(p=>p.votes>=threshold);
+  const quotients=eligible.flatMap(p=>Array.from({length:seats},(_,index)=>({name:p.name,value:p.votes/(index+1)}))).sort((a,b)=>b.value-a.value).slice(0,seats);
+  return eligible.map(p=>({name:p.name,seats:quotients.filter(q=>q.name===p.name).length})).filter(p=>p.seats>0).sort((a,b)=>b.seats-a.seats);
+}
+function LegislativeResultsExplorer({initialCategory="Diputados nacionales",selected,setSelected}:{initialCategory?:"Diputados nacionales"|"Senadores nacionales";selected:string;setSelected:(s:string)=>void}) {
+  const [category,setCategory]=useState(initialCategory);
+  const district=legislative2025Districts.find(d=>d.jurisdiction===selected);
+  const result=legislative2025DistrictResults.find(d=>d.jurisdiction===selected);
+  const unverified=legislative2025UnverifiedFigures.find(d=>d.jurisdiction===selected);
+  const officialCategory=result?.categories.find(c=>c.category===category);
+  const secondaryCategory=unverified?.categories.find(c=>c.category===category);
+  const partyVotes=officialCategory?.partyVotes||secondaryCategory?.partyVotes||[];
+  const partyVotesComplete=officialCategory?true:secondaryCategory?.partyVotesComplete===true;
+  const affirmative=officialCategory?.affirmative??secondaryCategory?.affirmative??null;
+  const emitted=officialCategory?.emitted??secondaryCategory?.emitted??null;
+  const seats=category==="Diputados nacionales"?(district?.deputies||0):(district?.senators||0);
+  const allocation=category==="Senadores nacionales"&&partyVotesComplete&&seats>0?partyVotes.slice().sort((a,b)=>b.votes-a.votes).slice(0,2).map((p,index)=>({name:p.name,seats:index===0?2:1})):category==="Diputados nacionales"&&partyVotesComplete&&seats>0&&!!result?.registeredVoters?calculateDistrictSeats(partyVotes,seats,result.registeredVoters*0.03): [];
+  const status=category==="Senadores nacionales"&&!district?.senators?"No hubo elección de Senado en 2025":result?.status==="transcribed-primary-source-validated"?"Acta transcripta y conciliada":result?.status==="transcribed-primary-source-review-required"?"Transcripción en revisión":unverified?"Datos secundarios · no cotejados con CNE":"Acta publicada · transcripción pendiente";
+  return <Panel title="Resultados por distrito · 2025" tag="DESPLEGÁ UNA PROVINCIA">
+    <div className="district-results-controls"><div><label className="field-label" htmlFor="results-2025-district">Distrito</label><select id="results-2025-district" className="text-input" value={selected} onChange={event=>setSelected(event.target.value)}>{jurisdictions.map(j=><option key={j.name} value={j.name}>{j.name}</option>)}</select></div><div><label className="field-label" htmlFor="results-2025-category">Categoría</label><select id="results-2025-category" className="text-input" value={category} onChange={event=>setCategory(event.target.value as "Diputados nacionales"|"Senadores nacionales")}><option>Diputados nacionales</option><option>Senadores nacionales</option></select></div></div>
+    <div className="district-detail-head"><h3>{selected}</h3><span className="status-chip">{status}</span></div>
+    {!partyVotes.length?<div className="sim-warning">{category==="Senadores nacionales"&&!district?.senators?"Este distrito no renovó senadores nacionales en 2025.":"Todavía no hay un desglose estructurado de votos para esta categoría. El acta definitiva está disponible en el enlace de fuente."}</div>:<>
+      <div className="metric-grid"><Metric value={emitted===null?"s/d":fmt(emitted)} label="Votos emitidos"/><Metric value={affirmative===null?"s/d":fmt(affirmative)} label="Votos afirmativos"/><Metric value={result?.voters===null||!result?.voters?"s/d":fmt(result.voters)} label="Votantes"/><Metric value={result?.participationPct===null||!result?.participationPct?"s/d":fmt(result.participationPct)+"%"} label="Participación"/></div>
+      <div className="party-results"><div className="party-results-heading"><b>Votos por fuerza</b><span>{partyVotes.length} listas cargadas</span></div>
+        {partyVotes.slice().sort((a,b)=>b.votes-a.votes).map((party,index)=><div className="party-result-row" key={party.name}><span className="party-rank">{index+1}</span><span className="party-result-name">{party.name}</span><strong>{fmt(party.votes)}</strong><small>{affirmative?fmt(party.votes/affirmative*100)+"%":"s/d"}</small></div>)}
       </div>
-      <section className="district-detail" aria-live="polite">
-        <div className="district-detail-head">
-          <div><span className="section-index">DISTRITO SELECCIONADO</span><h3>{district?.jurisdiction || tileName}</h3></div>
-          <span className={"status-chip " + (district?.actaStatus || "published-pending-transcription")}>{statusLabel}</span>
-        </div>
-        {district && <div className="district-meta">
-          <span>{district.deputies} bancas de Diputados en renovación</span>
-          {district.senators > 0 && <span>{district.senators} bancas de Senado en renovación</span>}
-        </div>}
-        <a className="source-link" href={district?.sourceUrl} target="_blank" rel="noreferrer">Abrir acta oficial del distrito ↗</a>
-        {result ? <>
-          <div className="district-tabs" role="group" aria-label="Categoría electoral">
-            {result.categories.map(item=><button type="button" key={item.category} className={category===item.category?"active":""} onClick={()=>setCategory(item.category)}>{item.category}</button>)}
-          </div>
-          {selectedCategory && <>
-            <div className="district-metrics">
-              <Metric value={result.participationPct===null?"s/d":result.participationPct.toLocaleString("es-AR")+"%"} label="Participación"/>
-              <Metric value={result.voters===null?"s/d":result.voters.toLocaleString("es-AR")} label="Votantes"/>
-              <Metric value={selectedCategory.affirmative.toLocaleString("es-AR")} label="Votos afirmativos"/>
-              <Metric value={selectedCategory.emitted.toLocaleString("es-AR")} label="Votos emitidos"/>
-            </div>
-            <div className="party-results">
-              <div className="party-results-heading"><b>Votos por agrupación</b><span>{selectedCategory.partyVotes.length} agrupaciones</span></div>
-              {selectedCategory.partyVotes.slice().sort((a,b)=>b.votes-a.votes).map((party,index)=><div className="party-result-row" key={party.name}>
-                <span className="party-rank">{index+1}</span><span className="party-result-name">{party.name}</span><strong>{party.votes.toLocaleString("es-AR")}</strong>
-                <div className="party-result-track"><i style={{width:(selectedCategory.affirmative ? party.votes/selectedCategory.affirmative*100 : 0) + "%"}}/></div>
-              </div>)}
-            </div>
-            <div className="vote-breakdown">
-              <span>Afirmativos <b>{selectedCategory.affirmative.toLocaleString("es-AR")}</b></span>
-              <span>Blancos <b>{selectedCategory.blank.toLocaleString("es-AR")}</b></span>
-              <span>Nulos <b>{selectedCategory.nullVotes.toLocaleString("es-AR")}</b></span>
-              <span>Emitidos <b>{selectedCategory.emitted.toLocaleString("es-AR")}</b></span>
-            </div>
-            <p className="method-note">Acta N.º {result.actaNumber} · {result.actaDate}. {result.note}</p>
-            {selectedCategory.sourceReportedAffirmative!==undefined && selectedCategory.sourceReportedAffirmative!==selectedCategory.affirmative && <p className="method-note">El acta informa {selectedCategory.sourceReportedAffirmative.toLocaleString("es-AR")} votos afirmativos, mientras que la suma de agrupaciones transcritas es {selectedCategory.affirmative.toLocaleString("es-AR")}. La diferencia se conserva documentada y requiere revisión.</p>}
-            <p className="method-note">Controles: agrupaciones vs. afirmativos {result.validation.deputyPartyVotesMatchAffirmative?"OK":"REVISAR"} · categorías vs. emitidos {result.validation.categoryTotalsMatchEmitted?"OK":"REVISAR"}.</p>
-          </>}
-        </> : unverified ? <>
-          <span className="status-chip not-verified">Cifras secundarias no cotejadas con CNE</span>
-          <p className="body-copy">{unverified.sourceNote}</p>
-          <div className="district-tabs" role="group" aria-label="Categoría electoral">
-            {unverified.categories.map(item=><button type="button" key={item.category} className={category===item.category?"active":""} onClick={()=>setCategory(item.category)}>{item.category}</button>)}
-          </div>
-          {unverifiedCategory && <>
-            <div className="district-metrics">
-              <Metric value={unverified.voters===null?"s/d":unverified.voters.toLocaleString("es-AR")} label="Votantes (fuente secundaria)"/>
-              <Metric value={unverifiedCategory.affirmative===null?"s/d":unverifiedCategory.affirmative.toLocaleString("es-AR")} label="Afirmativos informados"/>
-            </div>
-            {unverifiedCategory.partyVotes.length>0 && <div className="party-results">
-              <div className="party-results-heading"><b>Agrupaciones publicadas</b><span>{unverifiedCategory.partyVotesComplete?"Desglose completo":"Desglose parcial"}</span></div>
-              {unverifiedCategory.partyVotes.slice().sort((a,b)=>b.votes-a.votes).map(p=><div className="party-result-row" key={p.name}><span className="party-result-name">{p.name}</span><strong>{p.votes.toLocaleString("es-AR")}</strong></div>)}
-            </div>}
-            <div className="vote-breakdown">
-              <span>Afirmativos <b>{unverifiedCategory.affirmative===null?"s/d":unverifiedCategory.affirmative.toLocaleString("es-AR")}</b></span>
-              <span>Blancos <b>{unverifiedCategory.blank===null?"s/d":unverifiedCategory.blank.toLocaleString("es-AR")}</b></span>
-              <span>Nulos <b>{unverifiedCategory.nullVotes===null?"s/d":unverifiedCategory.nullVotes.toLocaleString("es-AR")}</b></span>
-              <span>Emitidos <b>{unverifiedCategory.emitted===null?"s/d":unverifiedCategory.emitted.toLocaleString("es-AR")}</b></span>
-            </div>
-            <p className="method-note">Estas cifras se muestran separadas de las transcripciones oficiales validadas y no deben interpretarse como resultados cotejados.</p>
-          </>}
-        </> : <div className="district-pending">
-          <b>El acta está publicada, pero todavía no hay resultados estructurados para mostrar.</b>
-          <p>Podés consultar el documento original de la Junta Electoral Nacional. La ausencia de cifras en esta ficha no significa cero votos ni falta de acta.</p>
-        </div>}
-      </section>
-    </div>
-    <details className="all-districts">
-      <summary>Ver estado de transcripción de los 24 distritos</summary>
-      <div className="district-status-list">{legislative2025Districts.map(d=><button type="button" key={d.jurisdiction} onClick={()=>{setSelected(d.jurisdiction==="Ciudad Autónoma de Buenos Aires"?"CABA":d.jurisdiction);setCategory("Diputados nacionales");}}><span>{d.jurisdiction}</span><small>{d.actaStatus==="transcribed-primary-source-validated"?"Conciliada":d.actaStatus==="transcribed-primary-source-review-required"?"En revisión":"Pendiente"}</small></button>)}</div>
-    </details>
+      <h4 className="sim-result-heading">Bancas obtenidas en 2025 · {seats}</h4>
+      {allocation.length?<DataTable heads={["Fuerza","Bancas"]} rows={allocation.map(item=>[item.name,String(item.seats)])}/>:<p className="sim-warning">{category==="Senadores nacionales"?(seats===0?"Este distrito no renovó senadores nacionales en 2025.":"No hay datos completos para asignar las bancas de Senado con seguridad."):(!result?.registeredVoters?"Falta el padrón distrital para aplicar el umbral legal del 3%; no se calcula el reparto.":"No se calculan bancas a partir de un desglose parcial o no conciliado.")}</p>}
+      {officialCategory&&<p className="method-note">Blancos: {fmt(officialCategory.blank)} · Nulos: {fmt(officialCategory.nullVotes)}. Los porcentajes se calculan sobre votos afirmativos. {result?.note}</p>}
+      {secondaryCategory&&<p className="sim-warning">{unverified?.sourceNote}</p>}
+    </>}
+    {district?.sourceUrl&&<a className="source-link" href={district.sourceUrl} target="_blank" rel="noreferrer">Abrir acta definitiva del distrito ↗</a>}
   </Panel>;
 }
 
