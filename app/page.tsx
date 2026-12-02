@@ -21,6 +21,7 @@ const descriptions: Record<string,string> = {
   "Inicio":"Tu punto de partida: qué se vota en 2027, cómo simular escenarios y cómo leer los antecedentes.",
   "Panorama nacional":"Tu punto de partida para el ciclo electoral 2027.",
   "Noticias":"Novedades electorales y fuentes institucionales para seguir el ciclo 2027.",
+  "Actualidad":"Noticias y panorama del ciclo electoral, con fuentes identificadas.",
   "Actualidad":"Agenda pública y seguimiento de acontecimientos institucionales.",
   "Mapa político":"Información territorial de las 24 jurisdicciones argentinas.",
   "Elecciones 2027":"Qué se vota, cuándo, dónde y qué está confirmado en cada jurisdicción.",
@@ -134,7 +135,7 @@ function OverviewDashboard({setActive}:{setActive:(s:string)=>void}) {
       <h2>Prepará el escenario de <em>2027.</em></h2>
       <p>Consultá qué se vota, seguí el calendario por provincia, simulá resultados y comparalos con los antecedentes de 2025 y 2023.</p>
       <div className="home-hero-actions">
-        <button className="primary-button" onClick={()=>setActive("Elecciones 2027")}>Ver elecciones 2027 →</button>
+        <button className="primary-button" onClick={()=>setActive("Mi distrito")}>Elegir mi distrito →</button>
         <button className="outline-button" onClick={()=>setActive("Simulador 2027")}>Crear una simulación</button>
       </div>
     </section>
@@ -159,7 +160,7 @@ function Election2027Module({setActive}:{setActive:(s:string)=>void}) {
   const filtered=election2027Calendar.filter(e=>(e.jurisdiction+" "+e.event+" "+e.detail).toLocaleLowerCase("es-AR").includes(filter.toLocaleLowerCase("es-AR"))&&(status==="Todas"||e.status===status));
   const rows=filtered.map(e=>[new Date(e.date+"T12:00:00").toLocaleDateString("es-AR"),e.jurisdiction,e.event,e.status==="decreto-publicado"?"Decreto publicado":e.status==="anunciado-pendiente-decreto"?"Anunciado · falta decreto":"Fecha legal prevista"]);
   return <>
-    <section className="methodology-hero election-module-hero"><span className="section-index">AGENDA ELECTORAL · 2027</span><h2>Qué se vota, dónde y cuándo.</h2><p>El calendario distingue convocatorias formalizadas, anuncios pendientes de decreto y fechas previstas por ley. Se actualizará a medida que se publiquen normas oficiales.</p><div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Simulador 2027")}>Simular un escenario →</button><button className="outline-button" onClick={()=>setActive("Comparar resultados")}>Comparar con 2025/2023</button></div></section>
+    <section className="methodology-hero election-module-hero"><span className="section-index">AGENDA ELECTORAL · 2027</span><h2>Qué se vota, dónde y cuándo.</h2><p>El calendario distingue convocatorias formalizadas, anuncios pendientes de decreto y fechas previstas por ley. Se actualizará a medida que se publiquen normas oficiales.</p><div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Simulador 2027")}>Simular un escenario →</button><button className="outline-button" onClick={()=>setActive("Resultados 2023/2025")}>Ver antecedentes 2025/2023</button></div></section>
     <div className="metric-grid"><Metric value={String(election2027Calendar.length)} label="Hitos cargados"/><Metric value={String(election2027Calendar.filter(e=>e.status==="decreto-publicado").length)} label="Con decreto publicado"/><Metric value={String(election2027Calendar.filter(e=>e.status==="anunciado-pendiente-decreto").length)} label="Anunciados · pendientes"/><Metric value="24/10/2027" label="Fecha nacional prevista"/></div>
     <Panel title="Calendario de elecciones 2027" tag="BUSCÁ Y FILTRÁ POR ESTADO">
       <div className="calendar-filters"><input className="text-input" aria-label="Buscar en el calendario" placeholder="Buscar jurisdicción o tipo de elección…" value={filter} onChange={e=>setFilter(e.target.value)}/><select className="text-input" aria-label="Filtrar por estado de convocatoria" value={status} onChange={e=>setStatus(e.target.value)}><option value="Todas">Todos los estados</option><option value="decreto-publicado">Decreto publicado</option><option value="anunciado-pendiente-decreto">Anunciado · falta decreto</option><option value="fecha-legal-prevista">Fecha legal prevista</option></select></div>
