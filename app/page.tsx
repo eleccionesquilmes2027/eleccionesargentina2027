@@ -155,6 +155,113 @@ function Election2027Module({setActive}:{setActive:(s:string)=>void}) {
   </>;
 }
 
+function ElectionSimulator2027() {
+  const [jurisdiction,setJurisdiction]=useState("Buenos Aires");
+  const [category,setCategory]=useState("Diputados nacionales");
+  const [scenario,setScenario]=useState("Escenario 2027");
+  const [forces,setForces]=useState<Force[]>([
+    {name:"Fuerza A",color:"#315b8a",pct:40},
+    {name:"Fuerza B",color:"#9b7a56",pct:32},
+    {name:"Fuerza C",color:"#478477",pct:18},
+    {name:"Otras listas",color:"#8993a2",pct:10}
+  ]);
+  const [seats,setSeats]=useState(0);
+  const [registeredVoters,setRegisteredVoters]=useState("");
+  const [affirmativeVotes,setAffirmativeVotes]=useState("1000000");
+  const [participation,setParticipation]=useState(70);
+  const [notice,setNotice]=useState("");
+  const district=legislative2025Districts.find(d=>d.jurisdiction===jurisdiction);
+  const historical=legislative2025DistrictResults.find(d=>d.jurisdiction===jurisdiction && d.status==="transcribed-primary-source-validated");
+  const historicalCategory=historical?.categories.find(c=>c.category===category);
+  const totalPct=forces.reduce((sum,f)=>sum+f.pct,0);
+  const validPct=Math.abs(totalPct-100)<0.001;
+  const isPresidential=category==="Presidente y vicepresidente";
+  const senateIn2027=!!district && district.senators===0;
+  const estimatedVotes=Number(affirmativeVotes)||0;
+  const padron=Number(registeredVoters)||0;
+  const estimatedTurnout=padron>0?Math.round(padron*participation/100):null;
+  const turnoutConflict=estimatedTurnout!==null && estimatedVotes>estimatedTurnout;
+  const voteRows=forces.map(f=>({...f,votes:Math.round(estimatedVotes*f.pct/100)})).sort((a,b)=>b.votes-a.votes);
+  const senateSeats=category==="Senadores nacionales" && senateIn2027 ? voteRows.slice(0,2).map((f,i)=>({...f,seats:i===0?2:1})) : [];
+  const deputyThreshold=padron>0?padron*0.03:null;
+  const deputyEligible=deputyThreshold===null?[]:voteRows.filter(f=>f.votes>=deputyThreshold);
+  const quotients=deputyEligible.flatMap(f=>Array.from({length:Math.max(0,seats)},(_,i)=>({name:f.name,value:f.votes/(i+1)}))).sort((a,b)=>b.value-a.value).slice(0,seats);
+  const deputyAllocation=deputyEligible.map(f=>({...f,seats:quotients.filter(q=>q.name===f.name).length}));
+  const leading=voteRows[0], runnerUp=voteRows[1];
+  const presidentialWinner=!!leading && (leading.pct>45 || (leading.pct>=40 && !!runnerUp && leading.pct-runnerUp.pct>10));
+  const colors=["#315b8a","#9b7a56","#478477","#bd9250","#8993a2","#8b6a9c","#4f83a1","#b56d60"];
+  const updateForce=(index:number,value:number)=>setForces(current=>current.map((f,i)=>i===index?{...f,pct:Math.max(0,Math.min(100,Number.isFinite(value)?value:0))}:f));
+  const loadHistorical=()=>{
+    if(!historicalCategory || !historical) return;
+    const source=historicalCategory.partyVotes;
+    const total=source.reduce((sum,p)=>sum+p.votes,0);
+    const mapped=source.map((p,i)=>({name:p.name,color:colors[i%colors.length],pct:total?Number((p.votes/total*100).toFixed(3)):0}));
+    const rounded=mapped.reduce((sum,f)=>sum+f.pct,0);
+    if(mapped.length) mapped[mapped.length-1].pct=Number((mapped[mapped.length-1].pct+100-rounded).toFixed(3));
+    setForces(mapped);
+    setRegisteredVoters(historical.registeredVoters===null?"":String(historical.registeredVoters));
+    setAffirmativeVotes(String(historicalCategory.affirmative));
+    if(historical.participationPct!==null)setParticipation(historical.participationPct);
+    setNotice("Se cargó la base histórica conciliada de 2025. Editá los porcentajes para construir tu hipótesis 2027.");
+  };
+  const save=()=>{
+    if(!validPct){setNotice("Los porcentajes deben sumar 100%.");return;}
+    if(estimatedVotes<=0){setNotice("Ingresá una cantidad positiva de votos afirmativos estimados.");return;}
+    if(turnoutConflict){setNotice("Los votos afirmativos no pueden superar los votantes estimados con el padrón y la participación ingresados.");return;}
+    if(category==="Diputados nacionales" && (!padron || seats<1)){setNotice("Para distribuir Diputados necesitás ingresar el padrón estimado y las bancas a renovar según la convocatoria.");return;}
+    if(category==="Senadores nacionales" && !senateIn2027){setNotice("El distrito seleccionado renovó Senado en 2025; no le corresponde renovación nacional en 2027 según el ciclo trienal.");return;}
+    const item:SavedScenario={id:Date.now().toString(),name:scenario,jurisdiction:isPresidential?"Argentina":jurisdiction,category,forces,seats,registeredVoters:padron||null,affirmativeVotes:estimatedVotes,participation,createdAt:new Date().toISOString()};
+    try{const current:SavedScenario[]=JSON.parse(localStorage.getItem("a27-scenarios-2027")||"[]");current.unshift(item);localStorage.setItem("a27-scenarios-2027",JSON.stringify(current.slice(0,30)));setNotice("Escenario guardado en este dispositivo. Ya aparece en el comparador.");}
+    catch{setNotice("No se pudo guardar el escenario en este dispositivo.");}
+  };
+  const exportScenario=()=>{
+    const payload={product:"Elecciones Argentina 2027",type:"hypothetical-scenario",scenario,jurisdiction:isPresidential?"Argentina":jurisdiction,category,forces,estimatedAffirmativeVotes:estimatedVotes,registeredVoters:padron||null,estimatedParticipationPct:participation,seatsToRenew:category==="Diputados nacionales"?seats:category==="Senadores nacionales"?3:null,createdAt:new Date().toISOString(),disclaimer:"Hipótesis del usuario. No es pronóstico, encuesta ni resultado oficial. Las bancas de Diputados se ingresan manualmente y la distribución D'Hondt requiere el padrón estimado del distrito."};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));const link=document.createElement("a");link.href=url;link.download="escenario-electoral-2027.json";link.click();URL.revokeObjectURL(url);
+  };
+  return <>
+    <section className="methodology-hero simulator-hero"><span className="section-index">LABORATORIO · ESCENARIOS HIPOTÉTICOS</span><h2>Construí tu escenario electoral 2027.</h2><p>Elegí una categoría, un distrito y los supuestos de voto. El sistema estima votos y aplica únicamente las reglas que puede identificar con claridad.</p><span className="demo-pill">SIMULACIÓN · NO ES PRONÓSTICO</span></section>
+    <Panel title="1. Definí la elección" tag="CONFIGURACIÓN"><div className="simulator-config-grid">
+      <div><label className="field-label" htmlFor="sim-category">Categoría electoral</label><select id="sim-category" className="text-input" value={category} onChange={e=>{setCategory(e.target.value);setNotice("");}}><option>Diputados nacionales</option><option>Senadores nacionales</option><option>Presidente y vicepresidente</option></select></div>
+      {!isPresidential&&<div><label className="field-label" htmlFor="sim-district">Distrito electoral</label><select id="sim-district" className="text-input" value={jurisdiction} onChange={e=>{setJurisdiction(e.target.value);setNotice("");}}>{jurisdictions.map(j=><option key={j.name}>{j.name}</option>)}</select></div>}
+      <div><label className="field-label" htmlFor="sim-name">Nombre del escenario</label><input id="sim-name" className="text-input" value={scenario} onChange={e=>setScenario(e.target.value)}/></div>
+    </div>
+    {category==="Senadores nacionales"&&<p className={senateIn2027?"sim-info":"sim-warning"}>{senateIn2027?"Según el ciclo de renovación, este distrito no eligió senadores nacionales en 2025 y corresponde verificar su renovación en 2027. Se simulan 3 bancas: 2 para la lista más votada y 1 para la segunda.":"Este distrito eligió senadores nacionales en 2025; no le corresponde renovar esa categoría en 2027 según el ciclo de renovación por tercios."}</p>}
+    {category==="Diputados nacionales"&&<p className="sim-warning">La cantidad de bancas de Diputados a renovar en cada distrito en 2027 debe confirmarse con la distribución oficial de cargos. Ingresala manualmente: no se infiere de las bancas renovadas en 2025.</p>}
+    {isPresidential&&<p className="sim-info">Escenario presidencial nacional. La Constitución prevé elección en primera vuelta con más del 45% de los votos afirmativos, o al menos 40% y una diferencia superior a 10 puntos sobre la fórmula siguiente (arts. 97 y 98).</p>}
+    </Panel>
+    <div className="simulator-grid">
+      <Panel title="2. Supuestos de participación y votos" tag="INGRESO DEL USUARIO">
+        <label className="field-label" htmlFor="sim-padrón">Padrón estimado del distrito (opcional para Presidencia)</label><input id="sim-padrón" className="text-input" type="number" min="0" value={registeredVoters} onChange={e=>setRegisteredVoters(e.target.value)}/>
+        <label className="field-label sim-field-gap" htmlFor="sim-participation">Participación hipotética: {fmt(participation)}%</label><input id="sim-participation" type="range" min="40" max="95" step="0.5" value={participation} onChange={e=>setParticipation(Number(e.target.value))}/>
+        {estimatedTurnout!==null&&<p className="sim-muted">Votantes estimados con estos supuestos: <b>{fmt(estimatedTurnout)}</b></p>}
+        <label className="field-label sim-field-gap" htmlFor="sim-affirmative">Total de votos afirmativos estimados</label><input id="sim-affirmative" className="text-input" type="number" min="1" value={affirmativeVotes} onChange={e=>setAffirmativeVotes(e.target.value)}/>
+        <p className="sim-muted">Este total lo ingresás vos. No se calcula automáticamente a partir de participación porque el porcentaje de votos afirmativos sobre emitidos varía.</p>
+        {category==="Diputados nacionales"&&<><label className="field-label sim-field-gap" htmlFor="sim-seats">Bancas de Diputados a renovar (según convocatoria)</label><input id="sim-seats" className="text-input" type="number" min="1" max="127" value={seats||""} placeholder="Ingresar cantidad de bancas" onChange={e=>setSeats(Number(e.target.value)||0)}/>{padron>0&&<p className="sim-muted">Umbral legal de referencia: 3% del padrón del distrito ({fmt(Math.ceil(padron*.03))} votos estimados). El umbral se aplica al padrón, no al total de votos afirmativos.</p>}</>}
+        <div className="sim-action-row"><button className="primary-button" onClick={save}>Guardar escenario</button><button className="outline-button" onClick={exportScenario}>Exportar datos ↓</button></div>{notice&&<p className="inline-notice" role="status">{notice}</p>}
+      </Panel>
+      <Panel title="3. Distribución hipotética del voto" tag="PORCENTAJE DE AFIRMATIVOS">
+        <label className="field-label" htmlFor="sim-force-total">Nombre y porcentaje de cada fuerza</label>
+        {forces.map((f,i)=><div className="scenario-force-row" key={f.name+"-"+i}><span className="force-color" style={{background:f.color}}/><input aria-label="Nombre de la fuerza" className="text-input" value={f.name} onChange={e=>setForces(current=>current.map((x,j)=>j===i?{...x,name:e.target.value}:x))}/><input aria-label={"Porcentaje de "+f.name} className="text-input scenario-percent" type="number" min="0" max="100" step="0.1" value={f.pct} onChange={e=>updateForce(i,Number(e.target.value))}/><span>%</span><button type="button" className="remove-force" aria-label={"Quitar "+f.name} disabled={forces.length<=2} onClick={()=>setForces(current=>current.filter((_,j)=>j!==i))}>×</button></div>)}
+        <div className="total-line"><span>Total de porcentajes</span><strong className={validPct?"good":"warning"}>{fmt(totalPct)}%</strong></div>
+        <div className="sim-action-row"><button className="outline-button" onClick={()=>setForces(current=>[...current,{name:"Nueva fuerza "+(current.length+1),color:colors[current.length%colors.length],pct:0}])}>+ Agregar fuerza</button>{historicalCategory&&<button className="outline-button" onClick={loadHistorical}>Cargar base 2025 conciliada</button>}</div>
+        <div className="stacked-bar sim-stacked-bar">{forces.map((f,i)=><i key={f.name+i} style={{width:Math.max(0,f.pct)+"%",background:f.color}} title={f.name+" "+fmt(f.pct)+"%"}/>)}</div>
+        {!validPct&&<p className="sim-warning">Los porcentajes deben sumar exactamente 100% para guardar y calcular el resultado.</p>}
+      </Panel>
+    </div>
+    <Panel title="4. Resultado del escenario" tag="CÁLCULO CON SUPUESTOS EXPLÍCITOS">
+      {validPct?<><div className="metric-grid"><Metric value={fmt(estimatedVotes)} label="Votos afirmativos ingresados"/><Metric value={fmt(leading?.votes||0)} label="Votos estimados para la primera fuerza"/><Metric value={fmt(leading?.pct||0)+"%"} label="Porcentaje de la primera fuerza"/><Metric value={fmt(runnerUp?.pct||0)+"%"} label="Segunda fuerza"/></div>
+      <div className="scenario-result-list">{voteRows.map(f=><div className="scenario-result-row" key={f.name}><span><i style={{background:f.color}}/>{f.name}</span><b>{fmt(f.votes)} votos</b><strong>{fmt(f.pct)}%</strong></div>)}</div>
+      {turnoutConflict&&<p className="sim-warning">Los votos afirmativos ingresados superan los votantes estimados por padrón y participación. Revisá esos supuestos.</p>}
+      {isPresidential&&<div className={presidentialWinner?"sim-info":"sim-warning"}><b>{presidentialWinner?"El escenario alcanza el umbral constitucional de primera vuelta.":"El escenario no alcanza los umbrales constitucionales de primera vuelta."}</b><p>{leading?.name}: {fmt(leading?.pct||0)}%; segunda fuerza: {fmt(runnerUp?.pct||0)}%. La condición se evalúa sobre los porcentajes hipotéticos ingresados.</p></div>}
+      {category==="Senadores nacionales"&&<>{senateIn2027?<><h4 className="sim-result-heading">Distribución constitucional de las 3 bancas</h4>{senateSeats.map(f=><div className="scenario-result-row" key={f.name}><span>{f.name}</span><b>{f.seats} {f.seats===1?"banca":"bancas"}</b></div>)}</>:<p className="sim-warning">No se calcula asignación: este distrito no tiene renovación de Senado nacional en 2027 según el ciclo identificado.</p>}</>}
+      {category==="Diputados nacionales"&&<>{padron>0&&seats>0?<><h4 className="sim-result-heading">Asignación D’Hondt ilustrativa · {seats} bancas</h4>{deputyAllocation.map(f=><div className="scenario-result-row" key={f.name}><span>{f.name}</span><b>{fmt(f.votes)} votos</b><strong>{f.seats} bancas</strong></div>)}</>:<p className="sim-warning">Para calcular bancas ingresá el padrón estimado y el número de bancas a renovar publicado en la convocatoria 2027. Sin esos datos solo se muestran porcentajes y votos hipotéticos.</p>}</>}
+      </>:<p className="sim-warning">Corregí los porcentajes: deben sumar 100%.</p>}
+      {historicalCategory&&<p className="sim-muted">Referencia disponible: acta 2025 conciliada para {jurisdiction}. La carga de esa base es opcional; no se mezcla automáticamente con el escenario.</p>}
+    </Panel>
+    <p className="method-note">Todos los resultados son simulaciones creadas a partir de supuestos editables. No son encuestas, predicciones ni resultados oficiales. Para Diputados, el número de bancas y el padrón deben confirmarse con documentación de 2027. La simulación de Senado aplica la regla constitucional 2+1 únicamente en distritos cuya renovación 2027 corresponde según el ciclo 2025.</p>
+  </>;
+}
+
 function HistoricalComparisonModule({setActive}:{setActive:(s:string)=>void}) {
   const [scenarios,setScenarios]=useState<SavedScenario[]>([]);
   const [selectedId,setSelectedId]=useState("");
