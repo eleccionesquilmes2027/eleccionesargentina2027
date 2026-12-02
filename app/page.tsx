@@ -1164,7 +1164,7 @@ function CongressModule() {
   });
   const seatRows=chamber==="Diputados"?[28,34,40,46,52,57]:[12,16,20,24];
   const seatRadii=chamber==="Diputados"?[65,98,131,164,197,230]:[95,140,185,230];
-  const seatPositions=seatRows.flatMap((capacity,row)=>Array.from({length:capacity},(_,col)=>{const radius=seatRadii[row];const angle=Math.PI+(Math.PI*(col+0.5)/capacity);return {x:250+radius*Math.cos(angle),y:270+radius*Math.sin(angle)};}));
+  const seatPositions=seatRows.flatMap((capacity,row)=>Array.from({length:capacity},(_,col)=>{const radius=seatRadii[row];const angle=Math.PI+(Math.PI*(col+0.5)/capacity);return {x:250+radius*Math.cos(angle),y:270+radius*Math.sin(angle)};})).sort((a,b)=>a.x-b.x||b.y-a.y);
   useEffect(()=>{
     let mounted=true;
     const load=async()=>{
