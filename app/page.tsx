@@ -660,59 +660,32 @@ function HistoricalComparisonModule({setActive}:{setActive:(s:string)=>void}) {
   </>;
 }
 
+
 function PoliticalMapExplorer({setActive}:{setActive:(s:string)=>void}) {
-  const [selected,setSelected] = useState("Buenos Aires");
-  const [query,setQuery] = useState("");
-  const selectedName = selected==="CABA" ? "Ciudad Autónoma de Buenos Aires" : selected;
-  const item = jurisdictions.find(j=>j.name===selectedName);
-  const acta = legislative2025Districts.find(d=>d.jurisdiction===selectedName);
-  const result = legislative2025DistrictResults.find(d=>d.jurisdiction===selectedName);
-  const status = acta?.actaStatus;
-  const statusText = status==="transcribed-primary-source-validated"?"Resultados conciliados":status==="transcribed-primary-source-review-required"?"Resultados en revisión":"Acta publicada · transcripción pendiente";
-  const filtered = districtTiles.filter(d=>d.name.toLocaleLowerCase("es-AR").includes(query.toLocaleLowerCase("es-AR")));
-  return <Panel title="Mapa político federal" tag="24 JURISDICCIONES">
-    <div className="political-map-intro">
-      <div><h4>Explorá las provincias y la Ciudad Autónoma</h4><p>Seleccioná una jurisdicción para consultar su ficha y acceder a la documentación electoral disponible.</p></div>
-      <span className="political-count">24 <small>jurisdicciones</small></span>
-    </div>
-    <div className="political-map-layout">
-      <div className="political-map-side">
-        <div className="argentina-cartogram political-cartogram" role="group" aria-label="Cartograma esquemático de las jurisdicciones argentinas">
-          {districtTiles.map(tile=>{
-            const d=legislative2025Districts.find(x=>x.jurisdiction===tile.name||(tile.name==="CABA"&&x.jurisdiction==="Ciudad Autónoma de Buenos Aires"));
-            const selectedTile=selected===tile.name;
-            return <button type="button" key={tile.name} className={"district-tile "+(d?.actaStatus||"published-pending-transcription")+(selectedTile?" is-selected":"")} style={{gridColumn:tile.col,gridRow:tile.row}} aria-pressed={selectedTile} onClick={()=>setSelected(tile.name)}>{tile.short}</button>;
-          })}
-        </div>
-        <p className="cartogram-caption">Cartograma de ubicación aproximada; no representa límites provinciales a escala.</p>
-        <label className="field-label" htmlFor="political-map-search">Buscar jurisdicción</label>
-        <input id="political-map-search" className="text-input" placeholder="Escribí el nombre de una provincia…" value={query} onChange={e=>setQuery(e.target.value)}/>
-        {query && <div className="map-search-results">{filtered.map(tile=><button type="button" key={tile.name} onClick={()=>{setSelected(tile.name);setQuery("");}}>{tile.name}<span>Seleccionar →</span></button>)}{filtered.length===0&&<p>No encontramos esa jurisdicción.</p>}</div>}
-      </div>
-      <section className="political-map-detail" aria-live="polite">
-        <span className="section-index">FICHA TERRITORIAL</span>
-        <h3>{selectedName}</h3>
-        <p>{item?.type==="ciudad autónoma"?"Ciudad autónoma":"Provincia"} · República Argentina</p>
-        {acta && <div className={"status-chip "+status}>{statusText}</div>}
-        <div className="political-detail-stats">
-          <div><b>{acta?.deputies ?? "—"}</b><span>Bancas de Diputados renovadas en 2025</span></div>
-          <div><b>{acta?.senators ?? "—"}</b><span>Bancas de Senado renovadas en 2025</span></div>
-        </div>
-        {acta ? <a className="source-link" href={acta.sourceUrl} target="_blank" rel="noreferrer">Consultar acta oficial 2025 ↗</a> : <p className="method-note">No hay una ficha de acta 2025 enlazada en este módulo.</p>}
-        {result && <button className="primary-button political-results-button" onClick={()=>setActive("Resultados 2023/2025")}>Ver resultados legislativos 2025 →</button>}
-        <p className="method-note">Las bancas indican cargos sometidos a renovación en 2025, no la composición actual de las cámaras ni los escaños obtenidos por una fuerza.</p>
-      </section>
-    </div>
-  </Panel>;
+  const [year,setYear]=useState<"2025"|"2023">("2025");
+  const [stage,setStage]=useState<"runoff"|"firstRound"|"paso">("runoff");
+  const [category,setCategory]=useState<"Diputados nacionales"|"Senadores nacionales">("Diputados nacionales");
+  const [selected,setSelected]=useState("Buenos Aires");
+  const selected2023=presidentialDistrictResults2023.find(d=>d.jurisdiction===selected);
+  const selected2025=legislative2025DistrictResults.find(d=>d.jurisdiction===selected);
+  const selectedCategory=selected2025?.categories.find(c=>c.category===category);
+  const selectedWinner=selected2023?(stage==="runoff"?(selected2023.runoff.milei>selected2023.runoff.massa?"La Libertad Avanza":"Unión por la Patria"):(()=>{const f=selected2023.firstRound;return [{name:"Unión por la Patria",votes:f.massa},{name:"La Libertad Avanza",votes:f.milei},{name:"Juntos por el Cambio",votes:f.bullrich},{name:"Hacemos por Nuestro País",votes:f.schiaretti},{name:"Frente de Izquierda",votes:f.bregman}].sort((a,b)=>b.votes-a.votes)[0].name;})()):"";
+  return <>
+    <section className="methodology-hero"><span className="section-index">MAPA ELECTORAL · ARGENTINA</span><h2>Qué fuerza ganó en cada provincia.</h2><p>Mapa geográfico con límites provinciales. Elegí año y categoría; seleccioná una provincia para consultar la fuerza más votada y los votos disponibles.</p></section>
+    <div className="results-year-switch"><button className={year==="2025"?"active":""} onClick={()=>setYear("2025")}>2025 · Legislativas</button><button className={year==="2023"?"active":""} onClick={()=>setYear("2023")}>2023 · Presidenciales</button></div>
+    {year==="2025"?<div className="results-stage-switch chamber-switch"><button className={category==="Diputados nacionales"?"active":""} onClick={()=>setCategory("Diputados nacionales")}>Diputados</button><button className={category==="Senadores nacionales"?"active":""} onClick={()=>setCategory("Senadores nacionales")}>Senado</button></div>:<div className="results-stage-switch"><button className={stage==="runoff"?"active":""} onClick={()=>setStage("runoff")}>Balotaje</button><button className={stage==="firstRound"?"active":""} onClick={()=>setStage("firstRound")}>Primera vuelta</button><button className={stage==="paso"?"active":""} onClick={()=>setStage("paso")}>PASO</button></div>}
+    <Panel title="Mapa de Argentina por fuerza ganadora" tag={year==="2025"?category+" · 2025":stage==="runoff"?"Balotaje 2023":stage==="firstRound"?"Primera vuelta 2023":"PASO 2023"}>
+      {year==="2023"&&stage==="paso"?<p className="sim-warning">El desglose provincial de PASO no está estructurado todavía. Se muestra el resultado nacional en Resultados 2023/2025; no se colorean provincias sin datos comprobables.</p>:null}
+      <ArgentinaResultsMap year={year} stage={stage} category={category} selected={selected} setSelected={setSelected}/>
+      <div className="map-select-row"><label className="field-label" htmlFor="political-map-district">Provincia o CABA</label><select id="political-map-district" className="text-input" value={selected} onChange={event=>setSelected(event.target.value)}>{jurisdictions.map(j=><option key={j.name}>{j.name}</option>)}</select></div>
+      {year==="2023"&&selected2023&&stage!=="paso"?<Panel title={selected} tag="RESULTADO PRESIDENCIAL"><div className="metric-grid"><Metric value={fmt(stage==="runoff"?selected2023.runoff.emitted:selected2023.firstRound.emitted)} label="Votos emitidos"/><Metric value={fmt(stage==="runoff"?selected2023.runoff.participation:selected2023.firstRound.participation)+"%"} label="Participación"/></div><p className="body-copy">Fuerza más votada: <b>{selectedWinner}</b></p></Panel>:null}
+      {year==="2025"&&selectedCategory?<Panel title={selected} tag={category}><div className="metric-grid"><Metric value={fmt(selectedCategory.emitted)} label="Votos emitidos"/><Metric value={fmt(selectedCategory.affirmative)} label="Votos afirmativos"/></div><DataTable heads={["Fuerza","Votos"]} rows={selectedCategory.partyVotes.slice().sort((a,b)=>b.votes-a.votes).slice(0,5).map(p=>[p.name,fmt(p.votes)])}/></Panel>:null}
+      <p className="results-footnote">La cartografía muestra los límites provinciales y no es un cartograma. Los resultados 2023 por distrito provienen de una síntesis secundaria pendiente de cotejo; los resultados 2025 usan las transcripciones disponibles y marcan por separado los datos no verificados.</p>
+    </Panel>
+    <div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Resultados 2023/2025")}>Ver resultados completos →</button></div>
+  </>;
 }
 
-
-function calculateDistrictSeats(partyVotes:{name:string;votes:number}[],seats:number,threshold:number) {
-  if(!partyVotes.length||seats<=0)return [];
-  const eligible=partyVotes.filter(p=>p.votes>=threshold);
-  const quotients=eligible.flatMap(p=>Array.from({length:seats},(_,index)=>({name:p.name,value:p.votes/(index+1)}))).sort((a,b)=>b.value-a.value).slice(0,seats);
-  return eligible.map(p=>({name:p.name,seats:quotients.filter(q=>q.name===p.name).length})).filter(p=>p.seats>0).sort((a,b)=>b.seats-a.seats);
-}
 function LegislativeResultsExplorer() {
   const [selected,setSelected]=useState("Buenos Aires");
   const [category,setCategory]=useState("Diputados nacionales");
