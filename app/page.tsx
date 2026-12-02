@@ -251,12 +251,10 @@ function Election2027Module({setActive}:{setActive:(s:string)=>void}) {
 }
 function District2027Module({jurisdiction,setJurisdiction,setActive}:{jurisdiction:string;setJurisdiction:(s:string)=>void;setActive:(s:string)=>void}) {
   const selected=jurisdiction==="Todas las jurisdicciones"?"Buenos Aires":jurisdiction;
-  const district=legislative2025Districts.find(d=>d.jurisdiction===selected);
   const events=election2027Calendar.filter(e=>e.jurisdiction===selected);
   const executive=executiveElections2027.find(e=>e.jurisdiction===selected);
   const deputySeats=deputies2027ByDistrict.find(d=>d.jurisdiction===selected)?.seats;
   const senateSeats=senate2027Districts.includes(selected)?3:0;
-  const historical=legislative2025DistrictResults.find(d=>d.jurisdiction===selected);
   const formatDate=(date:string)=>new Date(date+"T12:00:00").toLocaleDateString("es-AR",{day:"numeric",month:"long",year:"numeric"});
   const executiveEvent=executive?.date?events.find(e=>e.date===executive.date):undefined;
   return <>
@@ -270,13 +268,11 @@ function District2027Module({jurisdiction,setJurisdiction,setActive}:{jurisdicti
       <select id="my-district" className="text-input" value={selected} onChange={e=>setJurisdiction(e.target.value)}>
         {jurisdictions.map(j=><option key={j.name} value={j.name}>{j.name}</option>)}
       </select>
-      <div className="metric-grid">
-        <Metric value={String(deputySeats??"s/d")} label="Diputados nacionales · bancas previstas 2027"/>
-        <Metric value={senateSeats?String(senateSeats):"No renueva"} label="Senadores nacionales · 2027"/>
-        <Metric value={historical?.registeredVoters?fmt(historical.registeredVoters):"s/d"} label="Electores habilitados · padrón 2025"/>
-        <Metric value={historical?.voters?fmt(historical.voters):"s/d"} label="Votantes · elección 2025"/>
+      <div className="metric-grid district-seat-metrics">
+        <Metric value={String(deputySeats??"s/d")} label="Bancas de Diputados que se renuevan en 2027"/>
+        <Metric value={senateSeats?String(senateSeats):"No renueva"} label="Senadores nacionales en 2027"/>
       </div>
-      <p className="method-note">Las bancas de Diputados por distrito y los ocho distritos que renuevan Senado corresponden a la distribución prevista para 2027. Se identifican como proyección hasta que la convocatoria oficial publique el detalle definitivo. El padrón mostrado es el antecedente 2025, nunca una cifra atribuida a 2027.</p>
+      <p className="method-note">La distribución de bancas se muestra como prevista y queda sujeta al detalle de la convocatoria oficial. Los resultados y el padrón 2025 se consultan exclusivamente dentro del simulador.</p>
       <a className="source-link" href="https://www.clarin.com/informacion-general/vota-argentina-2027-cargos-juego-fechas-clave-elecciones_0_zbZlAL8re6.html" target="_blank" rel="noreferrer">Fuente de la distribución prevista de bancas 2027 ↗</a>
     </Panel>
     <Panel title={"Qué se vota en 2027 · "+selected} tag="TU DISTRITO">
