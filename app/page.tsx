@@ -635,7 +635,7 @@ function WikipediaLegislative2023Explorer({category}:{category:"deputies"|"senat
     const load=async()=>{
       try{
         const endpoint="https://es.wikipedia.org/w/api.php?action=parse&page=Elecciones_legislativas_de_Argentina_de_2023&prop=text&format=json&origin=*";
-        const response=await fetch(endpoint,{signal:controller.signal,headers:{Accept:"application/json"}});
+        const response=await fetch(endpoint,{signal:controller.signal,credentials:"omit",headers:{Accept:"application/json"}});
         if(!response.ok)throw new Error("Wikipedia no respondió correctamente.");
         const payload=await response.json();
         const html=payload?.parse?.text?.["*"];
@@ -824,7 +824,7 @@ function ElectionNewsModule() {
     const load=async()=>{
       try{
         setLoading(true);setError("");
-        const response=await fetch("https://proxy.cors.dev/"+feedUrl,{signal:controller.signal,headers:{"Accept":"application/rss+xml, application/xml, text/xml"}});
+        const response=await fetch("https://proxy.cors.dev/"+feedUrl,{signal:controller.signal,credentials:"omit",headers:{"Accept":"application/rss+xml, application/xml, text/xml"}});
         if(!response.ok)throw new Error("No se pudo consultar Google News.");
         const xmlText=await response.text();
         const xml=new DOMParser().parseFromString(xmlText,"application/xml");
