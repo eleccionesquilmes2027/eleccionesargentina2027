@@ -185,13 +185,14 @@ function ElectionSimulator2027() {
   const historical=legislative2025DistrictResults.find(d=>d.jurisdiction===jurisdiction && d.status==="transcribed-primary-source-validated");
   const historicalCategory=historical?.categories.find(c=>c.category===category);
   const totalPct=forces.reduce((sum,f)=>sum+f.pct,0);
-  const validPct=Math.abs(totalPct-100)<0.001;\n  const canCalculate=validPct && estimatedVotes>0 && !turnoutConflict;
+  const validPct=Math.abs(totalPct-100)<0.001;
   const isPresidential=category==="Presidente y vicepresidente";
   const senateIn2027=!!district && district.senators===0;
   const estimatedVotes=Number(affirmativeVotes)||0;
   const padron=Number(registeredVoters)||0;
   const estimatedTurnout=padron>0?Math.round(padron*participation/100):null;
-  const turnoutConflict=estimatedTurnout!==null && estimatedVotes>estimatedTurnout;\n  const canCalculate=validPct && estimatedVotes>0 && !turnoutConflict;
+  const turnoutConflict=estimatedTurnout!==null && estimatedVotes>estimatedTurnout;
+  const canCalculate=validPct && estimatedVotes>0 && !turnoutConflict;\n  const canCalculate=validPct && estimatedVotes>0 && !turnoutConflict;
   const voteRows=forces.map(f=>({...f,votes:Math.round(estimatedVotes*f.pct/100)})).sort((a,b)=>b.votes-a.votes);
   const senateSeats=category==="Senadores nacionales" && senateIn2027 ? voteRows.slice(0,2).map((f,i)=>({...f,seats:i===0?2:1})) : [];
   const deputyThreshold=padron>0?padron*0.03:null;
