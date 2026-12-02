@@ -641,3 +641,5 @@ td,th{padding:13px 11px}
  .map-select-row .field-label{grid-column:auto}
  .national-sim-workspace .scenario-force-row{grid-template-columns:8px minmax(0,1fr) 62px 9px 24px}
 }
+
+.argentina-map-legend{max-height:420px;overflow:auto;align-self:stretch}
