@@ -560,7 +560,7 @@ function ArgentinaResultsMap({year,stage,selected,setSelected,category="Diputado
   const winnerFor=(jurisdiction:string)=>{
     if(scenario){
       const district=scenario.find(item=>item.jurisdiction===jurisdiction);
-      if(!district)return null;
+      if(!district||district.complete===false)return null;
       const winner=district.forces.slice().sort((a,b)=>b.pct-a.pct)[0];
       if(!winner)return null;
       const total=district.affirmative??district.baseVotes??0;
