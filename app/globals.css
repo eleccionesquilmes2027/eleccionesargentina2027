@@ -720,3 +720,12 @@ body{background:#f4f6f5;color:#172d3d}
 .home-district-picker .primary-button{white-space:nowrap}
 .home-district-picker .primary-button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:520px){.home-district-picker>div{grid-template-columns:1fr}.home-district-picker .primary-button{width:100%}}
+
+.district-stepper{margin:13px 0 15px;padding:12px;border:1px solid #e1e9e5;border-radius:8px;background:#f8faf8}
+.district-stepper-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;color:#61797a;font-size:9px;font-weight:800;letter-spacing:.5px}
+.district-stepper-heading b{color:#236f70;font-size:11px;font-variant-numeric:tabular-nums}
+.district-stepper-track{height:7px;overflow:hidden;border-radius:999px;background:#e4ece8}
+.district-stepper-track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2b8585,#d7b56d);transition:width .2s ease}
+.district-stepper-actions{display:flex;justify-content:space-between;gap:8px;margin-top:11px}
+.district-stepper-actions button{padding:8px 11px;font-size:10px}
+@media(max-width:480px){.district-stepper-actions{display:grid;grid-template-columns:1fr 1fr}.district-stepper-actions button{white-space:normal}}
