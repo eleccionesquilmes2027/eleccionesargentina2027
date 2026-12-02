@@ -6,11 +6,13 @@ import { legislative2025DataStatus, legislative2025Districts, legislative2025Tot
 import { legislative2025DistrictResults, legislative2025UnverifiedFigures } from "../data/legislative2025Results";
 import { congressSnapshot } from "../data/congress";
 import { authoritiesAsOf, executiveAuthorities, bcraAuthorities } from "../data/authorities";
+import argentinaProvincesGeo from "../data/argentinaProvincesGeo";
+import { presidentialDistrictResults2023, paso2023National, legislative2023National, legislative2025NationalDeputies } from "../data/historicalElectionData";
 
 type Force = { name: string; color: string; pct: number };
 type SavedScenario = { id:string; name:string; jurisdiction:string; category:string; forces:Force[]; seats:number; registeredVoters:number|null; affirmativeVotes:number; participation:number; createdAt:string };
 const groups = [
-  ["ELECCIONES 2027", "Inicio", "Mi distrito", "Simulador 2027"],
+  ["ELECCIONES 2027", "Inicio", "Mi distrito", "Simulador 2027", "Simulación nacional"],
   ["INFORMACIÓN", "Resultados 2023/2025", "Actualidad", "Instituciones"],
 ];
 const moreGroups = [
@@ -31,7 +33,8 @@ const descriptions: Record<string,string> = {
   "Elecciones":"Qué se vota en 2027, cuándo, dónde y qué está confirmado en cada jurisdicción.",
   "Resultados 2023/2025":"Resultados históricos por elección, distrito y categoría.",
   "Histórico electoral":"Evolución electoral con documentación y fuentes verificables.",
-  "Simulador 2027":"Armá una hipótesis de votos y mirá con claridad qué resultado produce.",
+  "Simulador 2027":"Simulá un distrito con la base electoral 2025.",
+  "Simulación nacional":"Proyectá las bancas de Diputados y Senado distrito por distrito y mirá el resultado nacional.",
   "Simulador electoral":"Construí escenarios hipotéticos para 2027 y observá cómo cambian los votos y la representación.",
   "Comparar resultados":"Contrastá escenarios con antecedentes de 2025 y 2023, sin mezclar categorías.",
   "Comparador":"Compará escenarios 2027 con resultados oficiales de 2025 y 2023.",
@@ -83,40 +86,46 @@ function DataTable({heads,rows}:{heads:string[];rows:string[][]}) {
   return <div className="table-scroll"><table><thead><tr>{heads.map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map((r,i)=><tr key={i}>{r.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody></table></div>;
 }
 export default function Home() {
-  const [active,setActive] = useState("Inicio");
-  const [jurisdiction,setJurisdiction] = useState("Todas las jurisdicciones");
-  const [filter,setFilter] = useState("");
-  const [compactHeader,setCompactHeader] = useState(false);
-  const [menuOpen,setMenuOpen] = useState(false);
+  const [active,setActive]=useState("Inicio");
+  const [jurisdiction,setJurisdiction]=useState("Todas las jurisdicciones");
+  const [filter,setFilter]=useState("");
+  const [compactHeader,setCompactHeader]=useState(false);
+  const [menuOpen,setMenuOpen]=useState(true);
+  const [history,setHistory]=useState<string[]>([]);
   useEffect(()=>{
     const onScroll=()=>setCompactHeader(window.scrollY>90);
-    onScroll();
+    const syncMenu=()=>setMenuOpen(window.innerWidth>760);
+    onScroll();syncMenu();
     window.addEventListener("scroll",onScroll,{passive:true});
-    return ()=>window.removeEventListener("scroll",onScroll);
+    window.addEventListener("resize",syncMenu);
+    return ()=>{window.removeEventListener("scroll",onScroll);window.removeEventListener("resize",syncMenu);};
   },[]);
-  const go=(item:string)=>{setActive(item);setFilter("");setMenuOpen(false);window.scrollTo({top:0,behavior:"smooth"});};
+  useEffect(()=>{window.scrollTo({top:0,left:0,behavior:"instant"});document.getElementById("main-content")?.focus({preventScroll:true});},[active]);
+  const go=(item:string)=>{if(item===active){setMenuOpen(false);window.scrollTo({top:0,left:0,behavior:"instant"});return;}setHistory(items=>[...items,active]);setActive(item);setFilter("");setMenuOpen(false);};
+  const back=()=>{setHistory(items=>{if(!items.length)return items;const next=[...items];const previous=next.pop()!;setActive(previous);return next;});setMenuOpen(false);};
+  const home=()=>{setHistory([]);setActive("Inicio");setMenuOpen(false);};
   return <main className="app-shell">
     <a className="skip-link" href="#main-content">Saltar al contenido</a>
     <header className={compactHeader?"topbar compact":"topbar"}>
       <div className="topbar-title">{compactHeader?"Elecciones 2027":<div className="breadcrumb">Argentina <span>/</span> {active}</div>}</div>
-      <div className="topbar-right"><span className="public-label">INFORMACIÓN PÚBLICA</span><button type="button" className="menu-toggle" aria-expanded={menuOpen} aria-label="Abrir o cerrar menú de navegación" onClick={()=>setMenuOpen(value=>!value)}>MENU</button></div>
+      <div className="topbar-right"><button type="button" className="header-back" onClick={back} disabled={!history.length} aria-label="Volver a la sección anterior">← Volver</button><button type="button" className="header-home" onClick={home}>Inicio</button><button type="button" className="menu-toggle" aria-expanded={menuOpen} aria-label={menuOpen?"Cerrar menú de navegación":"Abrir menú de navegación"} onClick={()=>setMenuOpen(value=>!value)}>MENU</button></div>
     </header>
-    <div className={menuOpen?"app-body menu-open":"app-body"}>
+    <div className={menuOpen?"app-body menu-open":"app-body menu-collapsed"}>
       <aside className="sidebar">
-        <a className="brand" href="#" aria-label="Elecciones Argentina 2027 — inicio" onClick={e=>{e.preventDefault();go("Inicio")}}><img className="brand-logo" src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027"/></a>
+        <a className="brand" href="#" aria-label="Elecciones Argentina 2027 — inicio" onClick={e=>{e.preventDefault();home()}}><img className="brand-logo" src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027"/></a>
         <div className="sidebar-rule"/>
         <div className="nav-scroll">
           {groups.map(group=><nav className="nav-group" key={group[0]}><p>{group[0]}</p>{group.slice(1).map(item=><button key={item} className={active===item?"nav-link selected":"nav-link"} aria-current={active===item?"page":undefined} onClick={()=>go(item)}><span className="nav-dot"/>{item}</button>)}</nav>)}
-          <details className="nav-more"><summary>Más herramientas</summary>{moreGroups.map(group=><nav className="nav-group" key={group[0]}><p>{group[0]}</p>{group.slice(1).map(item=><button key={item} className={active===item?"nav-link selected":"nav-link"} aria-current={active===item?"page":undefined} onClick={()=>go(item)}><span className="nav-dot"/>{item}</button>)}</nav>)}</details>
+          {moreGroups.map(group=><nav className="nav-group" key={group[0]}><p>{group[0]}</p>{group.slice(1).map(item=><button key={item} className={active===item?"nav-link selected":"nav-link"} aria-current={active===item?"page":undefined} onClick={()=>go(item)}><span className="nav-dot"/>{item}</button>)}</nav>)}
         </div>
         <div className="sidebar-bottom"><span className="status-dot"/> Guía electoral argentina <small>ENFOQUE 2027 · DATOS TRAZABLES</small></div>
       </aside>
       <section className="workspace">
-        <div className="page-content" id="main-content" tabIndex={-1}>
+        <div className="page-content" id="main-content" tabIndex={-1} key={active}>
           <div className="page-kicker">GUÍA ELECTORAL ARGENTINA <span/> ELECCIONES 2027</div>
           <div className="page-heading"><div><h1>{active}</h1><p>{descriptions[active]||"Explorá información electoral con fuentes y metodología documentadas."}</p></div><div className="edition">CICLO <b>2027</b></div></div>
           <div className="integrity-banner"><span className="integrity-icon">i</span><p><b>Cómo leer esta plataforma:</b> los datos oficiales están identificados como históricos o documentales; las simulaciones son hipótesis editables y nunca resultados reales.</p></div>
-          {active==="Inicio" ? <OverviewDashboard setActive={go}/> : active==="Simulador 2027" ? <ElectionSimulator2027/> : <Module active={active} jurisdiction={jurisdiction} setJurisdiction={setJurisdiction} filter={filter} setFilter={setFilter} setActive={go}/ >}
+          {active==="Inicio" ? <OverviewDashboard setActive={go}/> : active==="Simulador 2027" ? <ElectionSimulator2027/> : active==="Simulación nacional" ? <NationalSimulator2027/> : <Module active={active} jurisdiction={jurisdiction} setJurisdiction={setJurisdiction} filter={filter} setFilter={setFilter} setActive={go}/ >}
           <section className="principles"><div><span>01</span><b>Fuente visible</b><p>Cada dato debe poder rastrearse a su documento.</p></div><div><span>02</span><b>Hechos y escenarios separados</b><p>Un resultado hipotético nunca se presenta como real.</p></div><div><span>03</span><b>Comparaciones equivalentes</b><p>Solo se comparan categorías y distritos compatibles.</p></div></section>
           <footer className="footer"><img src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027" /><span>Plataforma independiente · Información pública</span><span>En desarrollo</span></footer>
         </div>
