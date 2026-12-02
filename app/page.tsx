@@ -172,7 +172,7 @@ function Module({active,jurisdiction,setJurisdiction,filter,setFilter,setActive}
   if(active==="Mapa político") return <PoliticalMapExplorer setActive={setActive}/>;
   if(active==="Gobiernos") return <><div className="two-column"><Panel title="Organización federal" tag="24 JURISDICCIONES"><div className="map-placeholder"><div className="map-silhouette">ARGENTINA</div><span>Representación territorial esquemática</span></div></Panel><Panel title="Directorio jurisdiccional"><label className="field-label" htmlFor="jurisdiction">Seleccionar jurisdicción</label><select className="text-input" id="jurisdiction" value={jurisdiction} onChange={e=>setJurisdiction(e.target.value)}><option>Todas las jurisdicciones</option>{provinces.map(p=><option key={p}>{p}</option>)}</select><div className="jurisdiction-list">{jurisdictions.filter(j=>jurisdiction==="Todas las jurisdicciones"||j.name===jurisdiction).map(j=><div key={j.name}><b>{j.name}</b><span>{j.type==="provincia"?"Provincia":"Ciudad autónoma"} · ficha institucional pendiente</span></div>)}</div></Panel></div><Panel title="Ficha institucional"><p className="body-copy">Autoridades ejecutivas, composición legislativa, calendario electoral, resultados, partidos e indicadores, con fuentes documentales asociadas.</p></Panel></>;
   if(active==="Elecciones 2027" || active==="Elecciones") return <Election2027Module setActive={setActive}/>;
-  if(active==="Resultados 2023/2025" || active==="Histórico electoral") return <HistoricalResultsNationalOverview/>;
+  if(active==="Resultados históricos" || active==="Histórico electoral") return <HistoricalResultsNationalOverview/>;
   if(active==="Noticias" || active==="Actualidad") return <ElectionNewsModule/>;
   if(active==="Comparar resultados" || active==="Comparador") return <HistoricalComparisonModule setActive={setActive}/>;
   const content:Record<string,{title:string;stats:string[];description:string}>={
@@ -218,7 +218,7 @@ function OverviewDashboard({setActive,jurisdiction,setJurisdiction}:{setActive:(
     <section className="home-main-actions" aria-label="Accesos principales">
       <button className="home-main-card home-main-card-primary" onClick={()=>setActive("Simulador 2027")}><span>01 · SIMULACIÓN POR DISTRITO</span><b>Simulá tu provincia</b><p>Partí de los resultados 2025, cambiá las fuerzas y mové los porcentajes.</p><strong>Entrar al simulador →</strong></button>
       <button className="home-main-card" onClick={()=>setActive("Simulación nacional")}><span>02 · SIMULACIÓN NACIONAL</span><b>Recorré los 24 distritos</b><p>Armá el escenario nacional y mirá cómo se distribuyen los escaños.</p><strong>Empezar recorrido →</strong></button>
-      <button className="home-main-card" onClick={()=>setActive("Resultados 2023/2025")}><span>03 · RESULTADOS HISTÓRICOS</span><b>Consultá 2023 y 2025</b><p>Mapas, resultados por provincia y composición por fuerza.</p><strong>Ver resultados →</strong></button>
+      <button className="home-main-card" onClick={()=>setActive("Resultados históricos")}><span>03 · RESULTADOS HISTÓRICOS</span><b>Consultá 2023 y 2025</b><p>Mapas, resultados por provincia y composición por fuerza.</p><strong>Ver resultados →</strong></button>
       <button className="home-main-card" onClick={()=>setActive("Noticias")}><span>04 · ACTUALIDAD</span><b>Noticias y política</b><p>Seguí la agenda electoral, nacional y parlamentaria.</p><strong>Leer noticias →</strong></button>
     </section>
     <section className="home-current-institutions" aria-label="Instituciones nacionales actuales">
@@ -290,7 +290,7 @@ function District2027Module({jurisdiction,setJurisdiction,setActive}:{jurisdicti
       </div>
       <p className="method-note">Las bancas totales de Diputados reflejan la distribución vigente de la Cámara (257 miembros); la renovación 2027 se basa en la cohorte prevista y queda sujeta a la convocatoria oficial. En Senado cada distrito tiene 3 bancas y la renovación 2027 alcanza a 8 distritos.</p>
       <a className="source-link" href="https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" target="_blank" rel="noreferrer">Fuente institucional · Sistema Electoral Argentino ↗</a>
-      <div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Simulador 2027")}>Simular este distrito →</button><button className="outline-button" onClick={()=>setActive("Resultados 2023/2025")}>Consultar resultados históricos →</button></div>
+      <div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Simulador 2027")}>Simular este distrito →</button><button className="outline-button" onClick={()=>setActive("Resultados históricos")}>Consultar resultados históricos →</button></div>
     </Panel>
   </>;
 }
@@ -929,14 +929,14 @@ function PoliticalMapExplorer({setActive}:{setActive:(s:string)=>void}) {
     <div className="results-year-switch"><button className={year==="2025"?"active":""} onClick={()=>setYear("2025")}>2025 · Legislativas</button><button className={year==="2023"?"active":""} onClick={()=>setYear("2023")}>2023 · Presidenciales</button></div>
     {year==="2025"?<div className="results-stage-switch chamber-switch"><button className={category==="Diputados nacionales"?"active":""} onClick={()=>setCategory("Diputados nacionales")}>Diputados</button><button className={category==="Senadores nacionales"?"active":""} onClick={()=>setCategory("Senadores nacionales")}>Senado</button></div>:<div className="results-stage-switch"><button className={stage==="runoff"?"active":""} onClick={()=>setStage("runoff")}>Balotaje</button><button className={stage==="firstRound"?"active":""} onClick={()=>setStage("firstRound")}>Primera vuelta</button><button className={stage==="paso"?"active":""} onClick={()=>setStage("paso")}>PASO</button></div>}
     <Panel title="Mapa de Argentina por fuerza ganadora" tag={year==="2025"?category+" · 2025":stage==="runoff"?"Balotaje 2023":stage==="firstRound"?"Primera vuelta 2023":"PASO 2023"}>
-      {year==="2023"&&stage==="paso"?<p className="sim-warning">El desglose provincial de PASO no está estructurado todavía. Se muestra el resultado nacional en Resultados 2023/2025; no se colorean provincias sin datos comprobables.</p>:null}
+      {year==="2023"&&stage==="paso"?<p className="sim-warning">El desglose provincial de PASO no está estructurado todavía. Se muestra el resultado nacional en Resultados históricos; no se colorean provincias sin datos comprobables.</p>:null}
       <ArgentinaResultsMap year={year} stage={stage} category={category} selected={selected} setSelected={setSelected}/>
       <div className="map-select-row"><label className="field-label" htmlFor="political-map-district">Provincia o CABA</label><select id="political-map-district" className="text-input" value={selected} onChange={event=>setSelected(event.target.value)}>{jurisdictions.map(j=><option key={j.name}>{j.name}</option>)}</select></div>
       {year==="2023"&&selected2023&&stage!=="paso"?<Panel title={selected} tag="RESULTADO PRESIDENCIAL"><div className="metric-grid"><Metric value={fmt(stage==="runoff"?selected2023.runoff.emitted:selected2023.firstRound.emitted)} label="Votos emitidos"/><Metric value={fmt(stage==="runoff"?selected2023.runoff.participation:selected2023.firstRound.participation)+"%"} label="Participación"/></div><p className="body-copy">Fuerza más votada: <b>{selectedWinner}</b></p></Panel>:null}
       {year==="2025"&&selectedCategory?<Panel title={selected} tag={category}><div className="metric-grid"><Metric value={fmt(selectedCategory.emitted)} label="Votos emitidos"/><Metric value={fmt(selectedCategory.affirmative)} label="Votos afirmativos"/></div><DataTable heads={["Fuerza","Votos"]} rows={selectedCategory.partyVotes.slice().sort((a,b)=>b.votes-a.votes).slice(0,5).map(p=>[p.name,fmt(p.votes)])}/></Panel>:null}
       <p className="results-footnote">La cartografía muestra los límites provinciales y no es un cartograma. Los resultados 2023 por distrito provienen de una síntesis secundaria pendiente de cotejo; los resultados 2025 usan las transcripciones disponibles y marcan por separado los datos no verificados.</p>
     </Panel>
-    <div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Resultados 2023/2025")}>Ver resultados completos →</button></div>
+    <div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Resultados históricos")}>Ver resultados completos →</button></div>
   </>;
 }
 
