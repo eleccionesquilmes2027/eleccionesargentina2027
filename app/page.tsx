@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { election2027Calendar, election2027Status, electionRecords, jurisdictions, officialSources, presidential2023, presidentialRunoff2023 } from "../data/electoral";
 import { legislative2025DataStatus, legislative2025Districts, legislative2025Totals } from "../data/legislative2025";
 import { legislative2025DistrictResults, legislative2025UnverifiedFigures } from "../data/legislative2025Results";
@@ -35,11 +35,6 @@ const descriptions: Record<string,string> = {
   "Administración":"Gestión controlada de datos, fuentes, usuarios y auditoría."
 };
 const fmt = (n:number) => new Intl.NumberFormat("es-AR",{maximumFractionDigits:1}).format(n);
-function allocate(forces:Force[], seats:number) {
-  const eligible = forces.filter(f => f.pct >= 3);
-  const quotients = eligible.flatMap(f => Array.from({length:seats},(_,i)=>({name:f.name,value:f.pct/(i+1)}))).sort((a,b)=>b.value-a.value).slice(0,seats);
-  return eligible.map(f=>({...f,seats:quotients.filter(q=>q.name===f.name).length})).sort((a,b)=>b.seats-a.seats);
-}
 function Panel({title,tag,children}:{title:string;tag?:string;children:React.ReactNode}) {
   return <section className="panel"><div className="panel-head"><h3>{title}</h3>{tag&&<span className="tag">{tag}</span>}</div>{children}</section>;
 }
@@ -53,7 +48,6 @@ export default function Home() {
   const [active,setActive] = useState("Panorama nacional");
   const [jurisdiction,setJurisdiction] = useState("Todas las jurisdicciones");
   const [filter,setFilter] = useState("");
-  const [comparison,setComparison] = useState(["Escenario base","Alternativo"]);
   return <main className="app-shell">
     <a className="skip-link" href="#main-content">Saltar al contenido</a>
     <aside className="sidebar">
@@ -68,7 +62,7 @@ export default function Home() {
         <div className="page-kicker">CENTRO DE ANÁLISIS ELECTORAL <span/> REPÚBLICA ARGENTINA</div>
         <div className="page-heading"><div><h1>{active}</h1><p>{descriptions[active]}</p></div><div className="edition">EDICIÓN DIGITAL <b>2027</b></div></div>
         <div className="integrity-banner"><span className="integrity-icon">i</span><p><b>Transparencia de datos.</b> Esta plataforma distingue información oficial, datos pendientes de validación y escenarios hipotéticos. Las cifras de demostración no representan encuestas ni resultados reales.</p></div>
-        {active==="Panorama nacional" ? <OverviewDashboard setActive={setActive}/> : active==="Simulador electoral" ? <ElectionSimulator2027/>  : <Module active={active} jurisdiction={jurisdiction} setJurisdiction={setJurisdiction} filter={filter} setFilter={setFilter} comparison={comparison} setComparison={setComparison} setActive={setActive}/>}
+        {active==="Panorama nacional" ? <OverviewDashboard setActive={setActive}/> : active==="Simulador electoral" ? <ElectionSimulator2027/>  : <Module active={active} jurisdiction={jurisdiction} setJurisdiction={setJurisdiction} filter={filter} setFilter={setFilter} setActive={setActive}/>}
         <section className="principles"><div><span>01</span><b>Datos trazables</b><p>Fuente, fecha de captura y estado de validación.</p></div><div><span>02</span><b>Integridad informativa</b><p>Separación entre hechos y simulaciones.</p></div><div><span>03</span><b>Metodología abierta</b><p>Cálculos documentados y reproducibles.</p></div></section>
         <footer className="footer"><img src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027" /><span>Plataforma independiente · Información pública</span><span>Prototipo 0.3.0</span></footer>
       </div>
