@@ -4,15 +4,9 @@
   "description": "Explorá qué se vota en Argentina en 2027, simulá escenarios y consultá resultados históricos.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f4f6f5",
-  "theme_color": "#102f46",
+  "background_color": "#ffffff",
+  "theme_color": "#74c6ed",
   "icons": [
-    {
-      "src": "/apple-touch-icon.png",
-      "sizes": "180x180",
-      "type": "image/png",
-      "purpose": "any"
-    },
     {
       "src": "/icon.svg",
       "sizes": "192x192",
