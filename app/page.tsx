@@ -769,7 +769,9 @@ function HistoricalResultsNationalOverview() {
       <Panel title="Congreso nacional · legislativas 2023" tag="DIPUTADOS Y SENADO"><div className="metric-grid"><Metric value={chamber==="deputies"?"130":"24"} label={chamber==="deputies"?"Bancas de Diputados renovadas":"Bancas de Senado renovadas"}/><Metric value={fmt(congressTotals.emitted)} label="Votos emitidos"/><Metric value={fmt(congressTotals.affirmative)} label="Votos afirmativos"/><Metric value={fmt(congressTotals.participation)+"%"} label="Participación"/></div><div className="results-stage-switch chamber-switch"><button className={chamber==="deputies"?"active":""} onClick={()=>setChamber("deputies")}>Diputados</button><button className={chamber==="senate"?"active":""} onClick={()=>setChamber("senate")}>Senado</button></div><div className="historical-seat-composition"><div className="historical-seat-bar">{congressSeatForces.map(force=><i key={force.name} title={force.name+": "+force.seats+" bancas"} style={{width:(congressSeatTotal?force.seats/congressSeatTotal*100:0)+"%",background:forceColor(forceGroup(force.name))}}/>)}</div><div className="historical-seat-legend">{congressSeatForces.map(force=><span key={force.name}><i style={{background:forceColor(forceGroup(force.name))}}/>{force.name} · {force.seats}</span>)}</div></div><DataTable heads={["Fuerza","Votos","%","Bancas obtenidas"]} rows={congressRows}/><p className="results-footnote">Resumen nacional secundario de Wikipedia. Diputados y Senado tienen totales de votos y porcentajes distintos: el Senado solo se eligió en ocho distritos. Las actas definitivas por distrito están publicadas por la CNE; la transcripción distrital de legislativas 2023 todavía no está incorporada en esta plataforma.</p><a className="source-link" href={legislative2023National.sourceUrl} target="_blank" rel="noreferrer">Ver síntesis secundaria de legislativas 2023 ↗</a><a className="source-link" href="https://www.electoral.gob.ar/nuevo/paginas/btn/actas_esc_generales2023.php" target="_blank" rel="noreferrer">Consultar actas definitivas de 2023 por distrito ↗</a></Panel>
       <WikipediaLegislative2023Explorer category={chamber==="deputies"?"deputies":"senate"}/>
     </>}
-    <Histor
+    <HistoricalElectionArchive/>
+  </>;
+}
 
 function HistoricalElectionArchive(){
   const legislativeYears=[2025,2023,2021,2019,2017,2015,2013,2011,2009,2007,2005,2003,2001,1999,1997,1995,1993,1991,1989,1987,1985,1983];
@@ -778,10 +780,7 @@ function HistoricalElectionArchive(){
     <p className="body-copy">Índice de elecciones nacionales con enlaces a las síntesis históricas de Wikipedia. La incorporación de resultados estructurados se ampliará por año, cámara y distrito, conservando la fuente de cada dato.</p>
     <div className="archive-year-grid"><div><b>Elecciones legislativas</b><div>{legislativeYears.map(year=><a key={year} href={`https://es.wikipedia.org/wiki/Elecciones_legislativas_de_Argentina_de_${year}`} target="_blank" rel="noreferrer">{year} ↗</a>)}</div></div><div><b>Elecciones presidenciales</b><div>{presidentialYears.map(year=><a key={year} href={`https://es.wikipedia.org/wiki/Elecciones_presidenciales_de_Argentina_de_${year}`} target="_blank" rel="noreferrer">{year} ↗</a>)}</div></div></div>
   </Panel>;
-}icalElectionArchive/>
-  </>;
 }
-
 
 function HistoricalComparisonModule({setActive}:{setActive:(s:string)=>void}) {
   const [scenarios,setScenarios]=useState<SavedScenario[]>([]);
