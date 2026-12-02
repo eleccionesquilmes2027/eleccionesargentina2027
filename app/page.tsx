@@ -319,7 +319,7 @@ function ElectionSimulator2027() {
     setRegisteredVoters(historical.registeredVoters===null?"":String(historical.registeredVoters));
     setAffirmativeVotes(String(historicalCategory.affirmative));
     if(historical.participationPct!==null)setParticipation(historical.participationPct);
-    setNotice(historical.status==="transcribed-primary-source-validated"?"Se cargó la base 2025 validada. Editá los porcentajes para construir tu hipótesis 2027.": "Se cargó la base 2025 disponible, pero el acta requiere revisión. Usala como referencia provisoria.");
+    setNotice(historicalCategoryIsDeputiesProxy?"No hubo elección de Senado en este distrito en 2025. Se cargaron los porcentajes de Diputados 2025 como referencia de fuerzas, no como resultado de Senado.":historical.status==="transcribed-primary-source-validated"?"Se cargó la base 2025 validada. Editá los porcentajes para construir tu hipótesis 2027.":"Se cargó la base 2025 disponible, pero el acta requiere revisión. Usala como referencia provisoria.");
   };
   useEffect(()=>{
     if(isPresidential){
