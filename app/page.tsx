@@ -531,9 +531,9 @@ function ElectionSimulator2027() {
         {name:"Unión por la Patria",votes:firstRound.massa,color:"#00a4d6"},
         {name:"La Libertad Avanza",votes:firstRound.milei,color:"#6c4c99"},
         {name:"Juntos por el Cambio",votes:firstRound.bullrich,color:"#d6a800"},
-        {name:"Hacemos por Nuestro País",votes:firstRound.schie­retti,color:"#2e8b73"},
+        {name:"Hacemos por Nuestro País",votes:firstRound.schiaretti,color:"#2e8b73"},
         {name:"Frente de Izquierda",votes:firstRound.bregman,color:"#d85b62"}
-      ].map(force=>({...force,name:force.name.replace("schie­retti","Schie­retti")}));
+      ];
       const listedVotes=historicalForces.reduce((sum,force)=>sum+force.votes,0);
       setForces(roundPercentages(historicalForces.map(force=>({...force,pct:listedVotes?force.votes/listedVotes*100:0}))));
       setRegisteredVoters("");
