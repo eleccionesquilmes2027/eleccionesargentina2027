@@ -699,7 +699,6 @@ function WikipediaLegislative2023Explorer({category}:{category:"deputies"|"senat
   const winner=current?.parties.slice().sort((a,b)=>b.votes-a.votes)[0];
   return <Panel title="Legislativas 2023 · resultados por distrito" tag="WIKIPEDIA · FUENTE SECUNDARIA">
     <p className="body-copy">Se recuperan las tablas distritales de la página de Wikipedia en tiempo real. Los votos y bancas se muestran como aparecen en esa fuente secundaria; no se recalculan ni se presentan como actas oficiales.</p>
-    <div className="results-stage-switch chamber-switch"><button className={category==="deputies"?"active":""} onClick={()=>{setSelected("Buenos Aires");}}>Diputados</button><button className={category==="senate"?"active":""} onClick={()=>{setSelected("Buenos Aires");}}>Senado</button></div>
     {loading&&<div className="news-feed-empty">Consultando las tablas distritales de Wikipedia…</div>}
     {!loading&&error&&<div className="sim-warning"><b>No se pudo cargar automáticamente la tabla.</b><p>{error} La fuente original sigue disponible para consulta.</p><a className="source-link" href={legislative2023National.sourceUrl} target="_blank" rel="noreferrer">Abrir resultados distritales en Wikipedia ↗</a></div>}
     {!loading&&rows.length>0&&<>
