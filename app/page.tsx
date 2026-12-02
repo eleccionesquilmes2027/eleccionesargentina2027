@@ -136,7 +136,7 @@ export default function Home() {
           <div className="page-heading"><div><h1>{active}</h1><p>{descriptions[active]||"Explorá información electoral con fuentes y metodología documentadas."}</p></div><div className="edition">VERSIÓN <b>1.0</b></div></div>
           <div className="integrity-banner"><span className="integrity-icon">i</span><p><b>Cómo leer esta plataforma:</b> los resultados históricos identifican su fuente; las simulaciones son hipótesis editables y nunca resultados reales.</p></div>
           <div className="section-navigation" aria-label="Navegación de sección"><button type="button" onClick={back} disabled={navHistory.length===0}>← Volver</button><button type="button" onClick={home}>Inicio</button><span>{active}</span></div>
-          {active==="Inicio" ? <OverviewDashboard setActive={go}/> : active==="Simulador 2027" ? <ElectionSimulator2027/> : active==="Simulación nacional" ? <NationalSimulator2027/> : <Module active={active} jurisdiction={jurisdiction} setJurisdiction={setJurisdiction} filter={filter} setFilter={setFilter} setActive={go}/ >}
+          {active==="Inicio" ? <OverviewDashboard setActive={go} jurisdiction={jurisdiction} setJurisdiction={setJurisdiction}/> : active==="Simulador 2027" ? <ElectionSimulator2027/> : active==="Simulación nacional" ? <NationalSimulator2027/> : <Module active={active} jurisdiction={jurisdiction} setJurisdiction={setJurisdiction} filter={filter} setFilter={setFilter} setActive={go}/ >}
           <section className="principles"><div><span>01</span><b>Fuente visible</b><p>Cada dato debe poder rastrearse a su documento.</p></div><div><span>02</span><b>Hechos y escenarios separados</b><p>Un resultado hipotético nunca se presenta como real.</p></div><div><span>03</span><b>Comparaciones equivalentes</b><p>Solo se comparan categorías y distritos compatibles.</p></div></section>
           <footer className="footer"><img src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027"/><span>Plataforma independiente · Información pública</span><span>Versión 1.0</span></footer>
         </div>
@@ -185,7 +185,7 @@ const districtTiles = [
 ];
 
 
-function OverviewDashboard({setActive}:{setActive:(s:string)=>void}) {
+function OverviewDashboard({setActive,jurisdiction,setJurisdiction}:{setActive:(s:string)=>void;jurisdiction:string;setJurisdiction:(s:string)=>void}) {
   const validated = legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-validated").length;
   const review = legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-review-required").length;
   const pending = legislative2025Districts.filter(d=>d.actaStatus==="published-pending-transcription").length;
@@ -195,9 +195,12 @@ function OverviewDashboard({setActive}:{setActive:(s:string)=>void}) {
       <span className="section-index">ARGENTINA · CICLO ELECTORAL 2027</span>
       <h2>Prepará el escenario de <em>2027.</em></h2>
       <p>Consultá qué se vota, seguí el calendario por provincia, simulá resultados y comparalos con los antecedentes de 2025 y 2023.</p>
+      <div className="home-district-picker">
+        <label htmlFor="home-district">¿De qué distrito sos?</label>
+        <div><select id="home-district" className="text-input" value={jurisdiction==="Todas las jurisdicciones"?"":jurisdiction} onChange={event=>setJurisdiction(event.target.value)}><option value="" disabled>Seleccioná tu provincia o CABA…</option>{jurisdictions.map(item=><option key={item.name} value={item.name}>{item.name}</option>)}</select><button className="primary-button" onClick={()=>setActive("Mi distrito")} disabled={!jurisdiction||jurisdiction==="Todas las jurisdicciones"}>Ver qué voto →</button></div>
+      </div>
       <div className="home-hero-actions">
-        <button className="primary-button" onClick={()=>setActive("Mi distrito")}>Elegir mi distrito →</button>
-        <button className="outline-button" onClick={()=>setActive("Simulación nacional")}>Simular todos los distritos</button>
+        <button className="outline-button" onClick={()=>setActive("Simulación nacional")}>Simular los 24 distritos →</button>
       </div>
     </section>
     <div className="section-intro"><div><span className="section-index">01 / AGENDA ELECTORAL</span><h2>El calendario 2027, primero</h2><p>Fechas y convocatorias con su estado documental.</p></div><button className="text-action" onClick={()=>setActive("Elecciones 2027")}>Ver calendario completo →</button></div>
