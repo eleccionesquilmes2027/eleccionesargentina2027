@@ -599,7 +599,7 @@ function HistoricalResultsNationalOverview() {
       {chamber==="deputies"?<Panel title="Diputados nacionales · total por fuerza" tag="127 BANCAS RENOVADAS">
         <div className="metric-grid"><Metric value="127" label="Bancas en renovación"/><Metric value="24" label="Distritos electorales"/><Metric value={String(validated)} label="Actas transcritas y validadas"/><Metric value={String(review+pending)} label="En revisión o pendientes"/></div>
         <div className="national-force-table">{legislative2025NationalDeputies.forces.map((force,index)=><div className="national-force-row" key={force.name}><span>{index+1}</span><b>{force.name}</b><strong>{fmt(force.votes)}</strong><em>{fmt(force.pct)}%</em><small>{force.seats} bancas</small></div>)}</div>
-        <div className="results-footnote">Otras agrupaciones sumaron 8 bancas. La síntesis nacional agrupa listas vinculadas a alianzas según Wikipedia; no reemplaza una sumatoria oficial de las 24 actas.</div>
+        <div className="results-footnote">Otras agrupaciones sumaron 5 bancas. La síntesis nacional agrupa listas vinculadas a alianzas según Wikipedia; no reemplaza una sumatoria oficial de las 24 actas.</div>
         <a className="source-link" href={legislative2025NationalDeputies.sourceUrl} target="_blank" rel="noreferrer">Ver síntesis secundaria y referencias ↗</a>
       </Panel>:<Panel title="Senadores nacionales · total por fuerza" tag="24 BANCAS RENOVADAS">
         <div className="metric-grid"><Metric value="24" label="Bancas en renovación"/><Metric value="8" label="Distritos electorales"/><Metric value="13" label="Bancas de La Libertad Avanza"/><Metric value="9" label="Bancas de Fuerza Patria y listas vinculadas"/></div>
