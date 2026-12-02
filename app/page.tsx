@@ -179,7 +179,7 @@ function District2027Module({jurisdiction,setJurisdiction,setActive}:{jurisdicti
   const district=legislative2025Districts.find(d=>d.jurisdiction===selected || (selected==="Ciudad Autónoma de Buenos Aires" && d.jurisdiction==="CABA"));
   const events=election2027Calendar.filter(e=>e.jurisdiction===selected || (selected==="Ciudad Autónoma de Buenos Aires" && e.jurisdiction==="CABA"));
   const historical=legislative2025DistrictResults.find(d=>d.jurisdiction===selected && d.status==="transcribed-primary-source-validated");
-  const senateSeats=district?.senators===0?3:0;
+  const senateCycleLabel="A confirmar por la convocatoria y el cronograma oficial 2027";
   return <>
     <section className="methodology-hero election-module-hero">
       <span className="section-index">TU DISTRITO · ELECCIONES 2027</span>
@@ -193,11 +193,11 @@ function District2027Module({jurisdiction,setJurisdiction,setActive}:{jurisdicti
       </select>
       <div className="metric-grid">
         <Metric value={String(district?.deputies ?? "s/d")} label="Bancas de Diputados renovadas en 2025 · referencia del ciclo"/>
-        <Metric value={String(senateSeats || "No renueva")} label="Bancas de Senado previstas por el ciclo 2027"/>
+        <Metric value="A confirmar" label="Renovación de Senado 2027"/>
         <Metric value={String(events.length)} label="Convocatorias provinciales cargadas"/>
         <Metric value="24/10/2027" label="Elección nacional · fecha legal prevista"/>
       </div>
-      <p className="method-note">La fecha nacional del 24 de octubre de 2027 es una previsión derivada del Código Electoral Nacional y requiere convocatoria formal. La renovación de bancas legislativas se informa según el ciclo bienal/trienal; la convocatoria 2027 debe confirmar cargos y cantidades.</p>
+      <p className="method-note">La fecha nacional del 24 de octubre de 2027 es una previsión derivada del Código Electoral Nacional y requiere convocatoria formal. La referencia de Diputados se basa en el ciclo bienal de renovación. La distribución de Senado no se deduce automáticamente de 2025: requiere verificar el cronograma específico de 2027.</p>
     </Panel>
     <Panel title="Calendario de tu distrito" tag="2027">
       {events.length ? events.map(e=><div className="source-row" key={e.jurisdiction+e.date}><div><b>{new Date(e.date+"T12:00:00").toLocaleDateString("es-AR")} · {e.event}</b><small>{e.detail}</small></div><a href={e.sourceUrl} target="_blank" rel="noreferrer">{e.status==="decreto-publicado"?"Decreto publicado":e.status==="anunciado-pendiente-decreto"?"Anunciado · falta formalizar":"Fecha prevista"} ↗</a></div>) : <div className="empty-state"><h3>Sin convocatoria provincial cargada</h3><p>Esto no significa que no haya elecciones: la fecha o los cargos provinciales todavía no están incorporados a esta agenda.</p></div>}
@@ -205,7 +205,7 @@ function District2027Module({jurisdiction,setJurisdiction,setActive}:{jurisdicti
     </Panel>
     <Panel title="Qué se renueva en el Congreso nacional" tag="CICLO LEGISLATIVO">
       <p className="body-copy">En Diputados se renueva la mitad de la Cámara cada dos años. En el Senado se renueva un tercio cada dos años. La referencia de 2025 ayuda a identificar el ciclo, pero la distribución definitiva de cargos debe contrastarse con la convocatoria oficial de 2027.</p>
-      <div className="metric-grid"><Metric value={String(district?.deputies ?? "s/d")} label="Diputados · referencia 2025"/><Metric value={String(senateSeats || 0)} label="Senadores · ciclo previsto 2027"/></div>
+      <div className="metric-grid"><Metric value={String(district?.deputies ?? "s/d")} label="Diputados · referencia 2025"/><Metric value="A confirmar" label="Senadores · convocatoria 2027"/></div>
       {historical ? <p className="method-note">Hay resultados legislativos 2025 transcritos y validados para este distrito. La base se podrá usar en el simulador, manteniendo visible su fuente.</p> : <p className="sim-warning">La transcripción 2025 de este distrito está pendiente o requiere revisión. El simulador deberá mostrar esa advertencia y no tratar cifras secundarias como oficiales.</p>}
       <div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Simulador 2027")}>Simular este distrito →</button><button className="outline-button" onClick={()=>setActive("Resultados 2023/2025")}>Ver resultados históricos</button></div>
     </Panel>
@@ -303,7 +303,7 @@ function ElectionSimulator2027() {
       <div><label className="field-label" htmlFor="sim-name">Nombre del escenario</label><input id="sim-name" className="text-input" value={scenario} onChange={e=>setScenario(e.target.value)}/></div>
     </div>
     {category==="Senadores nacionales"&&<p className={senateIn2027?"sim-info":"sim-warning"}>{senateIn2027?"Según el ciclo de renovación, este distrito no eligió senadores nacionales en 2025 y corresponde verificar su renovación en 2027. Se simulan 3 bancas: 2 para la lista más votada y 1 para la segunda.":"Este distrito eligió senadores nacionales en 2025; no le corresponde renovar esa categoría en 2027 según el ciclo de renovación por tercios."}</p>}
-    {category==="Diputados nacionales"&&<p className="sim-warning">La cantidad de bancas de Diputados a renovar en cada distrito en 2027 debe confirmarse con la distribución oficial de cargos. Ingresala manualmente: no se infiere de las bancas renovadas en 2025.</p>}
+    {category==="Diputados nacionales"&&<p className="sim-warning">La cantidad de bancas de Diputados a renovar en cada distrito en 2027 debe confirmarse con la distribución oficial de cargos. Ingresala manualmente: la referencia de 2025 no reemplaza la convocatoria.</p>}
     {isPresidential&&<p className="sim-info">Escenario presidencial nacional. La Constitución prevé elección en primera vuelta con más del 45% de los votos afirmativos, o al menos 40% y una diferencia superior a 10 puntos sobre la fórmula siguiente (arts. 97 y 98).</p>}
     </Panel>
     <div className="sim-step-heading"><span>2</span><div><b>Armá tu escenario</b><p>Ingresá los votos y repartí porcentajes entre las listas.</p></div></div><div className="simulator-grid">
