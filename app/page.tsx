@@ -187,7 +187,7 @@ function Election2027Module({setActive}:{setActive:(s:string)=>void}) {
   const [status,setStatus]=useState("Todas");
   const filtered=election2027Calendar.filter(e=>(e.jurisdiction+" "+e.event+" "+e.detail).toLocaleLowerCase("es-AR").includes(filter.toLocaleLowerCase("es-AR"))&&(status==="Todas"||e.status===status));
   const rows=filtered.map(e=>[new Date(e.date+"T12:00:00").toLocaleDateString("es-AR"),e.jurisdiction,e.event,e.status==="decreto-publicado"?"Decreto publicado":e.status==="anunciado-pendiente-decreto"?"Anunciado · falta decreto":"Fecha legal prevista"]);
-  const executiveRows=executiveElections2027.filter(e=>(e.jurisdiction+" "+e.office).toLocaleLowerCase("es-AR").includes(filter.toLocaleLowerCase("es-AR"))).map(e=>[e.jurisdiction,e.office,e.date?new Date(e.date+"T12:00:00").toLocaleDateString("es-AR"):"Fecha provincial no publicada"]);
+  const executiveRows=executiveElections2027.filter(e=>(e.jurisdiction+" "+e.office).toLocaleLowerCase("es-AR").includes(filter.toLocaleLowerCase("es-AR"))).map(e=>{const event=e.date?election2027Calendar.find(item=>item.jurisdiction===e.jurisdiction&&item.date===e.date):undefined;return [e.jurisdiction,e.office,e.date?new Date(e.date+"T12:00:00").toLocaleDateString("es-AR"):"Fecha provincial no publicada",event?.status==="decreto-publicado"?"Decreto publicado":event?.status==="anunciado-pendiente-decreto"?"Anunciada · falta decreto":"Sin fecha formal publicada"];});
   return <>
     <section className="methodology-hero election-module-hero"><span className="section-index">AGENDA ELECTORAL · 2027</span><h2>Qué se vota, dónde y cuándo.</h2><p>El calendario distingue convocatorias formalizadas, anuncios pendientes de decreto y fechas previstas por ley. Se actualizará a medida que se publiquen normas oficiales.</p><div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Simulador 2027")}>Simular un escenario →</button><button className="outline-button" onClick={()=>setActive("Resultados 2023/2025")}>Ver antecedentes 2025/2023</button></div></section>
     <div className="metric-grid"><Metric value={String(election2027Calendar.length)} label="Hitos cargados"/><Metric value={String(election2027Calendar.filter(e=>e.status==="decreto-publicado").length)} label="Con decreto publicado"/><Metric value={String(election2027Calendar.filter(e=>e.status==="anunciado-pendiente-decreto").length)} label="Anunciados · pendientes"/><Metric value="24/10/2027" label="Fecha nacional prevista"/></div>
@@ -199,7 +199,7 @@ function Election2027Module({setActive}:{setActive:(s:string)=>void}) {
     </Panel>
     <Panel title="Elecciones a gobernador y jefe de Gobierno" tag="21 PROVINCIAS + CABA">
       <p className="body-copy">En 2027 vencen los mandatos ejecutivos de 21 provincias y de la Ciudad Autónoma de Buenos Aires. Corrientes y Santiago del Estero no eligen gobernador ese año. Cuando la fecha provincial no fue publicada, se muestra el cargo que se elige sin inventar un día.</p>
-      <DataTable heads={["Distrito","Cargo ejecutivo","Fecha provincial"]} rows={executiveRows}/>
+      <DataTable heads={["Distrito","Cargo ejecutivo","Fecha provincial","Estado"]} rows={executiveRows}/>
       <a className="source-link" href="https://www.clarin.com/informacion-general/vota-argentina-2027-cargos-juego-fechas-clave-elecciones_0_zbZlAL8re6.html" target="_blank" rel="noreferrer">Fuente de mandatos y cargos ejecutivos 2027 ↗</a>
     </Panel>
     <Panel title="Elecciones nacionales" tag="OCTUBRE 2027"><div className="election-national-callout"><b>24 de octubre de 2027</b><span>Fecha prevista por el artículo 53 del Código Electoral Nacional. La convocatoria formal todavía está pendiente.</span></div><div className="validation-rules"><div><b>PASO nacionales</b><p>{election2027Status.primariesStatus}</p></div><div><b>Candidaturas y alianzas</b><p>No se publican como confirmadas hasta contar con oficialización documental.</p></div><div><b>Categorías nacionales</b><p>Presidencia, Diputados y Senado según los cargos que correspondan renovar y la convocatoria oficial. El detalle por distrito debe confirmarse con el cronograma y la normativa vigente.</p></div></div></Panel>
@@ -326,7 +326,7 @@ function ElectionSimulator2027() {
       setForces([]);
       setRegisteredVoters("");
       setAffirmativeVotes("");
-      setNotice("En 2025 no hubo elección presidencial. La referencia presidencial correcta es 2023; esta base provincial se incorporará por distrito.");
+      setNotice("En 2025 no hubo elección presidencial. Para este escenario ingresá las fuerzas y porcentajes manualmente; la comparación histórica presidencial debe usar los resultados de 2023, no los legislativos de 2025.");
       return;
     }
     if(!historical || !historicalCategory){
@@ -349,7 +349,7 @@ function ElectionSimulator2027() {
     catch{setNotice("No se pudo guardar el escenario en este dispositivo.");}
   };
   const exportScenario=()=>{
-    const payload={product:"Elecciones Argentina 2027",type:"hypothetical-scenario",scenario,jurisdiction:isPresidential?"Argentina":jurisdiction,category,forces,estimatedAffirmativeVotes:estimatedVotes,registeredVoters:padron||null,estimatedParticipationPct:participation,seatsToRenew:category==="Diputados nacionales"?seats:category==="Senadores nacionales"?3:null,createdAt:new Date().toISOString(),disclaimer:"Hipótesis del usuario. No es pronóstico, encuesta ni resultado oficial. Las bancas de Diputados se ingresan manualmente y la distribución D'Hondt requiere el padrón estimado del distrito."};
+    const payload={product:"Elecciones Argentina 2027",type:"hypothetical-scenario",scenario,jurisdiction:isPresidential?"Argentina":jurisdiction,category,forces,estimatedAffirmativeVotes:estimatedVotes,registeredVoters:padron||null,estimatedParticipationPct:participation,seatsToRenew:category==="Diputados nacionales"?seats:category==="Senadores nacionales"?3:null,createdAt:new Date().toISOString(),disclaimer:"Hipótesis del usuario. No es pronóstico, encuesta ni resultado oficial. Las bancas de Diputados se calculan por distrito; padrón y votos base corresponden a 2025 salvo que el usuario los modifique."};
     const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));const link=document.createElement("a");link.href=url;link.download="escenario-electoral-2027.json";link.click();URL.revokeObjectURL(url);
   };
   return <>
@@ -368,7 +368,7 @@ function ElectionSimulator2027() {
         <label className="field-label" htmlFor="sim-padrón">Electores habilitados · referencia del padrón 2025</label><input id="sim-padrón" className="text-input" type="number" min="0" value={registeredVoters} onChange={e=>setRegisteredVoters(e.target.value)}/>
         <label className="field-label sim-field-gap" htmlFor="sim-participation">Participación hipotética: {fmt(participation)}%</label><input id="sim-participation" type="range" min="40" max="95" step="0.5" value={participation} onChange={e=>setParticipation(Number(e.target.value))}/>
         {estimatedTurnout!==null&&<p className="sim-muted">Votantes estimados con estos supuestos: <b>{fmt(estimatedTurnout)}</b></p>}
-        <label className="field-label sim-field-gap" htmlFor="sim-affirmative">¿Cuántos votos afirmativos estimás?</label><input id="sim-affirmative" className="text-input" type="number" min="1" value={affirmativeVotes} onChange={e=>setAffirmativeVotes(e.target.value)}/>
+        <label className="field-label sim-field-gap" htmlFor="sim-affirmative">Votos afirmativos estimados · base 2025 editable</label><input id="sim-affirmative" className="text-input" type="number" min="1" value={affirmativeVotes} onChange={e=>setAffirmativeVotes(e.target.value)}/>
         <p className="sim-muted">Ingresá un número aproximado. No se deduce automáticamente de la participación porque puede haber votos en blanco y nulos.</p>
         {category==="Diputados nacionales"&&<>{padron>0&&<p className="sim-muted">Base de padrón 2025 cargada: <b>{fmt(padron)} electores</b>. Umbral legal de referencia: 3% del padrón ({fmt(Math.ceil(padron*.03))} votos). El umbral se aplica al padrón, no a los votos afirmativos.</p>}{!padron&&<p className="sim-warning">El padrón 2025 no está disponible en el acta cargada. No se inventa una cantidad de electores 2027.</p>}</>}
         <div className="sim-action-row"><button className="primary-button" onClick={save}>Guardar escenario</button><button className="outline-button" onClick={exportScenario}>Exportar datos ↓</button></div>{notice&&<p className="inline-notice" role="status">{notice}</p>}
