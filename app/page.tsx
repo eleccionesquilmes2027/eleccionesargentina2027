@@ -111,7 +111,7 @@ export default function Home() {
     window.history.pushState({section:item},"",`#${encodeURIComponent(item)}`);
     setNavHistory(items=>[...items,active]);setActive(item);setFilter("");setMenuOpen(false);
   };
-  const home=()=>{if(active!=="Inicio")window.history.pushState({section:"Inicio"},"","#Inicio");setNavHistory([]);setActive("Inicio");setMenuOpen(false);};
+  const home=()=>{if(active!=="Inicio"){window.history.pushState({section:"Inicio"},"","#Inicio");setNavHistory(items=>[...items,active]);}setActive("Inicio");setMenuOpen(false);};
   const back=()=>{if(navHistory.length>0)window.history.back();else home();};
   return <main className="app-shell">
     <a className="skip-link" href="#main-content">Saltar al contenido</a>
