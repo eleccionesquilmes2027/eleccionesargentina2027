@@ -48,7 +48,7 @@ function build2025ScenarioForces(partyVotes:{name:string;votes:number}[]):Force[
   const total=partyVotes.reduce((sum,p)=>sum+p.votes,0);
   if(!total)return [];
   const used=new Set<string>();
-  const matches=(pattern:RegExp)=>partyVotes.filter(p=>pattern.test(p.name.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase()));
+  const matches=(pattern:RegExp)=>partyVotes.filter(p=>pattern.test(p.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()));
   const take=(pattern:RegExp)=>matches(pattern).reduce((sum,p)=>{used.add(p.name);return sum+p.votes;},0);
   const lla=take(/libertad avanza/);
   const union=take(/fuerza patria|union por la patria/);
@@ -287,7 +287,6 @@ function ElectionSimulator2027() {
   const [affirmativeVotes,setAffirmativeVotes]=useState("");
   const [participation,setParticipation]=useState(70);
   const [notice,setNotice]=useState("");
-  const district=legislative2025Districts.find(d=>d.jurisdiction===jurisdiction);
   const historical=legislative2025DistrictResults.find(d=>d.jurisdiction===jurisdiction);
   const seats=deputies2027ByDistrict.find(d=>d.jurisdiction===jurisdiction)?.seats||0;
   const senateIn2027=senate2027Districts.includes(jurisdiction);
@@ -344,7 +343,7 @@ function ElectionSimulator2027() {
     if(estimatedVotes<=0){setNotice("Ingresá una cantidad positiva de votos afirmativos estimados.");return;}
     if(turnoutConflict){setNotice("Los votos afirmativos no pueden superar los votantes estimados con el padrón y la participación ingresados.");return;}
     if(category==="Diputados nacionales" && (!padron || seats<1)){setNotice("Para distribuir Diputados necesitás ingresar el padrón estimado y las bancas a renovar según la convocatoria.");return;}
-    if(category==="Senadores nacionales" && !senateIn2027){setNotice("El distrito seleccionado renovó Senado en 2025; no le corresponde renovación nacional en 2027 según el ciclo trienal.");return;}
+    if(category==="Senadores nacionales" && !senateIn2027){setNotice("Este distrito no integra la renovación del Senado nacional prevista para 2027.");return;}
     const item:SavedScenario={id:Date.now().toString(),name:scenario,jurisdiction:isPresidential?"Argentina":jurisdiction,category,forces,seats,registeredVoters:padron||null,affirmativeVotes:estimatedVotes,participation,createdAt:new Date().toISOString()};
     try{const current:SavedScenario[]=JSON.parse(localStorage.getItem("a27-scenarios-2027")||"[]");current.unshift(item);localStorage.setItem("a27-scenarios-2027",JSON.stringify(current.slice(0,30)));setNotice("Escenario guardado en este dispositivo. Ya aparece en el comparador.");}
     catch{setNotice("No se pudo guardar el escenario en este dispositivo.");}
