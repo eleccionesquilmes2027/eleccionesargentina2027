@@ -162,47 +162,47 @@ export const election2027Calendar: {
   {
     jurisdiction: "Neuquén",
     date: "2027-02-14",
-    event: "Elecciones provinciales y municipales",
+    event: "Gobernador/a, vicegobernador/a, legislatura provincial y autoridades municipales",
     status: "decreto-publicado",
-    detail: "Convocatoria provincial publicada mediante Decreto 1860/2026.",
+    detail: "Convocatoria publicada mediante Decreto 1860/2026. Incluye gobernador/a, vicegobernador/a, legislatura provincial y autoridades municipales.",
     sourceUrl: "https://boficial.neuquen.gov.ar/LeyesDecretosDetalle?Id=426435",
   },
   {
     jurisdiction: "Chubut",
     date: "2027-03-21",
-    event: "Elecciones provinciales",
+    event: "Gobernador/a, vicegobernador/a y legislatura provincial",
     status: "decreto-publicado",
-    detail: "Convocatoria provincial publicada mediante Decreto 1872/2026.",
+    detail: "Convocatoria publicada mediante Decreto 1872/2026. Incluye gobernador/a, vicegobernador/a y cargos legislativos provinciales.",
     sourceUrl: "https://electoralchubut.gob.ar/wp-content/uploads/2026/11/DTO-1872.pdf",
   },
   {
     jurisdiction: "Santa Fe",
     date: "2027-04-18",
-    event: "PASO provinciales anunciadas",
+    event: "PASO provinciales · gobernador/a, legisladores y cargos locales",
     status: "anunciado-pendiente-decreto",
-    detail: "Fecha anunciada por el Poder Ejecutivo provincial; formalización pendiente.",
+    detail: "Fecha anunciada por el Poder Ejecutivo provincial para seleccionar candidaturas provinciales; formalización pendiente.",
     sourceUrl: "https://www.santafe.gov.ar/",
   },
   {
     jurisdiction: "Tucumán",
     date: "2027-05-09",
-    event: "Elecciones provinciales",
+    event: "Gobernador/a, vicegobernador/a y cargos provinciales",
     status: "decreto-publicado",
-    detail: "Convocatoria oficial informada mediante decreto provincial.",
+    detail: "Convocatoria provincial informada para elegir gobernador/a, vicegobernador/a, legisladores, intendentes y concejales.",
     sourceUrl: "https://www.tucuman.gob.ar/",
   },
   {
     jurisdiction: "Salta",
     date: "2027-05-16",
-    event: "Elecciones provinciales",
+    event: "Gobernador/a, vicegobernador/a y legislatura provincial",
     status: "decreto-publicado",
-    detail: "Convocatoria oficializada mediante Decreto 762/2026.",
+    detail: "Convocatoria oficializada mediante Decreto 762/2026 para elegir autoridades ejecutivas y legislativas provinciales.",
     sourceUrl: "https://electoralsalta.gob.ar/informacion/2027/cronograma.pdf",
   },
   {
     jurisdiction: "Santa Fe",
     date: "2027-06-13",
-    event: "Elecciones provinciales generales anunciadas",
+    event: "Elecciones generales provinciales · gobernador/a, legisladores y cargos locales",
     status: "anunciado-pendiente-decreto",
     detail: "Fecha anunciada por el Poder Ejecutivo provincial; formalización pendiente.",
     sourceUrl: "https://www.santafe.gov.ar/",
@@ -210,7 +210,7 @@ export const election2027Calendar: {
   {
     jurisdiction: "Catamarca",
     date: "2027-10-24",
-    event: "Elecciones provinciales unificadas con las nacionales",
+    event: "Gobernador/a, vicegobernador/a y cargos provinciales junto con la elección nacional",
     status: "anunciado-pendiente-decreto",
     detail: "Unificación anunciada por el gobernador; se debe actualizar al publicarse la convocatoria provincial.",
     sourceUrl: "https://www.catamarca.gob.ar/",
@@ -244,3 +244,69 @@ export const presidentialRunoff2023 = {
   sourceUrl: "https://www.electoral.gov.ar/nuevo/paginas/btn/actas2023.php",
   note: "Escrutinio definitivo consolidado a partir de las actas de las 24 Juntas Electorales Nacionales. Porcentajes sobre votos afirmativos. Los totales nacionales incluyen los sufragios computados en las actas definitivas; participación publicada: 76,32%.",
 };
+
+
+// Proyección de cargos nacionales 2027 por distrito. Distribución periodística
+// publicada el 02/12/2026; no reemplaza la convocatoria formal de la CNE.
+export const deputies2027ByDistrict: { jurisdiction: string; seats: number }[] = [
+  { jurisdiction: "Buenos Aires", seats: 35 },
+  { jurisdiction: "Ciudad Autónoma de Buenos Aires", seats: 12 },
+  { jurisdiction: "Catamarca", seats: 2 },
+  { jurisdiction: "Chaco", seats: 3 },
+  { jurisdiction: "Chubut", seats: 3 },
+  { jurisdiction: "Córdoba", seats: 9 },
+  { jurisdiction: "Corrientes", seats: 4 },
+  { jurisdiction: "Entre Ríos", seats: 4 },
+  { jurisdiction: "Formosa", seats: 3 },
+  { jurisdiction: "Jujuy", seats: 3 },
+  { jurisdiction: "La Pampa", seats: 2 },
+  { jurisdiction: "La Rioja", seats: 3 },
+  { jurisdiction: "Mendoza", seats: 5 },
+  { jurisdiction: "Misiones", seats: 4 },
+  { jurisdiction: "Neuquén", seats: 2 },
+  { jurisdiction: "Río Negro", seats: 3 },
+  { jurisdiction: "Salta", seats: 4 },
+  { jurisdiction: "San Juan", seats: 3 },
+  { jurisdiction: "San Luis", seats: 2 },
+  { jurisdiction: "Santa Cruz", seats: 2 },
+  { jurisdiction: "Santa Fe", seats: 10 },
+  { jurisdiction: "Santiago del Estero", seats: 4 },
+  { jurisdiction: "Tierra del Fuego, Antártida e Islas del Atlántico Sur", seats: 3 },
+  { jurisdiction: "Tucumán", seats: 5 },
+];
+
+export const senate2027Districts = [
+  "Catamarca", "Chubut", "Córdoba", "Corrientes",
+  "La Pampa", "Mendoza", "Santa Fe", "Tucumán",
+];
+
+const executiveElectionSource2027 = "https://www.clarin.com/informacion-general/vota-argentina-2027-cargos-juego-fechas-clave-elecciones_0_zbZlAL8re6.html";
+export const executiveElections2027: {
+  jurisdiction: string;
+  office: string;
+  date: string | null;
+  sourceUrl: string;
+}[] = [
+  { jurisdiction: "Buenos Aires", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Catamarca", office: "Gobernador/a y vicegobernador/a", date: "2027-10-24", sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Chaco", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Chubut", office: "Gobernador/a y vicegobernador/a", date: "2027-03-21", sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Córdoba", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Entre Ríos", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Formosa", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Jujuy", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "La Pampa", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "La Rioja", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Mendoza", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Misiones", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Neuquén", office: "Gobernador/a y vicegobernador/a", date: "2027-02-14", sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Río Negro", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Salta", office: "Gobernador/a y vicegobernador/a", date: "2027-05-16", sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "San Juan", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "San Luis", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Santa Cruz", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Santa Fe", office: "Gobernador/a y vicegobernador/a", date: "2027-06-13", sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Tierra del Fuego, Antártida e Islas del Atlántico Sur", office: "Gobernador/a y vicegobernador/a", date: null, sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Tucumán", office: "Gobernador/a y vicegobernador/a", date: "2027-05-09", sourceUrl: executiveElectionSource2027 },
+  { jurisdiction: "Ciudad Autónoma de Buenos Aires", office: "Jefe/a y vicejefe/a de Gobierno", date: null, sourceUrl: executiveElectionSource2027 },
+];

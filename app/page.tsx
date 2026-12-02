@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { election2027Calendar, election2027Status, electionRecords, jurisdictions, officialSources, presidential2023, presidentialRunoff2023 } from "../data/electoral";
+import { election2027Calendar, election2027Status, electionRecords, jurisdictions, officialSources, presidential2023, presidentialRunoff2023, deputies2027ByDistrict, senate2027Districts, executiveElections2027 } from "../data/electoral";
 import { legislative2025DataStatus, legislative2025Districts, legislative2025Totals } from "../data/legislative2025";
 import { legislative2025DistrictResults, legislative2025UnverifiedFigures } from "../data/legislative2025Results";
 import { congressSnapshot } from "../data/congress";
@@ -43,6 +43,35 @@ const descriptions: Record<string,string> = {
   "Fuentes y metodología":"Origen, validación, versiones y metodología de los datos."
 };
 const fmt = (n:number) => new Intl.NumberFormat("es-AR",{maximumFractionDigits:1}).format(n);
+
+function build2025ScenarioForces(partyVotes:{name:string;votes:number}[]):Force[] {
+  const total=partyVotes.reduce((sum,p)=>sum+p.votes,0);
+  if(!total)return [];
+  const used=new Set<string>();
+  const matches=(pattern:RegExp)=>partyVotes.filter(p=>pattern.test(p.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()));
+  const take=(pattern:RegExp)=>matches(pattern).reduce((sum,p)=>{used.add(p.name);return sum+p.votes;},0);
+  const lla=take(/libertad avanza/);
+  const union=take(/fuerza patria|union por la patria/);
+  const left=take(/izquierda|movimiento al socialismo|politica obrera|partido obrero|nueva izquierda|partido socialista/);
+  const colors=["#315b8a","#9b7a56","#478477","#bd9250","#8993a2","#8b6a9c","#4f83a1","#b56d60"];
+  const districtForce=partyVotes.filter(p=>!used.has(p.name)).sort((a,b)=>b.votes-a.votes)[0];
+  const entries:{name:string;votes:number}[]=[
+    {name:"La Libertad Avanza",votes:lla},
+    {name:"Unión por la Patria / Fuerza Patria",votes:union},
+    {name:districtForce?districtForce.name:"Fuerza provincial principal",votes:districtForce?.votes||0},
+    {name:"Izquierda",votes:left},
+  ];
+  if(districtForce)used.add(districtForce.name);
+  const remaining=partyVotes.filter(p=>!used.has(p.name)).sort((a,b)=>b.votes-a.votes);
+  const relevant=remaining.filter(p=>p.votes/total>=0.03);
+  relevant.forEach(p=>{entries.push({name:p.name,votes:p.votes});used.add(p.name);});
+  const otherVotes=partyVotes.filter(p=>!used.has(p.name)).reduce((sum,p)=>sum+p.votes,0);
+  if(otherVotes>0)entries.push({name:"Otras fuerzas",votes:otherVotes});
+  const mapped=entries.map((item,i)=>({name:item.name,color:colors[i%colors.length],pct:Number((item.votes/total*100).toFixed(3))}));
+  const sum=mapped.reduce((acc,item)=>acc+item.pct,0);
+  if(mapped.length)mapped[mapped.length-1].pct=Number((mapped[mapped.length-1].pct+100-sum).toFixed(3));
+  return mapped;
+}
 function Panel({title,tag,children}:{title:string;tag?:string;children:React.ReactNode}) {
   return <section className="panel"><div className="panel-head"><h3>{title}</h3>{tag&&<span className="tag">{tag}</span>}</div>{children}</section>;
 }
@@ -158,6 +187,7 @@ function Election2027Module({setActive}:{setActive:(s:string)=>void}) {
   const [status,setStatus]=useState("Todas");
   const filtered=election2027Calendar.filter(e=>(e.jurisdiction+" "+e.event+" "+e.detail).toLocaleLowerCase("es-AR").includes(filter.toLocaleLowerCase("es-AR"))&&(status==="Todas"||e.status===status));
   const rows=filtered.map(e=>[new Date(e.date+"T12:00:00").toLocaleDateString("es-AR"),e.jurisdiction,e.event,e.status==="decreto-publicado"?"Decreto publicado":e.status==="anunciado-pendiente-decreto"?"Anunciado · falta decreto":"Fecha legal prevista"]);
+  const executiveRows=executiveElections2027.filter(e=>(e.jurisdiction+" "+e.office).toLocaleLowerCase("es-AR").includes(filter.toLocaleLowerCase("es-AR"))).map(e=>{const event=e.date?election2027Calendar.find(item=>item.jurisdiction===e.jurisdiction&&item.date===e.date):undefined;return [e.jurisdiction,e.office,e.date?new Date(e.date+"T12:00:00").toLocaleDateString("es-AR"):"Fecha provincial no publicada",event?.status==="decreto-publicado"?"Decreto publicado":event?.status==="anunciado-pendiente-decreto"?"Anunciada · falta decreto":"Sin fecha formal publicada"];});
   return <>
     <section className="methodology-hero election-module-hero"><span className="section-index">AGENDA ELECTORAL · 2027</span><h2>Qué se vota, dónde y cuándo.</h2><p>El calendario distingue convocatorias formalizadas, anuncios pendientes de decreto y fechas previstas por ley. Se actualizará a medida que se publiquen normas oficiales.</p><div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Simulador 2027")}>Simular un escenario →</button><button className="outline-button" onClick={()=>setActive("Resultados 2023/2025")}>Ver antecedentes 2025/2023</button></div></section>
     <div className="metric-grid"><Metric value={String(election2027Calendar.length)} label="Hitos cargados"/><Metric value={String(election2027Calendar.filter(e=>e.status==="decreto-publicado").length)} label="Con decreto publicado"/><Metric value={String(election2027Calendar.filter(e=>e.status==="anunciado-pendiente-decreto").length)} label="Anunciados · pendientes"/><Metric value="24/10/2027" label="Fecha nacional prevista"/></div>
@@ -167,6 +197,11 @@ function Election2027Module({setActive}:{setActive:(s:string)=>void}) {
       {filtered.map(e=><div className="source-row" key={e.jurisdiction+e.date}><div><b>{e.jurisdiction} · {e.event}</b><small>{e.detail}</small></div><a href={e.sourceUrl} target="_blank" rel="noreferrer">Ver fuente ↗</a></div>)}
       {filtered.length===0&&<p className="method-note">No hay hitos que coincidan con esos filtros.</p>}
     </Panel>
+    <Panel title="Elecciones a gobernador y jefe de Gobierno" tag="21 PROVINCIAS + CABA">
+      <p className="body-copy">En 2027 vencen los mandatos ejecutivos de 21 provincias y de la Ciudad Autónoma de Buenos Aires. Corrientes y Santiago del Estero no eligen gobernador ese año. Cuando la fecha provincial no fue publicada, se muestra el cargo que se elige sin inventar un día.</p>
+      <DataTable heads={["Distrito","Cargo ejecutivo","Fecha provincial","Estado"]} rows={executiveRows}/>
+      <a className="source-link" href="https://www.clarin.com/informacion-general/vota-argentina-2027-cargos-juego-fechas-clave-elecciones_0_zbZlAL8re6.html" target="_blank" rel="noreferrer">Fuente de mandatos y cargos ejecutivos 2027 ↗</a>
+    </Panel>
     <Panel title="Elecciones nacionales" tag="OCTUBRE 2027"><div className="election-national-callout"><b>24 de octubre de 2027</b><span>Fecha prevista por el artículo 53 del Código Electoral Nacional. La convocatoria formal todavía está pendiente.</span></div><div className="validation-rules"><div><b>PASO nacionales</b><p>{election2027Status.primariesStatus}</p></div><div><b>Candidaturas y alianzas</b><p>No se publican como confirmadas hasta contar con oficialización documental.</p></div><div><b>Categorías nacionales</b><p>Presidencia, Diputados y Senado según los cargos que correspondan renovar y la convocatoria oficial. El detalle por distrito debe confirmarse con el cronograma y la normativa vigente.</p></div></div></Panel>
     <Panel title="Criterio de publicación" tag="TRANSPARENCIA"><p className="body-copy">Una fecha con decreto publicado tiene respaldo normativo. Un anuncio político o institucional se muestra como pendiente de formalización. Una fecha derivada del Código Electoral se identifica como prevista por ley, no como convocatoria ya emitida.</p></Panel>
   </>;
@@ -175,14 +210,19 @@ function Election2027Module({setActive}:{setActive:(s:string)=>void}) {
 
 function District2027Module({jurisdiction,setJurisdiction,setActive}:{jurisdiction:string;setJurisdiction:(s:string)=>void;setActive:(s:string)=>void}) {
   const selected=jurisdiction==="Todas las jurisdicciones"?"Buenos Aires":jurisdiction;
-  const district=legislative2025Districts.find(d=>d.jurisdiction===selected || (selected==="Ciudad Autónoma de Buenos Aires" && d.jurisdiction==="CABA"));
-  const events=election2027Calendar.filter(e=>e.jurisdiction===selected || (selected==="Ciudad Autónoma de Buenos Aires" && e.jurisdiction==="CABA"));
-  const historical=legislative2025DistrictResults.find(d=>d.jurisdiction===selected && d.status==="transcribed-primary-source-validated");
+  const district=legislative2025Districts.find(d=>d.jurisdiction===selected);
+  const events=election2027Calendar.filter(e=>e.jurisdiction===selected);
+  const executive=executiveElections2027.find(e=>e.jurisdiction===selected);
+  const deputySeats=deputies2027ByDistrict.find(d=>d.jurisdiction===selected)?.seats;
+  const senateSeats=senate2027Districts.includes(selected)?3:0;
+  const historical=legislative2025DistrictResults.find(d=>d.jurisdiction===selected);
+  const formatDate=(date:string)=>new Date(date+"T12:00:00").toLocaleDateString("es-AR",{day:"numeric",month:"long",year:"numeric"});
+  const executiveEvent=executive?.date?events.find(e=>e.date===executive.date):undefined;
   return <>
     <section className="methodology-hero election-module-hero">
       <span className="section-index">TU DISTRITO · ELECCIONES 2027</span>
       <h2>¿Qué se vota donde vivís?</h2>
-      <p>Seleccioná una provincia o CABA para consultar el calendario, los cargos nacionales que se renuevan y los antecedentes legislativos de 2025.</p>
+      <p>Elegí tu provincia o CABA. Vas a ver cargos ejecutivos, bancas nacionales en juego y los datos 2025 que sirven como base de simulación.</p>
     </section>
     <Panel title="Elegí tu distrito" tag="PUNTO DE PARTIDA">
       <label className="field-label" htmlFor="my-district">Provincia o Ciudad Autónoma de Buenos Aires</label>
@@ -190,26 +230,36 @@ function District2027Module({jurisdiction,setJurisdiction,setActive}:{jurisdicti
         {jurisdictions.map(j=><option key={j.name} value={j.name}>{j.name}</option>)}
       </select>
       <div className="metric-grid">
-        <Metric value={String(district?.deputies ?? "s/d")} label="Bancas de Diputados renovadas en 2025 · referencia del ciclo"/>
-        <Metric value="A confirmar" label="Renovación de Senado 2027"/>
-        <Metric value={String(events.length)} label="Convocatorias provinciales cargadas"/>
-        <Metric value="24/10/2027" label="Elección nacional · fecha legal prevista"/>
+        <Metric value={String(deputySeats??"s/d")} label="Diputados nacionales · bancas previstas 2027"/>
+        <Metric value={senateSeats?String(senateSeats):"No renueva"} label="Senadores nacionales · 2027"/>
+        <Metric value={historical?.registeredVoters?fmt(historical.registeredVoters):"s/d"} label="Electores habilitados · padrón 2025"/>
+        <Metric value={historical?.voters?fmt(historical.voters):"s/d"} label="Votantes · elección 2025"/>
       </div>
-      <p className="method-note">La fecha nacional del 24 de octubre de 2027 es una previsión derivada del Código Electoral Nacional y requiere convocatoria formal. La referencia de Diputados se basa en el ciclo bienal de renovación. La distribución de Senado no se deduce automáticamente de 2025: requiere verificar el cronograma específico de 2027.</p>
+      <p className="method-note">Las bancas de Diputados por distrito y los ocho distritos que renuevan Senado corresponden a la distribución prevista para 2027. Se identifican como proyección hasta que la convocatoria oficial publique el detalle definitivo. El padrón mostrado es el antecedente 2025, nunca una cifra atribuida a 2027.</p>
+      <a className="source-link" href="https://www.clarin.com/informacion-general/vota-argentina-2027-cargos-juego-fechas-clave-elecciones_0_zbZlAL8re6.html" target="_blank" rel="noreferrer">Fuente de la distribución prevista de bancas 2027 ↗</a>
     </Panel>
-    <Panel title="Calendario de tu distrito" tag="2027">
-      {events.length ? events.map(e=><div className="source-row" key={e.jurisdiction+e.date}><div><b>{new Date(e.date+"T12:00:00").toLocaleDateString("es-AR")} · {e.event}</b><small>{e.detail}</small></div><a href={e.sourceUrl} target="_blank" rel="noreferrer">{e.status==="decreto-publicado"?"Decreto publicado":e.status==="anunciado-pendiente-decreto"?"Anunciado · falta formalizar":"Fecha prevista"} ↗</a></div>) : <div className="empty-state"><h3>Sin convocatoria provincial cargada</h3><p>Esto no significa que no haya elecciones: la fecha o los cargos provinciales todavía no están incorporados a esta agenda.</p></div>}
-      <div className="source-row"><div><b>Elección nacional</b><small>Presidencia y renovación parcial del Congreso. Fecha legal prevista: 24 de octubre de 2027, pendiente de convocatoria.</small></div><button className="text-action" onClick={()=>setActive("Elecciones 2027")}>Ver calendario nacional →</button></div>
+    <Panel title="Elección ejecutiva provincial" tag="GOBERNADOR / JEFE DE GOBIERNO">
+      {executive ? <div className="source-row">
+        <div><b>{executive.office}</b><small>{executive.date?"Fecha prevista: "+formatDate(executive.date)+(executiveEvent?.status==="decreto-publicado"?" · decreto publicado":executiveEvent?.status==="anunciado-pendiente-decreto"?" · fecha anunciada, formalización pendiente":""):"El mandato vence en 2027. La fecha provincial todavía no fue publicada en una convocatoria."}</small></div>
+        <a href={executive.sourceUrl} target="_blank" rel="noreferrer">Ver calendario y fuente ↗</a>
+      </div> : <div className="empty-state"><h3>No se elige gobernador en este distrito durante 2027</h3><p>El calendario de mandatos identifica a Corrientes y Santiago del Estero como excepciones para la elección ejecutiva provincial de 2027.</p></div>}
+      {events.length ? events.map(e=><div className="source-row" key={e.jurisdiction+e.date}><div><b>{formatDate(e.date)} · {e.event}</b><small>{e.detail}</small></div><a href={e.sourceUrl} target="_blank" rel="noreferrer">{e.status==="decreto-publicado"?"Decreto publicado":e.status==="anunciado-pendiente-decreto"?"Fecha anunciada":"Fecha prevista"} ↗</a></div>) : null}
+      <p className="method-note">También pueden elegirse legisladores provinciales, intendentes, concejales y otras autoridades locales. La lista exacta de cargos se completa con cada convocatoria provincial; no se presume que todas las jurisdicciones voten las mismas categorías.</p>
     </Panel>
-    <Panel title="Qué se renueva en el Congreso nacional" tag="CICLO LEGISLATIVO">
-      <p className="body-copy">En Diputados se renueva la mitad de la Cámara cada dos años. En el Senado se renueva un tercio cada dos años. La referencia de 2025 ayuda a identificar el ciclo, pero la distribución definitiva de cargos debe contrastarse con la convocatoria oficial de 2027.</p>
-      <div className="metric-grid"><Metric value={String(district?.deputies ?? "s/d")} label="Diputados · referencia 2025"/><Metric value="A confirmar" label="Senadores · convocatoria 2027"/></div>
-      {historical ? <p className="method-note">Hay resultados legislativos 2025 transcritos y validados para este distrito. La base se podrá usar en el simulador, manteniendo visible su fuente.</p> : <p className="sim-warning">La transcripción 2025 de este distrito está pendiente o requiere revisión. El simulador deberá mostrar esa advertencia y no tratar cifras secundarias como oficiales.</p>}
+    <Panel title="Elección nacional y Congreso" tag="2027">
+      <div className="source-row"><div><b>Presidencia y renovación parcial del Congreso</b><small>La elección general nacional está prevista para el 24 de octubre de 2027 por el Código Electoral; falta la convocatoria formal.</small></div><button className="text-action" onClick={()=>setActive("Elecciones 2027")}>Ver calendario nacional →</button></div>
       <div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Simulador 2027")}>Simular este distrito →</button><button className="outline-button" onClick={()=>setActive("Resultados 2023/2025")}>Ver resultados históricos</button></div>
+    </Panel>
+    <Panel title="Base histórica para simular" tag="DATOS 2025">
+      {historical ? <>
+        <div className="metric-grid"><Metric value={historical.registeredVoters?fmt(historical.registeredVoters):"s/d"} label="Electores habilitados 2025"/><Metric value={historical.voters?fmt(historical.voters):"s/d"} label="Votantes 2025"/><Metric value={historical.participationPct!==null?fmt(historical.participationPct)+"%":"s/d"} label="Participación 2025"/><Metric value={historical.categories.length.toString()} label="Categorías transcritas"/></div>
+        <p className={historical.status==="transcribed-primary-source-validated"?"sim-info":"sim-warning"}>{historical.status==="transcribed-primary-source-validated"?"Acta 2025 transcripta y validada para usar como base editable.":"Hay datos 2025 transcritos, pero el acta conserva observaciones pendientes de revisión. La simulación los identifica como referencia provisoria."}</p>
+        <a className="source-link" href={historical.sourceUrl} target="_blank" rel="noreferrer">Consultar acta definitiva 2025 ↗</a>
+      </> : <p className="sim-warning">La transcripción oficial 2025 todavía no está disponible para este distrito. No se reemplaza con cifras secundarias ni se inventan porcentajes. El padrón 2025 queda como s/d hasta completar la transcripción.</p>}
+      {district&&<p className="method-note">Estado de acta 2025: {district.actaStatus==="transcribed-primary-source-validated"?"validada":district.actaStatus==="transcribed-primary-source-review-required"?"en revisión":"transcripción pendiente"}.</p>}
     </Panel>
   </>;
 }
-
 function InstitutionsModule({setActive}:{setActive:(s:string)=>void}) {
   return <>
     <section className="methodology-hero"><span className="section-index">INSTITUCIONES NACIONALES</span><h2>Quién gobierna y cómo está representado el país.</h2><p>Dos consultas principales: la composición actual del Congreso y las autoridades del Poder Ejecutivo.</p></section>
@@ -231,26 +281,24 @@ function ExecutiveAuthoritiesModule() {
 
 function ElectionSimulator2027() {
   const [jurisdiction,setJurisdiction]=useState("Buenos Aires");
-  const [category,setCategory]=useState("Presidente y vicepresidente");
+  const [category,setCategory]=useState("Diputados nacionales");
   const [scenario,setScenario]=useState("Escenario 2027");
-  const [forces,setForces]=useState<Force[]>([
-    {name:"Lista A",color:"#315b8a",pct:0},
-    {name:"Lista B",color:"#9b7a56",pct:0},
-    {name:"Lista C",color:"#478477",pct:0}
-  ]);
-  const [seats,setSeats]=useState(0);
+  const [forces,setForces]=useState<Force[]>([]);
   const [registeredVoters,setRegisteredVoters]=useState("");
   const [affirmativeVotes,setAffirmativeVotes]=useState("");
   const [participation,setParticipation]=useState(70);
   const [notice,setNotice]=useState("");
-  const district=legislative2025Districts.find(d=>d.jurisdiction===jurisdiction);
-  const historical=legislative2025DistrictResults.find(d=>d.jurisdiction===jurisdiction && d.status==="transcribed-primary-source-validated");
-  const historicalCategory=historical?.categories.find(c=>c.category===category);
+  const historical=legislative2025DistrictResults.find(d=>d.jurisdiction===jurisdiction);
+  const seats=deputies2027ByDistrict.find(d=>d.jurisdiction===jurisdiction)?.seats||0;
+  const senateIn2027=senate2027Districts.includes(jurisdiction);
+  const requestedHistoricalCategory=historical?.categories.find(c=>c.category===category);
+  const historicalCategory=requestedHistoricalCategory || (category==="Senadores nacionales"?historical?.categories.find(c=>c.category==="Diputados nacionales"):undefined);
+  const historicalCategoryIsDeputiesProxy=category==="Senadores nacionales" && !requestedHistoricalCategory && !!historicalCategory;
   const totalPct=forces.reduce((sum,f)=>sum+f.pct,0);
   const validPct=Math.abs(totalPct-100)<0.001;
   const hasPercentages=forces.some(f=>f.pct>0);
   const isPresidential=category==="Presidente y vicepresidente";
-  const senateIn2027=!!district && district.senators===0;
+  
   const estimatedVotes=Number(affirmativeVotes)||0;
   const padron=Number(registeredVoters)||0;
   const estimatedTurnout=padron>0?Math.round(padron*participation/100):null;
@@ -268,29 +316,41 @@ function ElectionSimulator2027() {
   const updateForce=(index:number,value:number)=>setForces(current=>current.map((f,i)=>i===index?{...f,pct:Math.max(0,Math.min(100,Number.isFinite(value)?value:0))}:f));
   const loadHistorical=()=>{
     if(!historicalCategory || !historical) return;
-    const source=historicalCategory.partyVotes;
-    const total=source.reduce((sum,p)=>sum+p.votes,0);
-    const mapped=source.map((p,i)=>({name:p.name,color:colors[i%colors.length],pct:total?Number((p.votes/total*100).toFixed(3)):0}));
-    const rounded=mapped.reduce((sum,f)=>sum+f.pct,0);
-    if(mapped.length) mapped[mapped.length-1].pct=Number((mapped[mapped.length-1].pct+100-rounded).toFixed(3));
-    setForces(mapped);
+    setForces(build2025ScenarioForces(historicalCategory.partyVotes));
     setRegisteredVoters(historical.registeredVoters===null?"":String(historical.registeredVoters));
     setAffirmativeVotes(String(historicalCategory.affirmative));
     if(historical.participationPct!==null)setParticipation(historical.participationPct);
-    setNotice("Se cargó la base histórica conciliada de 2025. Editá los porcentajes para construir tu hipótesis 2027.");
+    setNotice(historicalCategoryIsDeputiesProxy?"No hubo elección de Senado en este distrito en 2025. Se cargaron los porcentajes de Diputados 2025 como referencia de fuerzas, no como resultado de Senado.":historical.status==="transcribed-primary-source-validated"?"Se cargó la base 2025 validada. Editá los porcentajes para construir tu hipótesis 2027.":"Se cargó la base 2025 disponible, pero el acta requiere revisión. Usala como referencia provisoria.");
   };
+  useEffect(()=>{
+    if(isPresidential){
+      setForces([]);
+      setRegisteredVoters("");
+      setAffirmativeVotes("");
+      setNotice("En 2025 no hubo elección presidencial. Para este escenario ingresá las fuerzas y porcentajes manualmente; la comparación histórica presidencial debe usar los resultados de 2023, no los legislativos de 2025.");
+      return;
+    }
+    if(!historical || !historicalCategory){
+      setForces([]);
+      setRegisteredVoters(historical?.registeredVoters===null||!historical?"":String(historical.registeredVoters));
+      setAffirmativeVotes("");
+      setNotice("Todavía no hay resultados 2025 transcritos para esta categoría y distrito. No se cargan porcentajes inventados.");
+      return;
+    }
+    loadHistorical();
+  },[jurisdiction,category]);
   const save=()=>{
     if(!validPct){setNotice("Los porcentajes de las listas deben sumar 100%.");return;}
     if(estimatedVotes<=0){setNotice("Ingresá una cantidad positiva de votos afirmativos estimados.");return;}
     if(turnoutConflict){setNotice("Los votos afirmativos no pueden superar los votantes estimados con el padrón y la participación ingresados.");return;}
     if(category==="Diputados nacionales" && (!padron || seats<1)){setNotice("Para distribuir Diputados necesitás ingresar el padrón estimado y las bancas a renovar según la convocatoria.");return;}
-    if(category==="Senadores nacionales" && !senateIn2027){setNotice("El distrito seleccionado renovó Senado en 2025; no le corresponde renovación nacional en 2027 según el ciclo trienal.");return;}
+    if(category==="Senadores nacionales" && !senateIn2027){setNotice("Este distrito no integra la renovación del Senado nacional prevista para 2027.");return;}
     const item:SavedScenario={id:Date.now().toString(),name:scenario,jurisdiction:isPresidential?"Argentina":jurisdiction,category,forces,seats,registeredVoters:padron||null,affirmativeVotes:estimatedVotes,participation,createdAt:new Date().toISOString()};
     try{const current:SavedScenario[]=JSON.parse(localStorage.getItem("a27-scenarios-2027")||"[]");current.unshift(item);localStorage.setItem("a27-scenarios-2027",JSON.stringify(current.slice(0,30)));setNotice("Escenario guardado en este dispositivo. Ya aparece en el comparador.");}
     catch{setNotice("No se pudo guardar el escenario en este dispositivo.");}
   };
   const exportScenario=()=>{
-    const payload={product:"Elecciones Argentina 2027",type:"hypothetical-scenario",scenario,jurisdiction:isPresidential?"Argentina":jurisdiction,category,forces,estimatedAffirmativeVotes:estimatedVotes,registeredVoters:padron||null,estimatedParticipationPct:participation,seatsToRenew:category==="Diputados nacionales"?seats:category==="Senadores nacionales"?3:null,createdAt:new Date().toISOString(),disclaimer:"Hipótesis del usuario. No es pronóstico, encuesta ni resultado oficial. Las bancas de Diputados se ingresan manualmente y la distribución D'Hondt requiere el padrón estimado del distrito."};
+    const payload={product:"Elecciones Argentina 2027",type:"hypothetical-scenario",scenario,jurisdiction:isPresidential?"Argentina":jurisdiction,category,forces,estimatedAffirmativeVotes:estimatedVotes,registeredVoters:padron||null,estimatedParticipationPct:participation,seatsToRenew:category==="Diputados nacionales"?seats:category==="Senadores nacionales"?3:null,createdAt:new Date().toISOString(),disclaimer:"Hipótesis del usuario. No es pronóstico, encuesta ni resultado oficial. Las bancas de Diputados se calculan por distrito; padrón y votos base corresponden a 2025 salvo que el usuario los modifique."};
     const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));const link=document.createElement("a");link.href=url;link.download="escenario-electoral-2027.json";link.click();URL.revokeObjectURL(url);
   };
   return <>
@@ -300,25 +360,25 @@ function ElectionSimulator2027() {
       {!isPresidential&&<div><label className="field-label" htmlFor="sim-district">Distrito electoral</label><select id="sim-district" className="text-input" value={jurisdiction} onChange={e=>{setJurisdiction(e.target.value);setNotice("");}}>{jurisdictions.map(j=><option key={j.name}>{j.name}</option>)}</select></div>}
       <div><label className="field-label" htmlFor="sim-name">Nombre del escenario</label><input id="sim-name" className="text-input" value={scenario} onChange={e=>setScenario(e.target.value)}/></div>
     </div>
-    {category==="Senadores nacionales"&&<p className={senateIn2027?"sim-info":"sim-warning"}>{senateIn2027?"Según el ciclo de renovación, este distrito no eligió senadores nacionales en 2025 y corresponde verificar su renovación en 2027. Se simulan 3 bancas: 2 para la lista más votada y 1 para la segunda.":"Este distrito eligió senadores nacionales en 2025; no le corresponde renovar esa categoría en 2027 según el ciclo de renovación por tercios."}</p>}
-    {category==="Diputados nacionales"&&<p className="sim-warning">La cantidad de bancas de Diputados a renovar en cada distrito en 2027 debe confirmarse con la distribución oficial de cargos. Ingresala manualmente: la referencia de 2025 no reemplaza la convocatoria.</p>}
+    {category==="Senadores nacionales"&&<p className={senateIn2027?"sim-info":"sim-warning"}>{senateIn2027?"Este distrito integra la renovación del Senado prevista para 2027: se eligen 3 bancas, 2 para la fuerza más votada y 1 para la segunda.":"Este distrito no integra la renovación del Senado prevista para 2027."}</p>}
+    {category==="Diputados nacionales"&&<p className="sim-info">Para {jurisdiction} se proyectan <b>{seats} bancas de Diputados</b> en juego en 2027 (130 en todo el país). Es una distribución publicada para el ciclo 2027 y queda sujeta a la convocatoria formal.</p>}
     {isPresidential&&<p className="sim-info">Escenario presidencial nacional. La Constitución prevé elección en primera vuelta con más del 45% de los votos afirmativos, o al menos 40% y una diferencia superior a 10 puntos sobre la fórmula siguiente (arts. 97 y 98).</p>}
     </Panel>
     <div className="sim-step-heading"><span>2</span><div><b>Armá tu escenario</b><p>Ingresá los votos y repartí porcentajes entre las listas.</p></div></div><div className="simulator-grid">
       <Panel title="Participación y cantidad de votos" tag="PASO 2A">
-        <label className="field-label" htmlFor="sim-padrón">Cantidad de electores del padrón (necesaria para calcular bancas de Diputados)</label><input id="sim-padrón" className="text-input" type="number" min="0" value={registeredVoters} onChange={e=>setRegisteredVoters(e.target.value)}/>
+        <label className="field-label" htmlFor="sim-padrón">Electores habilitados · referencia del padrón 2025</label><input id="sim-padrón" className="text-input" type="number" min="0" value={registeredVoters} onChange={e=>setRegisteredVoters(e.target.value)}/>
         <label className="field-label sim-field-gap" htmlFor="sim-participation">Participación hipotética: {fmt(participation)}%</label><input id="sim-participation" type="range" min="40" max="95" step="0.5" value={participation} onChange={e=>setParticipation(Number(e.target.value))}/>
         {estimatedTurnout!==null&&<p className="sim-muted">Votantes estimados con estos supuestos: <b>{fmt(estimatedTurnout)}</b></p>}
-        <label className="field-label sim-field-gap" htmlFor="sim-affirmative">¿Cuántos votos afirmativos estimás?</label><input id="sim-affirmative" className="text-input" type="number" min="1" value={affirmativeVotes} onChange={e=>setAffirmativeVotes(e.target.value)}/>
+        <label className="field-label sim-field-gap" htmlFor="sim-affirmative">Votos afirmativos estimados · base 2025 editable</label><input id="sim-affirmative" className="text-input" type="number" min="1" value={affirmativeVotes} onChange={e=>setAffirmativeVotes(e.target.value)}/>
         <p className="sim-muted">Ingresá un número aproximado. No se deduce automáticamente de la participación porque puede haber votos en blanco y nulos.</p>
-        {category==="Diputados nacionales"&&<><label className="field-label sim-field-gap" htmlFor="sim-seats">Bancas de Diputados a renovar (según convocatoria)</label><input id="sim-seats" className="text-input" type="number" min="1" max="127" value={seats||""} placeholder="Ingresar cantidad de bancas" onChange={e=>setSeats(Number(e.target.value)||0)}/>{padron>0&&<p className="sim-muted">Umbral legal de referencia: 3% del padrón del distrito ({fmt(Math.ceil(padron*.03))} votos estimados). El umbral se aplica al padrón, no al total de votos afirmativos.</p>}</>}
+        {category==="Diputados nacionales"&&<>{padron>0&&<p className="sim-muted">Base de padrón 2025 cargada: <b>{fmt(padron)} electores</b>. Umbral legal de referencia: 3% del padrón ({fmt(Math.ceil(padron*.03))} votos). El umbral se aplica al padrón, no a los votos afirmativos.</p>}{!padron&&<p className="sim-warning">El padrón 2025 no está disponible en el acta cargada. No se inventa una cantidad de electores 2027.</p>}</>}
         <div className="sim-action-row"><button className="primary-button" onClick={save}>Guardar escenario</button><button className="outline-button" onClick={exportScenario}>Exportar datos ↓</button></div>{notice&&<p className="inline-notice" role="status">{notice}</p>}
       </Panel>
       <Panel title="Porcentaje por lista" tag="PASO 2B">
         <p className="sim-muted">Escribí el nombre de cada lista y el porcentaje que suponés que obtendría. La suma tiene que dar 100%.</p>
         {forces.map((f,i)=><div className="scenario-force-row" key={f.name+"-"+i}><span className="force-color" style={{background:f.color}}/><input aria-label="Nombre de la fuerza" className="text-input" value={f.name} onChange={e=>setForces(current=>current.map((x,j)=>j===i?{...x,name:e.target.value}:x))}/><input aria-label={"Porcentaje de "+f.name} className="text-input scenario-percent" type="number" min="0" max="100" step="0.1" value={f.pct} onChange={e=>updateForce(i,Number(e.target.value))}/><span>%</span><button type="button" className="remove-force" aria-label={"Quitar "+f.name} disabled={forces.length<=2} onClick={()=>setForces(current=>current.filter((_,j)=>j!==i))}>×</button></div>)}
         <div className="total-line"><span>Total de porcentajes</span><strong className={validPct?"good":"warning"}>{fmt(totalPct)}%</strong></div>
-        <div className="sim-action-row"><button className="outline-button" onClick={()=>setForces(current=>[...current,{name:"Nueva fuerza "+(current.length+1),color:colors[current.length%colors.length],pct:0}])}>+ Agregar fuerza</button>{historicalCategory&&<button className="outline-button" onClick={loadHistorical}>Cargar base 2025 conciliada</button>}</div>
+        <div className="sim-action-row"><button className="outline-button" onClick={()=>setForces(current=>[...current,{name:"Nueva fuerza "+(current.length+1),color:colors[current.length%colors.length],pct:0}])}>+ Agregar fuerza</button>{historicalCategory&&<button className="outline-button" onClick={loadHistorical}>Volver a cargar base 2025</button>}</div>
         <div className="stacked-bar sim-stacked-bar">{forces.map((f,i)=><i key={f.name+i} style={{width:Math.max(0,f.pct)+"%",background:f.color}} title={f.name+" "+fmt(f.pct)+"%"}/>)}</div>
         {!validPct&&hasPercentages&&<p className="sim-warning">Los porcentajes deben sumar 100%. Te falta distribuir {fmt(Math.max(0,100-totalPct))}%.</p>}
       </Panel>
@@ -331,9 +391,9 @@ function ElectionSimulator2027() {
       {category==="Senadores nacionales"&&<>{senateIn2027?<><h4 className="sim-result-heading">Distribución constitucional de las 3 bancas</h4>{senateSeats.map(f=><div className="scenario-result-row" key={f.name}><span>{f.name}</span><b>{f.seats} {f.seats===1?"banca":"bancas"}</b></div>)}</>:<p className="sim-warning">No se calcula asignación: este distrito no tiene renovación de Senado nacional en 2027 según el ciclo identificado.</p>}</>}
       {category==="Diputados nacionales"&&<>{padron>0&&seats>0?<><h4 className="sim-result-heading">Asignación D’Hondt ilustrativa · {seats} bancas</h4>{deputyAllocation.map(f=><div className="scenario-result-row" key={f.name}><span>{f.name}</span><b>{fmt(f.votes)} votos</b><strong>{f.seats} bancas</strong></div>)}</>:<p className="sim-warning">Para calcular bancas ingresá el padrón estimado y el número de bancas a renovar publicado en la convocatoria 2027. Sin esos datos solo se muestran porcentajes y votos hipotéticos.</p>}</>}
       </>:<div className="sim-empty-result"><b>Tu resultado va a aparecer acá.</b><p>Completá la cantidad de votos afirmativos y distribuí el 100% entre las listas. Los votos estimados se calculan automáticamente.</p><span>{fmt(totalPct)}% distribuido · {fmt(Math.max(0,100-totalPct))}% pendiente</span></div>}
-      {historicalCategory&&<p className="sim-muted">Referencia disponible: acta 2025 conciliada para {jurisdiction}. La carga de esa base es opcional; no se mezcla automáticamente con el escenario.</p>}
+      {historicalCategory&&<p className={historical?.status==="transcribed-primary-source-validated"?"sim-muted":"sim-warning"}>Base de referencia: {historicalCategoryIsDeputiesProxy?"Diputados nacionales 2025 (proxy para escenario de Senado)":category+" 2025"} · {jurisdiction}. Estado: {historical?.status==="transcribed-primary-source-validated"?"transcripción validada":"transcripción pendiente de revisión"}. {historicalCategoryIsDeputiesProxy?"No hubo elección de Senado en este distrito en 2025; se usa Diputados como referencia de fuerzas, no como resultado de Senado.":""}</p>}
     </Panel>
-    <p className="method-note">Todos los resultados son simulaciones creadas a partir de supuestos editables. No son encuestas, predicciones ni resultados oficiales. Para Diputados, el número de bancas y el padrón deben confirmarse con documentación de 2027. La simulación de Senado aplica la regla constitucional 2+1 únicamente en distritos cuya renovación 2027 corresponde según el ciclo 2025.</p>
+    <p className="method-note">Todos los resultados son simulaciones creadas a partir de supuestos editables. No son encuestas, predicciones ni resultados oficiales. Las bancas 2027 se toman de la distribución por distrito publicada y quedan sujetas a convocatoria formal. El padrón y los votos base son datos de 2025, no estimaciones de electores 2027. La simulación de Senado aplica la regla constitucional 2+1 en los ocho distritos de renovación 2027.</p>
   </>;
 }
 
