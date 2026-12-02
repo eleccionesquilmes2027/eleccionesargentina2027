@@ -306,17 +306,21 @@ function InstitutionsModule({setActive}:{setActive:(s:string)=>void}) {
 }
 
 function ExecutiveAuthoritiesModule() {
+  const president=executiveAuthorities.filter(person=>person.role.includes("Presidente de la Nación")||person.role.includes("Vicepresidenta"));
+  const cabinet=executiveAuthorities.filter(person=>person.role.includes("Jefe de Gabinete")||person.role.includes("Ministro")||person.role.includes("Ministra"));
+  const secretariat=executiveAuthorities.filter(person=>person.role.includes("Secretaria General"));
   return <>
-    <Panel title="Poder Ejecutivo nacional" tag={"NÓMINA CONSULTADA · "+authoritiesAsOf}>
-      <p className="body-copy">Presidencia, Jefatura de Gabinete, Secretaría General y ministerios. Cada ficha enlaza la fuente institucional utilizada para identificar a la autoridad.</p>
-      <div className="authority-card-grid">{executiveAuthorities.map(person=><article className="authority-card" key={person.role}><span>{person.role}</span><b>{person.name}</b><a href={person.sourceUrl} target="_blank" rel="noreferrer">{person.sourceLabel} ↗</a></article>)}</div>
+    <section className="methodology-hero"><span className="section-index">PODER EJECUTIVO NACIONAL</span><h2>Presidencia, Jefatura de Gabinete y ministerios.</h2><p>La estructura del Ejecutivo se presenta por organismo y cartera. Cada autoridad enlaza el registro institucional utilizado; los cargos sin titular confirmado no se completan por inferencia.</p></section>
+    <Panel title="Presidencia de la Nación" tag={"CORTE "+authoritiesAsOf}><div className="authority-card-grid">{president.map(person=><article className="authority-card" key={person.role}><span>{person.role}</span><b>{person.name}</b><a href={person.sourceUrl} target="_blank" rel="noreferrer">{person.sourceLabel} ↗</a></article>)}</div><div className="authority-card-grid">{secretariat.map(person=><article className="authority-card" key={person.role}><span>{person.role}</span><b>{person.name}</b><a href={person.sourceUrl} target="_blank" rel="noreferrer">{person.sourceLabel} ↗</a></article>)}</div></Panel>
+    <Panel title="Jefatura de Gabinete y ministerios" tag="GABINETE NACIONAL">
+      <p className="body-copy">Autoridades a cargo de la coordinación del gabinete y de las carteras nacionales vigentes. La nómina corresponde al corte indicado y debe cotejarse con los decretos de designación ante cada cambio.</p>
+      <div className="authority-card-grid">{cabinet.map(person=><article className="authority-card" key={person.role}><span>{person.role}</span><b>{person.name}</b><a href={person.sourceUrl} target="_blank" rel="noreferrer">{person.sourceLabel} ↗</a></article>)}</div>
+      <div className="source-row"><div><b>Estructura oficial de ministerios nacionales</b><small>Listado institucional de carteras y organismos del Poder Ejecutivo.</small></div><a href="https://www.argentina.gob.ar/jefatura/ministerios-nacionales" target="_blank" rel="noreferrer">Consultar estructura ↗</a></div>
+      <div className="source-row"><div><b>Autoridades y designaciones de Jefatura de Gabinete</b><small>Organigrama, decretos y nómina de autoridades.</small></div><a href="https://www.argentina.gob.ar/jefatura/transparencia/autoridades-personal" target="_blank" rel="noreferrer">Consultar designaciones ↗</a></div>
+      <div className="source-row"><div><b>Ministerio del Interior · competencias</b><small>El DNU 571/2026 suprimió el Ministerio del Interior y reasignó sus competencias a la Jefatura de Gabinete.</small></div><a href="https://www.boletinoficial.gov.ar/detalleAviso/primera/343964/20260703" target="_blank" rel="noreferrer">Consultar DNU 571/2026 ↗</a></div>
     </Panel>
-    <Panel title="Banco Central de la República Argentina" tag="BCRA · DIRECTORIO">
-      <p className="body-copy">Autoridades superiores y miembros del Directorio según el listado institucional del Banco Central.</p>
-      <div className="authority-card-grid">{bcraAuthorities.map(person=><article className="authority-card" key={person.role+person.name}><span>{person.role}</span><b>{person.name}</b><a href={person.sourceUrl} target="_blank" rel="noreferrer">{person.sourceLabel} ↗</a></article>)}</div>
-      <div className="source-row"><div><b>Designaciones y nómina de autoridades</b><small>Decretos de designación y cargos informados por el BCRA.</small></div><a href="https://www.bcra.gob.ar/designacion-de-autoridades-y-nomina-de-personal/" target="_blank" rel="noreferrer">Consultar designaciones ↗</a></div>
-    </Panel>
-    <p className="method-note">Corte de consulta: {authoritiesAsOf}. Las autoridades pueden cambiar durante el mandato; la fecha y los enlaces de cada ficha permiten volver a verificar la vigencia. Nómina del Poder Ejecutivo basada en comunicación oficial del 8/11/2026 y páginas institucionales; BCRA según su Directorio oficial.</p>
+    <Panel title="Banco Central de la República Argentina" tag="AUTORIDAD AUTÁRQUICA"><p className="body-copy">El BCRA no integra el gabinete ministerial. Se incluye separado por su relevancia institucional y autonomía.</p><div className="authority-card-grid">{bcraAuthorities.map(person=><article className="authority-card" key={person.role+person.name}><span>{person.role}</span><b>{person.name}</b><a href={person.sourceUrl} target="_blank" rel="noreferrer">{person.sourceLabel} ↗</a></article>)}</div><div className="source-row"><div><b>Designaciones y nómina de autoridades</b><small>Decretos de designación y cargos informados por el BCRA.</small></div><a href="https://www.bcra.gob.ar/designacion-de-autoridades-y-nomina-de-personal/" target="_blank" rel="noreferrer">Consultar designaciones ↗</a></div></Panel>
+    <p className="method-note">Corte de consulta: {authoritiesAsOf}. Fuentes: Presidencia, Jefatura de Gabinete, ministerios nacionales y Boletín Oficial. Las autoridades pueden cambiar durante el mandato; los enlaces permiten volver a verificar su vigencia.</p>
   </>;
 }
 
@@ -959,67 +963,88 @@ function LegislativeResultsExplorer({initialCategory="Diputados nacionales",sele
   </Panel>;
 }
 
+type ParliamentMember = { slug:string; nombre:string; camara:"Diputados"|"Senadores"; provincia:string; bloque:string; mandato:string; url:string; verificado?:boolean };
+type ParliamentApiPage = { total:number; pagina:number; limite:number; datos:ParliamentMember[] };
 function CongressModule() {
-  const [chamber,setChamber] = useState<"deputies"|"senate">("deputies");
-  const [query,setQuery] = useState("");
-  const current = congressSnapshot[chamber];
-  const blocks = current.blocks.filter(block=>block.name.toLowerCase().includes(query.toLowerCase()));
-  const assigned = current.blocks.reduce((sum,block)=>sum+block.seats,0);
-  const title = chamber==="deputies"?"Cámara de Diputados":"Senado de la Nación";
+  const [chamber,setChamber]=useState<"Diputados"|"Senadores">("Diputados");
+  const [query,setQuery]=useState("");
+  const [district,setDistrict]=useState("Todos");
+  const [block,setBlock]=useState("Todos");
+  const [roster,setRoster]=useState<ParliamentMember[]>([]);
+  const [loading,setLoading]=useState(true);
+  const [loadError,setLoadError]=useState("");
+  const current=chamber==="Diputados"?congressSnapshot.deputies:congressSnapshot.senate;
+  const assigned=current.blocks.reduce((sum,item)=>sum+item.seats,0);
   const seatPalette=["#315b8a","#9b7a56","#478477","#bd9250","#8993a2","#8b6a9c","#4f83a1","#b56d60","#6d8797","#a76c56","#5d806b","#8a789b"];
-  const seatSequence=current.blocks.flatMap((block,index)=>Array.from({length:block.seats},()=>({name:block.name,color:seatPalette[index%seatPalette.length]})));
-  const seatRows=chamber==="deputies"?[28,34,40,46,52,57]:[12,16,20,24];
+  const seatSequence=current.blocks.flatMap((item,index)=>Array.from({length:item.seats},()=>({name:item.name,color:seatPalette[index%seatPalette.length]})));
+  const seatRows=chamber==="Diputados"?[28,34,40,46,52,57]:[12,16,20,24];
   const seatPositions=seatRows.flatMap((capacity,row)=>Array.from({length:capacity},(_,col)=>{const radius=55+row*21;const angle=Math.PI+(Math.PI*(col+0.5)/capacity);return {x:200+radius*Math.cos(angle),y:190+radius*Math.sin(angle)};}));
+  useEffect(()=>{
+    let mounted=true;
+    const load=async()=>{
+      try{
+        setLoading(true);setLoadError("");
+        const pages=await Promise.all([1,2,3,4].map(async pagina=>{
+          const response=await fetch("https://dipudata.com/api/legisladores?pagina="+pagina+"&limite=100");
+          if(!response.ok)throw new Error("No se pudo consultar el directorio parlamentario.");
+          return await response.json() as ParliamentApiPage;
+        }));
+        const all=pages.flatMap(page=>page.datos||[]);
+        const unique=Array.from(new Map(all.map(person=>[person.camara+":"+person.slug,person])).values());
+        if(mounted){setRoster(unique);if(unique.length===0)setLoadError("La fuente no devolvió integrantes.");}
+      }catch(error){if(mounted)setLoadError(error instanceof Error?error.message:"No se pudo cargar el directorio.");}
+      finally{if(mounted)setLoading(false);}
+    };
+    void load();
+    return ()=>{mounted=false;};
+  },[]);
+  const chamberRoster=roster.filter(person=>person.camara===chamber);
+  const districts=[...new Set(chamberRoster.map(person=>person.provincia))].sort((a,b)=>a.localeCompare(b,"es"));
+  const blocks=[...new Set(chamberRoster.map(person=>person.bloque))].sort((a,b)=>a.localeCompare(b,"es"));
+  const filtered=chamberRoster.filter(person=>(person.nombre+" "+person.provincia+" "+person.bloque).toLocaleLowerCase("es-AR").includes(query.toLocaleLowerCase("es-AR"))&&(district==="Todos"||person.provincia===district)&&(block==="Todos"||person.bloque===block));
   return <>
     <div className="congress-switch" role="tablist" aria-label="Seleccionar cámara">
-      <button type="button" role="tab" aria-selected={chamber==="deputies"} className={chamber==="deputies"?"active":""} onClick={()=>{setChamber("deputies");setQuery("");}}>Diputados</button>
-      <button type="button" role="tab" aria-selected={chamber==="senate"} className={chamber==="senate"?"active":""} onClick={()=>{setChamber("senate");setQuery("");}}>Senado</button>
+      <button type="button" role="tab" aria-selected={chamber==="Diputados"} className={chamber==="Diputados"?"active":""} onClick={()=>{setChamber("Diputados");setQuery("");setDistrict("Todos");setBlock("Todos");}}>Diputados</button>
+      <button type="button" role="tab" aria-selected={chamber==="Senadores"} className={chamber==="Senadores"?"active":""} onClick={()=>{setChamber("Senadores");setQuery("");setDistrict("Todos");setBlock("Todos");}}>Senado</button>
     </div>
-    <div className="metric-grid">
-      <Metric value={String(current.seats)} label="Bancas totales"/>
-      <Metric value={String(current.quorum)} label="Quórum reglamentario"/>
-      <Metric value={String(current.blocks.length)} label="Bloques registrados"/>
-      <Metric value={String(assigned)} label="Bancas distribuidas"/>
-    </div>
-    <Panel title={title+" · composición por bloques"} tag={"CORTE "+congressSnapshot.asOf}>
-      <p className="body-copy">Distribución institucional según los listados oficiales de cada Cámara. La pertenencia a un bloque puede cambiar durante el mandato y no necesariamente coincide con el partido o alianza electoral de origen.</p>
+    <div className="metric-grid"><Metric value={String(current.seats)} label="Bancas totales"/><Metric value={String(current.quorum)} label="Quórum reglamentario"/><Metric value={String(current.blocks.length)} label="Bloques registrados"/><Metric value={String(assigned)} label="Bancas distribuidas"/></div>
+    <Panel title={chamber+" · composición por bloques"} tag={"CORTE "+congressSnapshot.asOf}>
+      <p className="body-copy">Distribución institucional según los listados de cada Cámara. El bloque parlamentario es la pertenencia política actual para el trabajo legislativo y puede diferir del partido o alianza por el que la persona fue electa.</p>
       <div className="congress-seat-visual">
-        <svg viewBox="0 0 400 215" role="img" aria-label={"Representación esquemática de las "+current.seats+" bancas distribuidas por bloque"}>
+        <svg viewBox="0 0 400 215" role="img" aria-label={"Gráfico semicircular de las "+current.seats+" bancas de "+(chamber==="Diputados"?"Diputados":"Senadores")+", coloreadas por bloque político"}>
           <path d="M38 190 A162 162 0 0 1 362 190" fill="none" stroke="#e5edf2" strokeWidth="1.5"/>
-          {seatSequence.map((seat,index)=>{const point=seatPositions[index];return point?<circle key={seat.name+"-"+index} cx={point.x} cy={point.y} r={chamber==="deputies"?3.25:5} fill={seat.color} stroke="#fff" strokeWidth="0.8"><title>{seat.name}</title></circle>:null;})}
-          <text x="200" y="207" textAnchor="middle" fill="#72869a" fontSize="9">{current.seats} bancas · composición por bloque</text>
+          {seatSequence.map((seat,index)=>{const point=seatPositions[index];return point?<circle key={seat.name+"-"+index} cx={point.x} cy={point.y} r={chamber==="Diputados"?3.25:5} fill={seat.color} stroke="#fff" strokeWidth="0.8"><title>{seat.name}</title></circle>:null;})}
+          <text x="200" y="207" textAnchor="middle" fill="#72869a" fontSize="9">{current.seats} bancas · cada punto representa una banca</text>
         </svg>
-        <p>Esquema de bancas agrupadas por bloque parlamentario; no representa la ubicación física de cada legislador en el recinto.</p>
+        <p>Gráfico esquemático: cada punto representa una banca y su color identifica el bloque parlamentario. No representa la ubicación física de cada legislador en el recinto.</p>
       </div>
-      <label className="field-label" htmlFor="congress-block-search">Buscar bloque</label>
-      <input id="congress-block-search" className="text-input search-input" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Escribí el nombre de un bloque…"/>
-      <div className="congress-block-list">
-        {blocks.map(block=><div className="congress-block" key={block.name}>
-          <div className="congress-block-heading"><b>{block.name}</b><span>{block.seats} {block.seats===1?"banca":"bancas"} · {(block.seats/current.seats*100).toLocaleString("es-AR",{maximumFractionDigits:1})}%</span></div>
-          <div className="congress-track"><i style={{width:(block.seats/current.seats*100)+"%"}}/></div>
-        </div>)}
-        {blocks.length===0&&<p className="method-note">No hay bloques que coincidan con esa búsqueda.</p>}
-      </div>
-      <p className="method-note">Control de integridad: {assigned} de {current.seats} bancas distribuidas en el listado ({assigned===current.seats?"suma conciliada":"la suma requiere revisión"}). La cifra representa bloques parlamentarios, no bancas ganadas por cada fuerza en una elección.</p>
+      <div className="congress-block-list">{current.blocks.map(item=><div className="congress-block" key={item.name}><div className="congress-block-heading"><b>{item.name}</b><span>{item.seats} {item.seats===1?"banca":"bancas"} · {(item.seats/current.seats*100).toLocaleString("es-AR",{maximumFractionDigits:1})}%</span></div><div className="congress-track"><i style={{width:(item.seats/current.seats*100)+"%"}}/></div></div>)}</div>
+      <p className="method-note">Control de integridad: {assigned} de {current.seats} bancas distribuidas en el resumen ({assigned===current.seats?"suma conciliada":"la suma requiere revisión"}).</p>
       <div className="source-row"><div><b>{current.sourceLabel}</b><small>Fuente institucional de la composición por bloque.</small></div><a href={current.sourceUrl} target="_blank" rel="noreferrer">Consultar fuente oficial ↗</a></div>
-      <div className="source-row"><div><b>Nómina de legisladores</b><small>Listado individual de integrantes, distrito y mandato.</small></div><a href={current.rosterUrl} target="_blank" rel="noreferrer">Consultar nómina ↗</a></div>
+    </Panel>
+    <Panel title={"Directorio nominal · "+(chamber==="Diputados"?"Diputados":"Senadores")} tag={loading?"CARGANDO":String(filtered.length)+" INTEGRANTES"}>
+      <p className="body-copy">Listado individual con distrito, bloque político vigente y período de mandato. La base está compilada desde los padrones y datos abiertos oficiales de ambas Cámaras; se indica su fecha de actualización y se enlaza cada ficha.</p>
+      <div className="two-column">
+        <div><label className="field-label" htmlFor="member-search">Buscar por nombre, distrito o fuerza</label><input id="member-search" className="text-input" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Nombre, provincia o bloque…"/></div>
+        <div><label className="field-label" htmlFor="member-district">Distrito</label><select id="member-district" className="text-input" value={district} onChange={event=>setDistrict(event.target.value)}><option>Todos</option>{districts.map(value=><option key={value}>{value}</option>)}</select></div>
+        <div><label className="field-label" htmlFor="member-block">Bloque político</label><select id="member-block" className="text-input" value={block} onChange={event=>setBlock(event.target.value)}><option>Todos</option>{blocks.map(value=><option key={value}>{value}</option>)}</select></div>
+      </div>
+      {loading&&<p className="method-note">Consultando el padrón de 329 integrantes…</p>}
+      {!loading&&loadError&&<div className="empty-state"><h3>No se pudo cargar el directorio completo</h3><p>{loadError} La composición por bloques sigue disponible arriba; podés consultar las nóminas oficiales.</p><div className="source-row"><a href="https://datos.hcdn.gob.ar/dataset/bloques-interbloques-e-integracion" target="_blank" rel="noreferrer">Datos abiertos de Diputados ↗</a><a href="https://www.senado.gob.ar/senadores/listados/listaSenadoRes" target="_blank" rel="noreferrer">Nómina oficial del Senado ↗</a></div></div>}
+      {!loading&&!loadError&&<><div className="table-scroll"><table><thead><tr><th>Legislador/a</th><th>Distrito</th><th>Bloque político actual</th><th>Mandato</th><th>Ficha</th></tr></thead><tbody>{filtered.map(person=><tr key={person.camara+person.slug}><td><b>{person.nombre}</b></td><td>{person.provincia}</td><td>{person.bloque}</td><td>{person.mandato}</td><td><a href={person.url} target="_blank" rel="noreferrer">Ver ficha ↗</a></td></tr>)}</tbody></table></div>{filtered.length===0&&<p className="method-note">No hay integrantes que coincidan con esos filtros.</p>}</>}
+      <p className="method-note">Directorio de DipuData, actualización declarada: 01/11/2026. La compilación identifica como fuentes primarias el padrón de Diputados y el padrón de Senadores, además de los datos abiertos de bloques de la HCDN. Verificar cambios posteriores en los portales oficiales. <a href="https://dipudata.com/datos" target="_blank" rel="noreferrer">Metodología y licencia CC BY 4.0 ↗</a>.</p>
+      <div className="source-row"><div><b>Nómina oficial de Diputados</b><small>Listado de bloques e integrantes de la HCDN.</small></div><a href="https://datos.hcdn.gob.ar/dataset/bloques-interbloques-e-integracion" target="_blank" rel="noreferrer">Consultar datos abiertos ↗</a></div>
+      <div className="source-row"><div><b>Nómina oficial del Senado</b><small>Listado de senadores en ejercicio y bloques.</small></div><a href="https://www.senado.gob.ar/senadores/listados/agrupados-por-bloques" target="_blank" rel="noreferrer">Consultar Senado ↗</a></div>
     </Panel>
     <div className="two-column">
-      <Panel title="Cómo se integra el Congreso" tag="CONSTITUCIÓN NACIONAL">
-        <div className="congress-facts"><div><b>Diputados</b><strong>257</strong><span>Representación según población. Mandatos de 4 años y renovación por mitades cada 2 años.</span></div><div><b>Senado</b><strong>72</strong><span>3 representantes por cada provincia y por CABA. Mandatos de 6 años y renovación por tercios cada 2 años.</span></div></div>
-        <p className="method-note">El quórum es la mayoría absoluta del total de miembros: 129 diputados y 37 senadores. El quórum no equivale por sí mismo a la mayoría necesaria para aprobar todos los tipos de leyes.</p>
-      </Panel>
-      <Panel title="Elecciones legislativas 2025" tag="RENOVACIÓN PARCIAL">
-        <div className="metric-grid"><Metric value="127" label="Bancas de Diputados renovadas"/><Metric value="24" label="Bancas de Senado renovadas"/></div>
-        <p className="body-copy">En 2025 se renovaron 127 bancas de Diputados en los 24 distritos y 24 bancas del Senado en 8 distritos. Los resultados electorales y la composición parlamentaria son conjuntos distintos: esta página muestra la integración por bloques y el histórico electoral conserva las actas y sus controles.</p>
-        <a className="source-link" href="https://www.argentina.gob.ar/normativa/nacional/decreto-335-2025-412945/texto" target="_blank" rel="noreferrer">Decreto 335/2025 · distribución de cargos ↗</a>
-      </Panel>
+      <Panel title="Cómo se integra el Congreso" tag="CONSTITUCIÓN NACIONAL"><div className="congress-facts"><div><b>Diputados</b><strong>257</strong><span>Representación según población. Mandatos de 4 años y renovación por mitades cada 2 años.</span></div><div><b>Senado</b><strong>72</strong><span>3 representantes por cada provincia y por CABA. Mandatos de 6 años y renovación por tercios cada 2 años.</span></div></div><p className="method-note">El quórum es la mayoría absoluta del total de miembros: 129 diputados y 37 senadores.</p></Panel>
+      <Panel title="Elecciones legislativas 2025" tag="RENOVACIÓN PARCIAL"><div className="metric-grid"><Metric value="127" label="Bancas de Diputados renovadas"/><Metric value="24" label="Bancas de Senado renovadas"/></div><p className="body-copy">En 2025 se renovaron 127 bancas de Diputados en los 24 distritos y 24 bancas del Senado en 8 distritos. Resultados electorales y composición parlamentaria son conjuntos distintos.</p><a className="source-link" href="https://www.argentina.gob.ar/normativa/nacional/decreto-335-2025-412945/texto" target="_blank" rel="noreferrer">Decreto 335/2025 · distribución de cargos ↗</a></Panel>
     </div>
     <Panel title="Actividad parlamentaria y documentación" tag="PORTALES OFICIALES">
       <div className="source-row"><div><b>Diputados · votaciones nominales 2026</b><small>Estadísticas por legislador, bloque y distrito.</small></div><a href="https://votaciones.hcdn.gob.ar/estadisticas/2026" target="_blank" rel="noreferrer">Consultar votaciones ↗</a></div>
       <div className="source-row"><div><b>Diputados · datos abiertos</b><small>Bloques, interbloques e integración de la Cámara.</small></div><a href="https://datos.hcdn.gob.ar/dataset/bloques-interbloques-integracion" target="_blank" rel="noreferrer">Consultar datos abiertos ↗</a></div>
       <div className="source-row"><div><b>Senado · sesiones y votaciones</b><small>Versiones taquigráficas, sesiones y actividad parlamentaria.</small></div><a href="https://www.senado.gob.ar/" target="_blank" rel="noreferrer">Portal oficial del Senado ↗</a></div>
     </Panel>
-    <p className="method-note">Actualización: {congressSnapshot.asOf}. La información de bloques es una fotografía temporal; para decisiones o publicaciones que requieran vigencia diaria, contrastar siempre con los registros oficiales enlazados. Los datos no sustituyen la nómina legal ni el acta de proclamación.</p>
+    <p className="method-note">Actualización de bloques: {congressSnapshot.asOf}. Nómina individual con fecha de corte declarada 01/11/2026. La pertenencia a un bloque puede cambiar durante el mandato y no equivale necesariamente a la alianza electoral de origen.</p>
   </>;
 }
