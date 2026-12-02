@@ -884,3 +884,7 @@ body{background:#f4f6f5;color:#172d3d}
  .home-current-heading h3{font-size:16px}
  .historical-election-picker{max-width:none}
 }
+
+.national-force-selector{max-width:560px;margin:0 0 16px;padding:13px 15px;border:1px solid #dce8ee;border-radius:9px;background:#fbfdfe}
+.national-force-selector .field-label{display:block;margin-bottom:7px}
+.national-force-selector .text-input{width:100%}
