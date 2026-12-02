@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "Explorá qué se vota en Argentina en 2027, simulá escenarios y consultá resultados históricos.",
   applicationName: "Elecciones Argentina 2027",
   manifest: "/manifest.webmanifest",
-  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }], shortcut: ["/icon.svg"], apple: [{ url: "/icon.svg", type: "image/svg+xml" }] }
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }], shortcut: ["/icon.svg"], apple: [{ url: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" }] }
 };
 
 export const viewport: Viewport = { themeColor: "#102f46" };
