@@ -528,6 +528,7 @@ function argentinaJurisdiction(name:string) {
   if(name==="Tierra del Fuego")return "Tierra del Fuego, Antártida e Islas del Atlántico Sur";
   return name;
 }
+
 function forceGroup(name:string) {
   const value=name.toLocaleLowerCase("es-AR");
   if(value.includes("libertad avanza"))return "La Libertad Avanza";
@@ -535,12 +536,15 @@ function forceGroup(name:string) {
   if(value.includes("juntos por el cambio"))return "Juntos por el Cambio";
   if(value.includes("izquierda"))return "Frente de Izquierda";
   if(value.includes("hacemos por nuestro país")||value.includes("hacemos por nuestro pais"))return "Hacemos por Nuestro País";
-  return "Fuerzas provinciales / otras";
+  return name.replace(/^Alianza /i,"");
 }
 function forceColor(group:string) {
-  const colors:Record<string,string>={"La Libertad Avanza":"#6c4c99","Fuerza Patria / Unión por la Patria":"#00a4d6","Juntos por el Cambio":"#d6a800","Frente de Izquierda":"#d85b62","Hacemos por Nuestro País":"#2e8b73","Fuerzas provinciales / otras":"#8a9b5b"};
-  return colors[group]||"#8a9b5b";
+  const colors:Record<string,string>={"La Libertad Avanza":"#6c4c99","Fuerza Patria / Unión por la Patria":"#00a4d6","Juntos por el Cambio":"#d6a800","Frente de Izquierda":"#d85b62","Hacemos por Nuestro País":"#2e8b73"};
+  if(colors[group])return colors[group];
+  let hash=0;for(let i=0;i<group.length;i++)hash=(hash*31+group.charCodeAt(i))>>>0;
+  return "hsl("+hash%360+" 42% 55%)";
 }
+
 function ArgentinaResultsMap({year,stage,selected,setSelected,category="Diputados nacionales"}:{year:"2023"|"2025";stage:"runoff"|"firstRound"|"paso";selected:string;setSelected:(s:string)=>void;category?:"Diputados nacionales"|"Senadores nacionales"}) {
   const winnerFor=(jurisdiction:string)=>{
     if(year==="2023"){
