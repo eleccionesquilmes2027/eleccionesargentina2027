@@ -73,8 +73,8 @@ function build2025ScenarioForces(partyVotes:{name:string;votes:number}[]):Force[
   if(mapped.length)mapped[mapped.length-1].pct=Number((mapped[mapped.length-1].pct+100-sum).toFixed(3));
   return mapped;
 }
-function Panel({title,tag,children}:{title:string;tag?:string;children:React.ReactNode}) {
-  return <section className="panel"><div className="panel-head"><h3>{title}</h3>{tag&&<span className="tag">{tag}</span>}</div>{children}</section>;
+function Panel({title,tag,id,children}:{title:string;tag?:string;id?:string;children:React.ReactNode}) {
+  return <section className="panel" id={id}><div className="panel-head"><h3>{title}</h3>{tag&&<span className="tag">{tag}</span>}</div>{children}</section>;
 }
 function Metric({value,label}:{value:string;label:string}) {
   return <article className="metric"><span>{label}</span><strong>{value}</strong></article>;
