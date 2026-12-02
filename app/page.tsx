@@ -906,8 +906,9 @@ function ElectionNewsModule() {
       try{
         setLoading(true);setError("");
         const proxyUrl="https://api.allorigins.win/raw?url="+encodeURIComponent(feedUrl);
-        let response=await fetch(proxyUrl,{signal:controller.signal,cache:"no-store"});
-        if(!response.ok)response=await fetch("https://corsproxy.io/?url="+encodeURIComponent(feedUrl),{signal:controller.signal,cache:"no-store"});
+        let response:Response|null=null;
+        try{response=await fetch(proxyUrl,{signal:controller.signal,cache:"no-store"});}catch{response=null;}
+        if(!response||!response.ok)response=await fetch("https://corsproxy.io/?url="+encodeURIComponent(feedUrl),{signal:controller.signal,cache:"no-store"});
         if(!response.ok)throw new Error("Google News y los servicios de lectura no respondieron correctamente.");
         const xmlText=await response.text();
         const xml=new DOMParser().parseFromString(xmlText,"application/xml");
