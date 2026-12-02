@@ -563,8 +563,8 @@ function ArgentinaResultsMap({year,stage,selected,setSelected,category="Diputado
     const result=legislative2025DistrictResults.find(d=>d.jurisdiction===jurisdiction);
     const unverified=legislative2025UnverifiedFigures.find(d=>d.jurisdiction===jurisdiction);
     const categoryResult=result?.categories.find(c=>c.category===category)||unverified?.categories.find(c=>c.category===category);
-    if(!category?.partyVotes.length)return null;
-    const winner=category.partyVotes.slice().sort((a,b)=>b.votes-a.votes)[0];
+    if(!categoryResult?.partyVotes.length)return null;
+    const winner=categoryResult.partyVotes.slice().sort((a,b)=>b.votes-a.votes)[0];
     return {name:winner.name,group:forceGroup(winner.name),votes:winner.votes};
   };
   const mapRows=argentinaMapFeatures.map(feature=>{const jurisdiction=argentinaJurisdiction(feature.properties.name);return {feature,jurisdiction,winner:winnerFor(jurisdiction)};});
