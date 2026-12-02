@@ -729,3 +729,11 @@ body{background:#f4f6f5;color:#172d3d}
 .district-stepper-actions{display:flex;justify-content:space-between;gap:8px;margin-top:11px}
 .district-stepper-actions button{padding:8px 11px;font-size:10px}
 @media(max-width:480px){.district-stepper-actions{display:grid;grid-template-columns:1fr 1fr}.district-stepper-actions button{white-space:normal}}
+
+.historical-seat-composition{margin:16px 0 18px;padding:13px;border:1px solid #e3ebe7;border-radius:8px;background:#fbfcfb}
+.historical-seat-bar{display:flex;width:100%;height:17px;overflow:hidden;border-radius:999px;background:#e8efeb}
+.historical-seat-bar i{display:block;height:100%;min-width:2px;border-right:1px solid #fff}
+.historical-seat-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin-top:12px}
+.historical-seat-legend span{display:flex;align-items:center;gap:7px;color:#526b6e;font-size:9px;line-height:1.4}
+.historical-seat-legend i{width:9px;height:9px;flex:0 0 9px;border-radius:50%}
+@media(max-width:480px){.historical-seat-legend{grid-template-columns:1fr}}
