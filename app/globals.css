@@ -349,3 +349,8 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .election-national-callout span{font-size:10px;color:#667b8e}
 @media(max-width:850px){.home-action-grid{grid-template-columns:1fr 1fr}.home-calendar-item{align-items:flex-start;flex-wrap:wrap}.calendar-status{margin-left:59px}}
 @media(max-width:560px){.home-action-grid,.history-strip{grid-template-columns:1fr}.home-calendar-item{gap:9px}.home-calendar-copy{width:calc(100% - 55px)}.calendar-status{margin-left:53px}.coverage-compact>div:first-child{align-items:flex-start;flex-direction:column}.election-2027-hero{padding:22px}}
+
+
+.news-empty-state{padding:18px;background:#f5f9fc;border:1px dashed #bfd7e5;border-radius:5px}
+.news-empty-state>b{font:700 12px Manrope;color:#284963}
+.news-empty-state p{font-size:10px;line-height:1.6;color:#718294;max-width:680px;margin:8px 0 0}
