@@ -210,7 +210,7 @@ function OverviewDashboard({setActive}:{setActive:(s:string)=>void}) {
 function Election2027Module({setActive}:{setActive:(s:string)=>void}) {
   const [filter,setFilter]=useState("");
   const [status,setStatus]=useState("Todas");
-  const filtered=election2027Calendar.filter(e=>(e.jurisdiction+" "+e.event+" "+e.detail).toLocaleLowerCase("es-AR").includes(filter.toLocaleLowerCase("es-AR"))&&(status==="Todas"||e.status===status));
+  const filtered=election2027Calendar.filter(e=>e.jurisdiction!=="Argentina"&&(e.jurisdiction+" "+e.event+" "+e.detail).toLocaleLowerCase("es-AR").includes(filter.toLocaleLowerCase("es-AR"))&&(status==="Todas"||e.status===status)).sort((a,b)=>a.date.localeCompare(b.date));
   const rows=filtered.map(e=>[new Date(e.date+"T12:00:00").toLocaleDateString("es-AR"),e.jurisdiction,e.event,e.status==="decreto-publicado"?"Decreto publicado":e.status==="anunciado-pendiente-decreto"?"Anunciado · falta decreto":"Fecha legal prevista"]);
   const executiveRows=executiveElections2027.filter(e=>(e.jurisdiction+" "+e.office).toLocaleLowerCase("es-AR").includes(filter.toLocaleLowerCase("es-AR"))).map(e=>{const event=e.date?election2027Calendar.find(item=>item.jurisdiction===e.jurisdiction&&item.date===e.date):undefined;return [e.jurisdiction,e.office,e.date?new Date(e.date+"T12:00:00").toLocaleDateString("es-AR"):"Fecha provincial no publicada",event?.status==="decreto-publicado"?"Decreto publicado":event?.status==="anunciado-pendiente-decreto"?"Anunciada · falta decreto":"Sin fecha formal publicada"];});
   return <>
