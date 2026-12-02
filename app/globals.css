@@ -901,3 +901,10 @@ body{background:#f4f6f5;color:#172d3d}
 .congress-block-group .congress-block{padding:4px 0}
 .congress-seat-visual svg{max-height:360px}
 @media(max-width:760px){.congress-block-group{padding:10px}.congress-seat-visual svg{max-height:300px}}
+
+
+.news-category-section{margin:18px 0 24px}
+.news-category-section>h3{margin:0 0 8px;padding:0 0 8px;border-bottom:1px solid #dce7ee;color:#244a63;font:800 15px Manrope,sans-serif}
+.news-category-section .news-feed-item{padding:11px 0;border-bottom:1px solid #edf1f4}
+.news-category-section .news-feed-item:last-child{border-bottom:0}
+.news-feed-toolbar>div{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
