@@ -853,3 +853,11 @@ body{background:#f4f6f5;color:#172d3d}
 .topbar-current{padding-left:12px;border-left:1px solid #dce8ee;color:#4f6b7f;font:700 10px "DM Sans",Arial,sans-serif;letter-spacing:.2px}
 .topbar.compact .topbar-brand-logo{width:128px;max-height:36px}
 @media(max-width:760px){.topbar-brand-logo{width:122px;max-height:34px}.topbar-current{display:none}.topbar.compact .topbar-brand-logo{width:116px}}
+
+.district-seat-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.scenario-force-row{grid-template-columns:7px minmax(110px,1fr) 74px 20px 30px}
+.scenario-force-row .force-range{grid-column:2/5;grid-row:2}
+.scenario-force-row .remove-force{grid-column:5;grid-row:1/span 2;align-self:center}
+.news-feed-toolbar>div{display:flex;align-items:center;gap:12px}
+.news-feed-toolbar>div a{font-size:10px;color:#267aa3;font-weight:700;text-decoration:none}
+@media(max-width:760px){.district-seat-metrics{grid-template-columns:1fr 1fr}.scenario-force-row{grid-template-columns:7px minmax(0,1fr) 58px 15px 28px}}
