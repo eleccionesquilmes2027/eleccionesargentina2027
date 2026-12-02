@@ -729,8 +729,6 @@ function HistoricalResultsNationalOverview() {
   const [chamber,setChamber]=useState<"deputies"|"senate">("deputies");
   const validated=legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-validated").length;
   const review=legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-review-required").length;
-  const secondary=legislative2025UnverifiedFigures.length;
-  const pending=legislative2025Districts.filter(d=>d.actaStatus==="published-pending-transcription"&&!legislative2025UnverifiedFigures.some(item=>item.jurisdiction===d.jurisdiction)).length;
   const presidentialRows=stage==="runoff"?presidentialRunoff2023.votes.map(v=>[v.name,fmt(v.votes),fmt(v.affirmativePct)+"%"]):stage==="firstRound"?presidential2023.votes.map(v=>[v.name,fmt(v.votes),fmt(v.affirmativePct)+"%"]):paso2023National.forces.map(v=>[v.name,fmt(v.votes),fmt(v.pct)+"%"]);
   const presidentialTotals=stage==="runoff"?presidentialRunoff2023.totals:stage==="firstRound"?presidential2023.totals:paso2023National;
   const selected2023=presidentialDistrictResults2023.find(d=>d.jurisdiction===selected);
