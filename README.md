@@ -16,7 +16,7 @@ Plataforma independiente para consultar qué se vota en 2027, simular escenarios
 - Las actas de escrutinio definitivo de la CNE se identifican como fuentes primarias.
 - Las transcripciones validadas, las que requieren revisión y las cifras secundarias se mantienen separadas.
 - Las cifras secundarias (Wikipedia, consultas del PJN o publicaciones periodísticas) se identifican por su fuente específica y no se presentan como actas oficiales.
-- El explorador legislativo 2023 consulta las tablas distritales de Wikipedia mediante su API pública. La disponibilidad depende de Wikipedia y el contenido puede cambiar.
+- Los exploradores legislativos 2023 y 2025 consultan las tablas distritales de Wikipedia mediante su API pública, separadas de las actas oficiales. La disponibilidad depende de Wikipedia y el contenido puede cambiar.
 - Los titulares de Google News se consultan desde su feed RSS a través de un proxy público de lectura. La disponibilidad depende de ambos servicios. Si el feed no responde, se ofrece el enlace directo a Google News.
 - Las simulaciones son hipótesis editables, no pronósticos ni resultados oficiales.
 
