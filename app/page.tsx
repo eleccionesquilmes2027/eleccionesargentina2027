@@ -7,7 +7,7 @@ import { legislative2025DistrictResults, legislative2025UnverifiedFigures } from
 import { congressSnapshot } from "../data/congress";
 import { authoritiesAsOf, executiveAuthorities, bcraAuthorities } from "../data/authorities";
 import argentinaProvincesGeo from "../data/argentinaProvincesGeo";
-import { presidentialDistrictResults2023, paso2023National, legislative2023National, legislative2025NationalDeputies } from "../data/historicalElectionData";
+import { presidentialDistrictResults2023, paso2023National, legislative2023National, legislative2025NationalDeputies, legislative2025NationalSenate } from "../data/historicalElectionData";
 
 type Force = { name: string; color: string; pct: number };
 type SavedScenario = { id:string; name:string; jurisdiction:string; category:string; forces:Force[]; seats:number; registeredVoters:number|null; affirmativeVotes:number; participation:number; createdAt:string };
@@ -541,7 +541,7 @@ function forceColor(group:string) {
   const colors:Record<string,string>={"La Libertad Avanza":"#6c4c99","Fuerza Patria / Unión por la Patria":"#00a4d6","Juntos por el Cambio":"#d6a800","Frente de Izquierda":"#d85b62","Hacemos por Nuestro País":"#2e8b73","Fuerzas provinciales / otras":"#8a9b5b"};
   return colors[group]||"#8a9b5b";
 }
-function ArgentinaResultsMap({year,stage,selected,setSelected}:{year:"2023"|"2025";stage:"runoff"|"firstRound"|"paso";selected:string;setSelected:(s:string)=>void}) {
+function ArgentinaResultsMap({year,stage,selected,setSelected,category="Diputados nacionales"}:{year:"2023"|"2025";stage:"runoff"|"firstRound"|"paso";selected:string;setSelected:(s:string)=>void;category?:"Diputados nacionales"|"Senadores nacionales"}) {
   const winnerFor=(jurisdiction:string)=>{
     if(year==="2023"){
       if(stage==="paso")return null;
@@ -562,7 +562,7 @@ function ArgentinaResultsMap({year,stage,selected,setSelected}:{year:"2023"|"202
     }
     const result=legislative2025DistrictResults.find(d=>d.jurisdiction===jurisdiction);
     const unverified=legislative2025UnverifiedFigures.find(d=>d.jurisdiction===jurisdiction);
-    const category=result?.categories.find(c=>c.category==="Diputados nacionales")||unverified?.categories.find(c=>c.category==="Diputados nacionales");
+    const categoryResult=result?.categories.find(c=>c.category===category)||unverified?.categories.find(c=>c.category===category);
     if(!category?.partyVotes.length)return null;
     const winner=category.partyVotes.slice().sort((a,b)=>b.votes-a.votes)[0];
     return {name:winner.name,group:forceGroup(winner.name),votes:winner.votes};
@@ -594,17 +594,23 @@ function HistoricalResultsNationalOverview() {
     <section className="methodology-hero results-national-hero"><span className="section-index">RESULTADOS HISTÓRICOS · 2023 / 2025</span><h2>Resultados primero. Actas y metodología después.</h2><p>Elegí el año, mirá el resultado nacional y bajá al distrito que te interesa. Cada conjunto informa si proviene de actas definitivas o de una síntesis secundaria.</p></section>
     <div className="results-year-switch" role="group" aria-label="Elegir año de resultados"><button type="button" className={year==="2025"?"active":""} onClick={()=>setYear("2025")}>2025 · Legislativas</button><button type="button" className={year==="2023"?"active":""} onClick={()=>setYear("2023")}>2023 · Presidenciales y Congreso</button></div>
     {year==="2025"?<>
-      <div className="results-year-heading"><div><span className="section-index">ELECCIONES GENERALES · 26 OCTUBRE 2025</span><h2>Resultados legislativos nacionales</h2><p>Diputados primero; Senado por separado.</p></div><span className="source-status secondary">Síntesis secundaria para el total nacional</span></div>
-      <Panel title="Diputados nacionales · total por fuerza" tag="127 BANCAS RENOVADAS">
+      <div className="results-year-heading"><div><span className="section-index">ELECCIONES GENERALES · 26 OCTUBRE 2025</span><h2>Resultados legislativos nacionales</h2><p>Elegí una cámara para ver votos, porcentajes y bancas.</p></div><span className="source-status secondary">Síntesis secundaria para el total nacional</span></div>
+      <div className="results-stage-switch chamber-switch"><button className={chamber==="deputies"?"active":""} onClick={()=>setChamber("deputies")}>Diputados</button><button className={chamber==="senate"?"active":""} onClick={()=>setChamber("senate")}>Senado</button></div>
+      {chamber==="deputies"?<Panel title="Diputados nacionales · total por fuerza" tag="127 BANCAS RENOVADAS">
         <div className="metric-grid"><Metric value="127" label="Bancas en renovación"/><Metric value="24" label="Distritos electorales"/><Metric value={String(validated)} label="Actas transcritas y validadas"/><Metric value={String(review+pending)} label="En revisión o pendientes"/></div>
         <div className="national-force-table">{legislative2025NationalDeputies.forces.map((force,index)=><div className="national-force-row" key={force.name}><span>{index+1}</span><b>{force.name}</b><strong>{fmt(force.votes)}</strong><em>{fmt(force.pct)}%</em><small>{force.seats} bancas</small></div>)}</div>
-        <div className="results-footnote">La síntesis nacional agrupa listas vinculadas a alianzas según la página de Wikipedia. No reemplaza una sumatoria oficial de las 24 actas; las bancas se muestran como resultado secundario y deben cotejarse con la documentación de la CNE.</div>
+        <div className="results-footnote">Otras agrupaciones sumaron 8 bancas. La síntesis nacional agrupa listas vinculadas a alianzas según Wikipedia; no reemplaza una sumatoria oficial de las 24 actas.</div>
         <a className="source-link" href={legislative2025NationalDeputies.sourceUrl} target="_blank" rel="noreferrer">Ver síntesis secundaria y referencias ↗</a>
-      </Panel>
-      <Panel title="Mapa nacional de ganadores" tag="DIPUTADOS · 2025"><p className="body-copy">Cada provincia se colorea según la fuerza más votada en Diputados nacionales. Tocá una provincia para seleccionarla; el detalle completo está en el desplegable inferior.</p><ArgentinaResultsMap year="2025" stage="firstRound" selected={mapDistrict} setSelected={setMapDistrict}/><div className="map-select-row"><label className="field-label" htmlFor="map-2025-select">Consultar distrito</label><select id="map-2025-select" className="text-input" value={mapDistrict} onChange={event=>setMapDistrict(event.target.value)}>{jurisdictions.map(j=><option key={j.name}>{j.name}</option>)}</select><button className="outline-button" onClick={()=>{setSelected(mapDistrict);document.getElementById("explorador-2025")?.scrollIntoView({behavior:"smooth",block:"start"});}}>Ver resultados →</button></div></Panel>
-      <div id="explorador-2025"><LegislativeResultsExplorer/></div>
-      <Panel title="Senadores nacionales · renovación 2025" tag="24 BANCAS"><p className="body-copy">El Senado se renueva por tercios. En cada uno de los ocho distritos se asignan dos bancas a la fuerza más votada y una a la segunda.</p><DataTable heads={["Distrito","Bancas renovadas","Estado del acta"]} rows={legislative2025Districts.filter(d=>d.senators>0).map(d=>[d.jurisdiction,"3",d.actaStatus==="transcribed-primary-source-validated"?"Validada":d.actaStatus==="transcribed-primary-source-review-required"?"En revisión":"Pendiente"])}/><a className="source-link" href="https://www.electoral.gov.ar/nuevo/paginas/btn/actas2025.php" target="_blank" rel="noreferrer">Consultar las actas definitivas 2025 de la CNE ↗</a></Panel>
-    </>:<>
+      </Panel>:<Panel title="Senadores nacionales · total por fuerza" tag="24 BANCAS RENOVADAS">
+        <div className="metric-grid"><Metric value="24" label="Bancas en renovación"/><Metric value="8" label="Distritos electorales"/><Metric value="13" label="Bancas de La Libertad Avanza"/><Metric value="9" label="Bancas de Fuerza Patria y listas vinculadas"/></div>
+        <div className="national-force-table">{legislative2025NationalSenate.forces.map((force,index)=><div className="national-force-row" key={force.name}><span>{index+1}</span><b>{force.name}</b><strong>{fmt(force.votes)}</strong><em>{fmt(force.pct)}%</em><small>{force.seats} bancas</small></div>)}</div>
+        <div className="results-footnote">La fuente agrupa listas por alianza. Los porcentajes se muestran tal como aparecen en la síntesis consultada; los distritos y las actas de origen se detallan más abajo.</div>
+        <a className="source-link" href={legislative2025NationalSenate.sourceUrl} target="_blank" rel="noreferrer">Ver síntesis secundaria y referencias ↗</a>
+      </Panel>}
+      <Panel title="Mapa nacional de ganadores" tag={chamber==="deputies"?"DIPUTADOS · 2025":"SENADO · 2025"}><p className="body-copy">Cada provincia se colorea según la fuerza más votada en la cámara seleccionada. En Senado, solo se colorean los ocho distritos que eligieron senadores en 2025.</p><ArgentinaResultsMap year="2025" stage="firstRound" category={chamber==="deputies"?"Diputados nacionales":"Senadores nacionales"} selected={mapDistrict} setSelected={setMapDistrict}/><div className="map-select-row"><label className="field-label" htmlFor="map-2025-select">Consultar distrito</label><select id="map-2025-select" className="text-input" value={mapDistrict} onChange={event=>setMapDistrict(event.target.value)}>{jurisdictions.map(j=><option key={j.name}>{j.name}</option>)}</select><button className="outline-button" onClick={()=>{setSelected(mapDistrict);document.getElementById("explorador-2025")?.scrollIntoView({behavior:"smooth",block:"start"});}}>Ver resultados →</button></div></Panel>
+      <div id="explorador-2025"><LegislativeResultsExplorer key={chamber} initialCategory={chamber==="deputies"?"Diputados nacionales":"Senadores nacionales"}/></div>
+      <Panel title="Distritos y bancas renovadas" tag={chamber==="deputies"?"127 DIPUTADOS":"24 SENADORES"}><DataTable heads={["Distrito","Bancas renovadas","Estado del acta"]} rows={legislative2025Districts.filter(d=>chamber==="deputies"?d.deputies>0:d.senators>0).map(d=>[d.jurisdiction,String(chamber==="deputies"?d.deputies:d.senators),d.actaStatus==="transcribed-primary-source-validated"?"Validada":d.actaStatus==="transcribed-primary-source-review-required"?"En revisión":"Pendiente"])}/><a className="source-link" href="https://www.electoral.gov.ar/nuevo/paginas/btn/actas2025.php" target="_blank" rel="noreferrer">Consultar las actas definitivas 2025 de la CNE ↗</a></Panel>
+    </>:<>>
       <div className="results-year-heading"><div><span className="section-index">ELECCIONES NACIONALES · 2023</span><h2>Presidenciales: del balotaje hacia atrás</h2><p>Primero la segunda vuelta, después la primera vuelta y las PASO.</p></div><span className="source-status official">Presidenciales · escrutinio definitivo nacional</span></div>
       <div className="results-stage-switch" role="group" aria-label="Etapa presidencial 2023"><button className={stage==="runoff"?"active":""} onClick={()=>setStage("runoff")}>Balotaje</button><button className={stage==="firstRound"?"active":""} onClick={()=>setStage("firstRound")}>Primera vuelta</button><button className={stage==="paso"?"active":""} onClick={()=>setStage("paso")}>PASO</button></div>
       <Panel title={stage==="runoff"?"Balotaje · 19 de noviembre de 2023":stage==="firstRound"?"Primera vuelta · 22 de octubre de 2023":"PASO · 13 de agosto de 2023"} tag={stage==="paso"?"SÍNTESIS SECUNDARIA":"ESCRUTINIO DEFINITIVO NACIONAL"}>
