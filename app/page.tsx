@@ -9,22 +9,24 @@ import { congressSnapshot } from "../data/congress";
 type Force = { name: string; color: string; pct: number };
 type SavedScenario = { id:string; name:string; jurisdiction:string; category:string; forces:Force[]; seats:number; registeredVoters:number|null; affirmativeVotes:number; participation:number; createdAt:string };
 const groups = [
-  ["CENTRO 2027", "Inicio", "Elecciones 2027", "Simulador 2027", "Comparar resultados", "Noticias"],
-  ["HISTÓRICO", "Resultados 2023/2025"],
+  ["ELECCIONES 2027", "Inicio", "Mi distrito", "Simulador 2027"],
+  ["INFORMACIÓN", "Resultados 2023/2025", "Actualidad", "Instituciones"],
 ];
 const moreGroups = [
-  ["INSTITUCIONES", "Congreso Nacional", "Partidos y alianzas", "Gobiernos"],
-  ["OBSERVATORIOS", "Encuestas", "Economía y fiscal", "Análisis con IA"],
-  ["PLATAFORMA", "Fuentes y metodología", "Administración"],
+  ["INSTITUCIONES", "Congreso Nacional", "Presidente y ministros"],
+  ["FUENTES", "Fuentes y metodología"],
 ];
 const provinces = jurisdictions.map(j => j.name);
 const descriptions: Record<string,string> = {
   "Inicio":"Tu punto de partida: qué se vota en 2027, cómo simular escenarios y cómo leer los antecedentes.",
   "Panorama nacional":"Tu punto de partida para el ciclo electoral 2027.",
   "Noticias":"Novedades electorales y fuentes institucionales para seguir el ciclo 2027.",
-  "Actualidad":"Agenda pública y seguimiento de acontecimientos institucionales.",
+  "Actualidad":"Noticias y panorama del ciclo electoral, con fuentes identificadas.",
   "Mapa político":"Información territorial de las 24 jurisdicciones argentinas.",
   "Elecciones 2027":"Qué se vota, cuándo, dónde y qué está confirmado en cada jurisdicción.",
+  "Mi distrito":"Elegí tu provincia o CABA y consultá qué cargos se votan y qué fechas están confirmadas para 2027.",
+  "Instituciones":"Consultá la composición actual del Congreso y las autoridades del Poder Ejecutivo nacional.",
+  "Presidente y ministros":"Presidente, jefe de Gabinete y ministros del Poder Ejecutivo nacional, con fuentes oficiales.",
   "Elecciones":"Qué se vota en 2027, cuándo, dónde y qué está confirmado en cada jurisdicción.",
   "Resultados 2023/2025":"Resultados históricos por elección, distrito y categoría.",
   "Histórico electoral":"Evolución electoral con documentación y fuentes verificables.",
@@ -83,6 +85,9 @@ export default function Home() {
 function Module({active,jurisdiction,setJurisdiction,filter,setFilter,setActive}:{active:string;jurisdiction:string;setJurisdiction:(s:string)=>void;filter:string;setFilter:(s:string)=>void;setActive:(s:string)=>void}) {
   const electionRows=electionRecords.map(e=>[String(e.year),e.name,e.stage,e.resultStatus]);
   if(active==="Congreso Nacional") return <CongressModule/>;
+  if(active==="Instituciones") return <InstitutionsModule setActive={setActive}/>;
+  if(active==="Presidente y ministros") return <ExecutiveAuthoritiesModule/>; 
+  if(active==="Mi distrito") return <District2027Module jurisdiction={jurisdiction} setJurisdiction={setJurisdiction} setActive={setActive}/>;
   if(active==="Fuentes y metodología") return <SourcesMethodologyModule/>;
   if(active==="Mapa político") return <PoliticalMapExplorer setActive={setActive}/>;
   if(active==="Gobiernos") return <><div className="two-column"><Panel title="Organización federal" tag="24 JURISDICCIONES"><div className="map-placeholder"><div className="map-silhouette">ARGENTINA</div><span>Representación territorial esquemática</span></div></Panel><Panel title="Directorio jurisdiccional"><label className="field-label" htmlFor="jurisdiction">Seleccionar jurisdicción</label><select className="text-input" id="jurisdiction" value={jurisdiction} onChange={e=>setJurisdiction(e.target.value)}><option>Todas las jurisdicciones</option>{provinces.map(p=><option key={p}>{p}</option>)}</select><div className="jurisdiction-list">{jurisdictions.filter(j=>jurisdiction==="Todas las jurisdicciones"||j.name===jurisdiction).map(j=><div key={j.name}><b>{j.name}</b><span>{j.type==="provincia"?"Provincia":"Ciudad autónoma"} · ficha institucional pendiente</span></div>)}</div></Panel></div><Panel title="Ficha institucional"><p className="body-copy">Autoridades ejecutivas, composición legislativa, calendario electoral, resultados, partidos e indicadores, con fuentes documentales asociadas.</p></Panel></>;
@@ -129,7 +134,7 @@ function OverviewDashboard({setActive}:{setActive:(s:string)=>void}) {
       <h2>Prepará el escenario de <em>2027.</em></h2>
       <p>Consultá qué se vota, seguí el calendario por provincia, simulá resultados y comparalos con los antecedentes de 2025 y 2023.</p>
       <div className="home-hero-actions">
-        <button className="primary-button" onClick={()=>setActive("Elecciones 2027")}>Ver elecciones 2027 →</button>
+        <button className="primary-button" onClick={()=>setActive("Mi distrito")}>Elegir mi distrito →</button>
         <button className="outline-button" onClick={()=>setActive("Simulador 2027")}>Crear una simulación</button>
       </div>
     </section>
@@ -154,7 +159,7 @@ function Election2027Module({setActive}:{setActive:(s:string)=>void}) {
   const filtered=election2027Calendar.filter(e=>(e.jurisdiction+" "+e.event+" "+e.detail).toLocaleLowerCase("es-AR").includes(filter.toLocaleLowerCase("es-AR"))&&(status==="Todas"||e.status===status));
   const rows=filtered.map(e=>[new Date(e.date+"T12:00:00").toLocaleDateString("es-AR"),e.jurisdiction,e.event,e.status==="decreto-publicado"?"Decreto publicado":e.status==="anunciado-pendiente-decreto"?"Anunciado · falta decreto":"Fecha legal prevista"]);
   return <>
-    <section className="methodology-hero election-module-hero"><span className="section-index">AGENDA ELECTORAL · 2027</span><h2>Qué se vota, dónde y cuándo.</h2><p>El calendario distingue convocatorias formalizadas, anuncios pendientes de decreto y fechas previstas por ley. Se actualizará a medida que se publiquen normas oficiales.</p><div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Simulador 2027")}>Simular un escenario →</button><button className="outline-button" onClick={()=>setActive("Comparar resultados")}>Comparar con 2025/2023</button></div></section>
+    <section className="methodology-hero election-module-hero"><span className="section-index">AGENDA ELECTORAL · 2027</span><h2>Qué se vota, dónde y cuándo.</h2><p>El calendario distingue convocatorias formalizadas, anuncios pendientes de decreto y fechas previstas por ley. Se actualizará a medida que se publiquen normas oficiales.</p><div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Simulador 2027")}>Simular un escenario →</button><button className="outline-button" onClick={()=>setActive("Resultados 2023/2025")}>Ver antecedentes 2025/2023</button></div></section>
     <div className="metric-grid"><Metric value={String(election2027Calendar.length)} label="Hitos cargados"/><Metric value={String(election2027Calendar.filter(e=>e.status==="decreto-publicado").length)} label="Con decreto publicado"/><Metric value={String(election2027Calendar.filter(e=>e.status==="anunciado-pendiente-decreto").length)} label="Anunciados · pendientes"/><Metric value="24/10/2027" label="Fecha nacional prevista"/></div>
     <Panel title="Calendario de elecciones 2027" tag="BUSCÁ Y FILTRÁ POR ESTADO">
       <div className="calendar-filters"><input className="text-input" aria-label="Buscar en el calendario" placeholder="Buscar jurisdicción o tipo de elección…" value={filter} onChange={e=>setFilter(e.target.value)}/><select className="text-input" aria-label="Filtrar por estado de convocatoria" value={status} onChange={e=>setStatus(e.target.value)}><option value="Todas">Todos los estados</option><option value="decreto-publicado">Decreto publicado</option><option value="anunciado-pendiente-decreto">Anunciado · falta decreto</option><option value="fecha-legal-prevista">Fecha legal prevista</option></select></div>
@@ -165,6 +170,63 @@ function Election2027Module({setActive}:{setActive:(s:string)=>void}) {
     <Panel title="Elecciones nacionales" tag="OCTUBRE 2027"><div className="election-national-callout"><b>24 de octubre de 2027</b><span>Fecha prevista por el artículo 53 del Código Electoral Nacional. La convocatoria formal todavía está pendiente.</span></div><div className="validation-rules"><div><b>PASO nacionales</b><p>{election2027Status.primariesStatus}</p></div><div><b>Candidaturas y alianzas</b><p>No se publican como confirmadas hasta contar con oficialización documental.</p></div><div><b>Categorías nacionales</b><p>Presidencia, Diputados y Senado según los cargos que correspondan renovar y la convocatoria oficial. El detalle por distrito debe confirmarse con el cronograma y la normativa vigente.</p></div></div></Panel>
     <Panel title="Criterio de publicación" tag="TRANSPARENCIA"><p className="body-copy">Una fecha con decreto publicado tiene respaldo normativo. Un anuncio político o institucional se muestra como pendiente de formalización. Una fecha derivada del Código Electoral se identifica como prevista por ley, no como convocatoria ya emitida.</p></Panel>
   </>;
+}
+
+
+function District2027Module({jurisdiction,setJurisdiction,setActive}:{jurisdiction:string;setJurisdiction:(s:string)=>void;setActive:(s:string)=>void}) {
+  const selected=jurisdiction==="Todas las jurisdicciones"?"Buenos Aires":jurisdiction;
+  const district=legislative2025Districts.find(d=>d.jurisdiction===selected || (selected==="Ciudad Autónoma de Buenos Aires" && d.jurisdiction==="CABA"));
+  const events=election2027Calendar.filter(e=>e.jurisdiction===selected || (selected==="Ciudad Autónoma de Buenos Aires" && e.jurisdiction==="CABA"));
+  const historical=legislative2025DistrictResults.find(d=>d.jurisdiction===selected && d.status==="transcribed-primary-source-validated");
+  return <>
+    <section className="methodology-hero election-module-hero">
+      <span className="section-index">TU DISTRITO · ELECCIONES 2027</span>
+      <h2>¿Qué se vota donde vivís?</h2>
+      <p>Seleccioná una provincia o CABA para consultar el calendario, los cargos nacionales que se renuevan y los antecedentes legislativos de 2025.</p>
+    </section>
+    <Panel title="Elegí tu distrito" tag="PUNTO DE PARTIDA">
+      <label className="field-label" htmlFor="my-district">Provincia o Ciudad Autónoma de Buenos Aires</label>
+      <select id="my-district" className="text-input" value={selected} onChange={e=>setJurisdiction(e.target.value)}>
+        {jurisdictions.map(j=><option key={j.name} value={j.name}>{j.name}</option>)}
+      </select>
+      <div className="metric-grid">
+        <Metric value={String(district?.deputies ?? "s/d")} label="Bancas de Diputados renovadas en 2025 · referencia del ciclo"/>
+        <Metric value="A confirmar" label="Renovación de Senado 2027"/>
+        <Metric value={String(events.length)} label="Convocatorias provinciales cargadas"/>
+        <Metric value="24/10/2027" label="Elección nacional · fecha legal prevista"/>
+      </div>
+      <p className="method-note">La fecha nacional del 24 de octubre de 2027 es una previsión derivada del Código Electoral Nacional y requiere convocatoria formal. La referencia de Diputados se basa en el ciclo bienal de renovación. La distribución de Senado no se deduce automáticamente de 2025: requiere verificar el cronograma específico de 2027.</p>
+    </Panel>
+    <Panel title="Calendario de tu distrito" tag="2027">
+      {events.length ? events.map(e=><div className="source-row" key={e.jurisdiction+e.date}><div><b>{new Date(e.date+"T12:00:00").toLocaleDateString("es-AR")} · {e.event}</b><small>{e.detail}</small></div><a href={e.sourceUrl} target="_blank" rel="noreferrer">{e.status==="decreto-publicado"?"Decreto publicado":e.status==="anunciado-pendiente-decreto"?"Anunciado · falta formalizar":"Fecha prevista"} ↗</a></div>) : <div className="empty-state"><h3>Sin convocatoria provincial cargada</h3><p>Esto no significa que no haya elecciones: la fecha o los cargos provinciales todavía no están incorporados a esta agenda.</p></div>}
+      <div className="source-row"><div><b>Elección nacional</b><small>Presidencia y renovación parcial del Congreso. Fecha legal prevista: 24 de octubre de 2027, pendiente de convocatoria.</small></div><button className="text-action" onClick={()=>setActive("Elecciones 2027")}>Ver calendario nacional →</button></div>
+    </Panel>
+    <Panel title="Qué se renueva en el Congreso nacional" tag="CICLO LEGISLATIVO">
+      <p className="body-copy">En Diputados se renueva la mitad de la Cámara cada dos años. En el Senado se renueva un tercio cada dos años. La referencia de 2025 ayuda a identificar el ciclo, pero la distribución definitiva de cargos debe contrastarse con la convocatoria oficial de 2027.</p>
+      <div className="metric-grid"><Metric value={String(district?.deputies ?? "s/d")} label="Diputados · referencia 2025"/><Metric value="A confirmar" label="Senadores · convocatoria 2027"/></div>
+      {historical ? <p className="method-note">Hay resultados legislativos 2025 transcritos y validados para este distrito. La base se podrá usar en el simulador, manteniendo visible su fuente.</p> : <p className="sim-warning">La transcripción 2025 de este distrito está pendiente o requiere revisión. El simulador deberá mostrar esa advertencia y no tratar cifras secundarias como oficiales.</p>}
+      <div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Simulador 2027")}>Simular este distrito →</button><button className="outline-button" onClick={()=>setActive("Resultados 2023/2025")}>Ver resultados históricos</button></div>
+    </Panel>
+  </>;
+}
+
+function InstitutionsModule({setActive}:{setActive:(s:string)=>void}) {
+  return <>
+    <section className="methodology-hero"><span className="section-index">INSTITUCIONES NACIONALES</span><h2>Quién gobierna y cómo está representado el país.</h2><p>Dos consultas principales: la composición actual del Congreso y las autoridades del Poder Ejecutivo.</p></section>
+    <div className="home-action-grid">
+      <button className="home-action-card featured" onClick={()=>setActive("Congreso Nacional")}><span className="section-index">PODER LEGISLATIVO</span><h3>Congreso de la Nación</h3><p>Diputados, Senado, bloques y distribución de bancas.</p><b>Consultar composición →</b></button>
+      <button className="home-action-card" onClick={()=>setActive("Presidente y ministros")}><span className="section-index">PODER EJECUTIVO</span><h3>Presidente y ministros</h3><p>Autoridades nacionales y fuentes institucionales.</p><b>Consultar autoridades →</b></button>
+    </div>
+  </>;
+}
+
+function ExecutiveAuthoritiesModule() {
+  return <Panel title="Autoridades del Poder Ejecutivo nacional" tag="FUENTES OFICIALES">
+    <p className="body-copy">Este apartado debe mostrar el presidente, el jefe de Gabinete y los ministros en funciones, con fecha de vigencia y fuente oficial para cada nombramiento. No se publican nombres sin verificar su vigencia.</p>
+    <div className="source-row"><div><b>Presidencia de la Nación</b><small>Autoridades y estructura del Poder Ejecutivo.</small></div><a href="https://www.argentina.gob.ar/presidencia" target="_blank" rel="noreferrer">Consultar sitio oficial ↗</a></div>
+    <div className="source-row"><div><b>Jefatura de Gabinete de Ministros</b><small>Organigrama y autoridades vigentes.</small></div><a href="https://www.argentina.gob.ar/jefatura" target="_blank" rel="noreferrer">Consultar sitio oficial ↗</a></div>
+    <p className="method-note">La nómina individual se incorporará cuando esté estructurada y cotejada contra los decretos de designación y las páginas oficiales vigentes.</p>
+  </Panel>;
 }
 
 function ElectionSimulator2027() {
@@ -239,7 +301,7 @@ function ElectionSimulator2027() {
       <div><label className="field-label" htmlFor="sim-name">Nombre del escenario</label><input id="sim-name" className="text-input" value={scenario} onChange={e=>setScenario(e.target.value)}/></div>
     </div>
     {category==="Senadores nacionales"&&<p className={senateIn2027?"sim-info":"sim-warning"}>{senateIn2027?"Según el ciclo de renovación, este distrito no eligió senadores nacionales en 2025 y corresponde verificar su renovación en 2027. Se simulan 3 bancas: 2 para la lista más votada y 1 para la segunda.":"Este distrito eligió senadores nacionales en 2025; no le corresponde renovar esa categoría en 2027 según el ciclo de renovación por tercios."}</p>}
-    {category==="Diputados nacionales"&&<p className="sim-warning">La cantidad de bancas de Diputados a renovar en cada distrito en 2027 debe confirmarse con la distribución oficial de cargos. Ingresala manualmente: no se infiere de las bancas renovadas en 2025.</p>}
+    {category==="Diputados nacionales"&&<p className="sim-warning">La cantidad de bancas de Diputados a renovar en cada distrito en 2027 debe confirmarse con la distribución oficial de cargos. Ingresala manualmente: la referencia de 2025 no reemplaza la convocatoria.</p>}
     {isPresidential&&<p className="sim-info">Escenario presidencial nacional. La Constitución prevé elección en primera vuelta con más del 45% de los votos afirmativos, o al menos 40% y una diferencia superior a 10 puntos sobre la fórmula siguiente (arts. 97 y 98).</p>}
     </Panel>
     <div className="sim-step-heading"><span>2</span><div><b>Armá tu escenario</b><p>Ingresá los votos y repartí porcentajes entre las listas.</p></div></div><div className="simulator-grid">
