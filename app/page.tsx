@@ -186,6 +186,7 @@ function ElectionSimulator2027() {
   const historicalCategory=historical?.categories.find(c=>c.category===category);
   const totalPct=forces.reduce((sum,f)=>sum+f.pct,0);
   const validPct=Math.abs(totalPct-100)<0.001;
+  const hasPercentages=forces.some(f=>f.pct>0);
   const isPresidential=category==="Presidente y vicepresidente";
   const senateIn2027=!!district && district.senators===0;
   const estimatedVotes=Number(affirmativeVotes)||0;
@@ -257,7 +258,7 @@ function ElectionSimulator2027() {
         <div className="total-line"><span>Total de porcentajes</span><strong className={validPct?"good":"warning"}>{fmt(totalPct)}%</strong></div>
         <div className="sim-action-row"><button className="outline-button" onClick={()=>setForces(current=>[...current,{name:"Nueva fuerza "+(current.length+1),color:colors[current.length%colors.length],pct:0}])}>+ Agregar fuerza</button>{historicalCategory&&<button className="outline-button" onClick={loadHistorical}>Cargar base 2025 conciliada</button>}</div>
         <div className="stacked-bar sim-stacked-bar">{forces.map((f,i)=><i key={f.name+i} style={{width:Math.max(0,f.pct)+"%",background:f.color}} title={f.name+" "+fmt(f.pct)+"%"}/>)}</div>
-        {!validPct&&<p className="sim-warning">Los porcentajes deben sumar exactamente 100% para guardar y calcular el resultado.</p>}
+        {!validPct&&hasPercentages&&<p className="sim-warning">Los porcentajes deben sumar 100%. Te falta distribuir {fmt(Math.max(0,100-totalPct))}%.</p>}
       </Panel>
     </div>
     <div className="sim-step-heading"><span>3</span><div><b>Leé el resultado</b><p>El cálculo se actualiza con tus datos. No es un pronóstico.</p></div></div><Panel title="Resultado de la simulación" tag="PASO 3">
