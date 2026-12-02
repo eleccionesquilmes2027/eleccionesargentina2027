@@ -86,19 +86,20 @@ export default function Home() {
     const link=document.createElement("a");link.href=url;link.download="argentina-2027-escenario.json";link.click();URL.revokeObjectURL(url);
   };
   return <main className="app-shell">
+    <a className="skip-link" href="#main-content">Saltar al contenido</a>
     <aside className="sidebar">
       <a className="brand" href="#" aria-label="Elecciones Argentina 2027 — inicio" onClick={e=>{e.preventDefault();setActive("Panorama nacional")}}><img className="brand-logo" src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027"/></a>
       <div className="sidebar-rule"/>
-      <div className="nav-scroll">{groups.map(group=><nav className="nav-group" key={group[0]}><p>{group[0]}</p>{group.slice(1).map(item=><button key={item} className={active===item?"nav-link selected":"nav-link"} onClick={()=>{setActive(item);setFilter("");}}><span className="nav-dot"/>{item}</button>)}</nav>)}</div>
+      <div className="nav-scroll">{groups.map(group=><nav className="nav-group" key={group[0]}><p>{group[0]}</p>{group.slice(1).map(item=><button key={item} className={active===item?"nav-link selected":"nav-link"} aria-current={active===item?"page":undefined} onClick={()=>{setActive(item);setFilter("");}}><span className="nav-dot"/>{item}</button>)}</nav>)}</div>
       <div className="sidebar-bottom"><span className="status-dot"/> Plataforma en desarrollo <small>VERSIÓN 0.3 · PROTOTIPO</small></div>
     </aside>
     <section className="workspace">
       <header className="topbar"><div className="breadcrumb">Argentina <span>/</span> {active}</div><div className="topbar-right"><span className="public-label">ACCESO PÚBLICO</span><span className="avatar">A27</span></div></header>
-      <div className="page-content">
+      <div className="page-content" id="main-content" tabIndex={-1}>
         <div className="page-kicker">CENTRO DE ANÁLISIS ELECTORAL <span/> REPÚBLICA ARGENTINA</div>
         <div className="page-heading"><div><h1>{active}</h1><p>{descriptions[active]}</p></div><div className="edition">EDICIÓN DIGITAL <b>2027</b></div></div>
         <div className="integrity-banner"><span className="integrity-icon">i</span><p><b>Transparencia de datos.</b> Esta plataforma distingue información oficial, datos pendientes de validación y escenarios hipotéticos. Las cifras de demostración no representan encuestas ni resultados reales.</p></div>
-        {active==="Panorama nacional"||active==="Simulador electoral" ? <>
+        {active==="Panorama nacional" ? <OverviewDashboard setActive={setActive}/> : active==="Simulador electoral" ? <>
           <div className="metric-grid"><Metric value="24" label="Jurisdicciones"/><Metric value="2" label="Cámaras nacionales"/><Metric value="2023—2025" label="Procesos documentados"/><Metric value="2" label="Etapas presidenciales 2023 con cifras definitivas"/></div>
           <div className="section-intro"><div><span className="section-index">01 / LABORATORIO ELECTORAL</span><h2>{active==="Panorama nacional"?"Explorador de escenarios":"Constructor de escenarios"}</h2><p>Modificá los supuestos y observá una distribución matemática ilustrativa.</p></div><span className="demo-pill">MODO DEMOSTRACIÓN</span></div>
           <div className="simulator-grid">
@@ -155,6 +156,50 @@ const districtTiles = [
   {name:"Chubut",short:"Chubut",col:3,row:7},{name:"Santa Cruz",short:"S. Cruz",col:3,row:8},
   {name:"Tierra del Fuego, Antártida e Islas del Atlántico Sur",short:"T. del Fuego",col:3,row:9}
 ];
+
+
+function OverviewDashboard({setActive}:{setActive:(s:string)=>void}) {
+  const validated = legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-validated").length;
+  const review = legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-review-required").length;
+  const pending = legislative2025Districts.filter(d=>d.actaStatus==="published-pending-transcription").length;
+  const links = [
+    {title:"Histórico electoral",desc:"Actas, resultados por distrito y evolución de elecciones nacionales.",meta:"24 distritos · legislativas 2025"},
+    {title:"Congreso Nacional",desc:"Composición de Diputados y Senado, bloques y quórum.",meta:"2 cámaras · composición por bloques"},
+    {title:"Mapa político",desc:"Exploración territorial de las 24 jurisdicciones.",meta:"24 jurisdicciones"},
+    {title:"Elecciones",desc:"Calendario electoral, procesos y fuentes oficiales.",meta:"Agenda y documentación"}
+  ];
+  return <>
+    <section className="home-hero">
+      <span className="section-index">OBSERVATORIO ELECTORAL FEDERAL</span>
+      <h2>La política argentina, <em>con datos y fuentes.</em></h2>
+      <p>Explorá elecciones, representación e instituciones. Cada cifra distingue su fuente y su estado de validación.</p>
+      <div className="home-hero-actions">
+        <button className="primary-button" onClick={()=>setActive("Histórico electoral")}>Explorar actas 2025</button>
+        <button className="outline-button" onClick={()=>setActive("Congreso Nacional")}>Ver Congreso Nacional</button>
+      </div>
+    </section>
+    <div className="section-intro"><div><span className="section-index">01 / ESTADO DE LA INFORMACIÓN</span><h2>Cobertura documental 2025</h2><p>Estado de transcripción de las actas legislativas nacionales por distrito.</p></div></div>
+    <div className="coverage-summary">
+      <div><strong>{validated}</strong><span>Conciliadas</span></div>
+      <div><strong>{review}</strong><span>En revisión</span></div>
+      <div><strong>{pending}</strong><span>Pendientes</span></div>
+      <div><strong>{legislative2025Districts.length}</strong><span>Actas publicadas</span></div>
+    </div>
+    <div className="coverage-track" aria-label={validated+" conciliadas, "+review+" en revisión y "+pending+" pendientes"}>
+      <i className="coverage-validated" style={{width:(validated/legislative2025Districts.length*100)+"%"}}/>
+      <i className="coverage-review" style={{width:(review/legislative2025Districts.length*100)+"%"}}/>
+      <i className="coverage-pending" style={{width:(pending/legislative2025Districts.length*100)+"%"}}/>
+    </div>
+    <p className="method-note">Las actas están publicadas por la autoridad electoral. La transcripción de resultados tiene distintos estados; las cifras secundarias no cotejadas se identifican por separado.</p>
+    <div className="section-intro"><div><span className="section-index">02 / EXPLORAR LA PLATAFORMA</span><h2>Entrá por tema</h2><p>Accesos directos a los módulos principales.</p></div></div>
+    <div className="home-module-grid">
+      {links.map((link,index)=><button type="button" className="home-module-card" key={link.title} onClick={()=>setActive(link.title)}>
+        <span className="home-module-number">0{index+1}</span><b>{link.title}</b><p>{link.desc}</p><small>{link.meta}</small><span className="home-module-arrow">Explorar →</span>
+      </button>)}
+    </div>
+    <section className="home-note"><b>Un criterio común para todos los módulos</b><p>Fuentes primarias primero. Datos pendientes siempre identificados. Simulaciones separadas de resultados oficiales. Cuando hay diferencias en las actas, se muestran y no se corrigen silenciosamente.</p><button className="text-action" onClick={()=>setActive("Fuentes y metodología")}>Conocer fuentes y metodología ↗</button></section>
+  </>;
+}
 
 function LegislativeResultsExplorer() {
   const [selected,setSelected] = useState("Buenos Aires");
