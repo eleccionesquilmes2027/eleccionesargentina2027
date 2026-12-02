@@ -8,6 +8,7 @@ import { congressSnapshot } from "../data/congress";
 
 type Force = { name: string; color: string; pct: number };
 type SavedScenario = { id:string; name:string; jurisdiction:string; category:string; forces:Force[]; seats:number; registeredVoters:number|null; affirmativeVotes:number; participation:number; createdAt:string };
+type NewsItem = { title:string; url:string; source:string; publishedAt:string; query:string };
 const initial: Force[] = [
   { name: "Lista hipotética A", color: "#315b8a", pct: 38 },
   { name: "Lista hipotética B", color: "#9b7a56", pct: 29 },
@@ -325,18 +326,36 @@ function HistoricalComparisonModule({setActive}:{setActive:(s:string)=>void}) {
 }
 
 function ElectionNewsModule() {
-  const sources=[
-    {name:"Cámara Nacional Electoral",scope:"Convocatorias, cronogramas, padrones y documentación electoral.",url:"https://www.electoral.gov.ar/"},
-    {name:"Dirección Nacional Electoral",scope:"Información institucional y resultados electorales.",url:"https://www.argentina.gob.ar/interior/dine"},
-    {name:"Boletín Oficial de la República Argentina",scope:"Decretos, resoluciones y normativa nacional.",url:"https://www.boletinoficial.gob.ar/"},
-    {name:"Honorable Cámara de Diputados",scope:"Actividad parlamentaria y decisiones legislativas.",url:"https://www.hcdn.gob.ar/"},
-    {name:"Senado de la Nación",scope:"Actividad parlamentaria, sesiones y normativa.",url:"https://www.senado.gob.ar/"}
-  ];
+  const [items,setItems]=useState<NewsItem[]>([]);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState(false);
+  const [query,setQuery]=useState("Todas");
+  useEffect(()=>{
+    let active=true;
+    fetch("/api/news").then(response=>{if(!response.ok)throw new Error("No se pudo consultar el feed");return response.json();})
+      .then(data=>{if(active)setItems(Array.isArray(data.items)?data.items:[]);})
+      .catch(()=>{if(active)setError(true);})
+      .finally(()=>{if(active)setLoading(false);});
+    return ()=>{active=false;};
+  },[]);
+  const filtered=items.filter(item=>query==="Todas"||item.query===query);
+  const topics=["Todas","elecciones Argentina 2027","calendario elecciones provinciales 2027 Argentina","reforma electoral Argentina 2027","encuestas presidenciales Argentina 2027"];
+  const topicLabel=(value:string)=>value==="Todas"?"Todas las noticias":value==="elecciones Argentina 2027"?"Elecciones 2027":value==="calendario elecciones provinciales 2027 Argentina"?"Calendario provincial":value==="reforma electoral Argentina 2027"?"Reforma electoral":"Encuestas";
   return <>
-    <section className="methodology-hero"><span className="section-index">ACTUALIDAD · CICLO 2027</span><h2>Las novedades que pueden cambiar el calendario.</h2><p>Seguimiento de convocatorias, reformas electorales, alianzas, candidaturas y decisiones institucionales. Cada publicación deberá indicar fecha, fuente y estado de confirmación.</p></section>
-    <Panel title="Centro de noticias" tag="AGREGADOR EN PREPARACIÓN"><div className="news-empty-state"><b>El feed de noticias todavía no está conectado.</b><p>No mostramos titulares de ejemplo ni noticias inventadas. Esta sección se completará con publicaciones fechadas, enlaces originales y etiquetas que distingan noticias, comunicados oficiales y análisis.</p></div></Panel>
-    <Panel title="Fuentes para el seguimiento" tag="CANALES PRIMARIOS"><div className="method-source-list">{sources.map(source=><article key={source.name}><div><h4>{source.name}</h4><p>{source.scope}</p></div><a href={source.url} target="_blank" rel="noreferrer">Abrir sitio ↗</a></article>)}</div></Panel>
-    <Panel title="Qué vamos a monitorear" tag="AGENDA 2027"><div className="validation-rules"><div><b>Calendario y convocatorias</b><p>Decretos, fechas anunciadas, cronogramas y cambios de jurisdicción.</p></div><div><b>Reglas electorales</b><p>Reformas, PASO, boleta, financiamiento y reglamentación.</p></div><div><b>Alianzas y candidaturas</b><p>Acuerdos y postulaciones solo cuando exista confirmación o documentación.</p></div><div><b>Encuestas y opinión pública</b><p>Estudios con ficha técnica, fechas de campo, universo y patrocinador.</p></div></div></Panel>
+    <section className="methodology-hero"><span className="section-index">ACTUALIDAD · CICLO 2027</span><h2>Las novedades que pueden cambiar el calendario.</h2><p>Noticias recientes sobre elecciones, calendario provincial, reglas electorales y encuestas. Los titulares provienen de un agregador de noticias y enlazan a la publicación original; no son comunicados oficiales ni validaciones de esta plataforma.</p></section>
+    <Panel title="Noticias electorales" tag="AGREGADOR RSS · ACTUALIZACIÓN CADA 30 MIN">
+      <div className="news-filter-row">{topics.map(topic=><button type="button" key={topic} className={query===topic?"active":""} onClick={()=>setQuery(topic)}>{topicLabel(topic)}</button>)}</div>
+      {loading&&<div className="news-empty-state"><b>Buscando novedades…</b><p>Consultando publicaciones recientes relacionadas con el ciclo electoral 2027.</p></div>}
+      {!loading&&error&&<div className="news-empty-state"><b>No se pudo actualizar el feed.</b><p>Podés consultar directamente los sitios institucionales y volver a intentar más tarde.</p><button className="outline-button" onClick={()=>{setLoading(true);setError(false);fetch("/api/news").then(r=>r.json()).then(data=>setItems(Array.isArray(data.items)?data.items:[])).catch(()=>setError(true)).finally(()=>setLoading(false));}}>Reintentar</button></div>}
+      {!loading&&!error&&filtered.length===0&&<div className="news-empty-state"><b>No hay publicaciones para este filtro.</b><p>Probá otro tema o volvé a consultar más tarde.</p></div>}
+      <div className="news-feed">{filtered.map(item=><article className="news-feed-item" key={item.url}><div className="news-feed-meta"><span>{item.source}</span><time dateTime={item.publishedAt}>{Number.isNaN(new Date(item.publishedAt).getTime())?"Fecha no informada":new Date(item.publishedAt).toLocaleString("es-AR",{dateStyle:"medium",timeStyle:"short"})}</time></div><h4>{item.title}</h4><a href={item.url} target="_blank" rel="noreferrer">Leer publicación original ↗</a></article>)}</div>
+      {!loading&&!error&&items.length>0&&<p className="method-note">Se muestran hasta 30 resultados deduplicados. La relevancia, exactitud y orientación editorial corresponden a cada medio; verificá los datos importantes en fuentes primarias antes de tomarlos como confirmados.</p>}
+    </Panel>
+    <Panel title="Fuentes institucionales" tag="VERIFICACIÓN PRIMARIA"><div className="method-source-list">
+      <article><div><h4>Cámara Nacional Electoral</h4><p>Convocatorias, cronogramas, padrones y documentación electoral.</p></div><a href="https://www.electoral.gov.ar/" target="_blank" rel="noreferrer">Abrir sitio ↗</a></article>
+      <article><div><h4>Dirección Nacional Electoral</h4><p>Información institucional y resultados electorales.</p></div><a href="https://www.argentina.gob.ar/interior/dine" target="_blank" rel="noreferrer">Abrir sitio ↗</a></article>
+      <article><div><h4>Boletín Oficial</h4><p>Decretos, resoluciones y normativa nacional.</p></div><a href="https://www.boletinoficial.gob.ar/" target="_blank" rel="noreferrer">Abrir sitio ↗</a></article>
+    </div></Panel>
   </>;
 }
 
