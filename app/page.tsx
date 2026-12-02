@@ -728,9 +728,8 @@ function PoliticalMapExplorer({setActive}:{setActive:(s:string)=>void}) {
   </>;
 }
 
-function LegislativeResultsExplorer() {
-  const [selected,setSelected]=useState("Buenos Aires");
-  const [category,setCategory]=useState("Diputados nacionales");
+function LegislativeResultsExplorer({initialCategory="Diputados nacionales",selected,setSelected}:{initialCategory?:"Diputados nacionales"|"Senadores nacionales";selected:string;setSelected:(s:string)=>void}) {
+  const [category,setCategory]=useState(initialCategory);
   const district=legislative2025Districts.find(d=>d.jurisdiction===selected);
   const result=legislative2025DistrictResults.find(d=>d.jurisdiction===selected);
   const unverified=legislative2025UnverifiedFigures.find(d=>d.jurisdiction===selected);
