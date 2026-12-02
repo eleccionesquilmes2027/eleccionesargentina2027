@@ -50,6 +50,15 @@ export const legislative2023National = {
   sourceStatus:"secondary-wikipedia" as const,
   sourceUrl:"https://es.wikipedia.org/wiki/Elecciones_legislativas_de_Argentina_de_2023",
   affirmative:24546861, blank:2845161, nullVotes:220717, emitted:27612739, participation:77.01,
+  senate:{affirmative:11610326,blank:1570128,nullVotes:85567,emitted:13266021,participation:78.30,registered:16942571},
+  senateForces:[
+    {name:"Unión por la Patria y listas vinculadas",votes:5076244,pct:43.71,seats:13},
+    {name:"La Libertad Avanza y listas vinculadas",votes:3007526,pct:25.90,seats:7},
+    {name:"Juntos por el Cambio y listas vinculadas",votes:2969070,pct:25.57,seats:2},
+    {name:"Frente de Izquierda y de Trabajadores - Unidad",votes:438922,pct:3.78,seats:0},
+    {name:"Por Santa Cruz",votes:58500,pct:0.50,seats:2},
+    {name:"Hacemos por Nuestro País y listas vinculadas",votes:34079,pct:0.29,seats:0},
+  ],
   forces:[
     {name:"Unión por la Patria",votes:9298491,pct:37.89,deputies:58,senators:13},
     {name:"La Libertad Avanza",votes:6843049,pct:27.88,deputies:35,senators:7},
