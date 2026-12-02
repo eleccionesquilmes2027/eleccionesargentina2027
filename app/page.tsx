@@ -179,7 +179,6 @@ function District2027Module({jurisdiction,setJurisdiction,setActive}:{jurisdicti
   const district=legislative2025Districts.find(d=>d.jurisdiction===selected || (selected==="Ciudad Autónoma de Buenos Aires" && d.jurisdiction==="CABA"));
   const events=election2027Calendar.filter(e=>e.jurisdiction===selected || (selected==="Ciudad Autónoma de Buenos Aires" && e.jurisdiction==="CABA"));
   const historical=legislative2025DistrictResults.find(d=>d.jurisdiction===selected && d.status==="transcribed-primary-source-validated");
-  const senateCycleLabel="A confirmar por la convocatoria y el cronograma oficial 2027";
   return <>
     <section className="methodology-hero election-module-hero">
       <span className="section-index">TU DISTRITO · ELECCIONES 2027</span>
