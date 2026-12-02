@@ -737,3 +737,113 @@ body{background:#f4f6f5;color:#172d3d}
 .historical-seat-legend span{display:flex;align-items:center;gap:7px;color:#526b6e;font-size:9px;line-height:1.4}
 .historical-seat-legend i{width:9px;height:9px;flex:0 0 9px;border-radius:50%}
 @media(max-width:480px){.historical-seat-legend{grid-template-columns:1fr}}
+
+
+/* v1.0 UX correction: dependable navigation drawer on desktop and mobile */
+.topbar{z-index:140}
+.app-body>.sidebar{
+  position:fixed!important;left:0;top:62px;bottom:0;width:min(330px,88vw);
+  height:calc(100vh - 62px);min-height:0;z-index:130;display:flex!important;
+  overflow:auto;transform:translateX(-105%);transition:transform .22s ease;
+  box-shadow:8px 0 30px #102f4820;
+}
+.app-body.menu-open>.sidebar{display:flex!important;transform:translateX(0)!important}
+.app-body.menu-collapsed>.sidebar{display:flex!important;transform:translateX(-105%)!important}
+.app-body>.workspace{position:relative;z-index:1;width:100%;margin-left:0}
+.nav-backdrop{display:none;position:fixed;inset:62px 0 0;z-index:120;border:0;background:#102f466b;cursor:pointer}
+.app-body.menu-open .nav-backdrop{display:block}
+.menu-toggle{display:inline-flex;align-items:center;gap:8px;min-width:108px;justify-content:center}
+.menu-toggle-icon{font-size:15px;line-height:1}
+.nav-link{min-height:42px}
+.nav-link:focus-visible,.menu-toggle:focus-visible,.section-navigation button:focus-visible{outline:3px solid #65b9e5;outline-offset:3px}
+@media(max-width:760px){
+  .app-body>.sidebar{top:50px;height:calc(100dvh - 50px);width:min(330px,88vw)}
+  .nav-backdrop{inset:50px 0 0}
+  .topbar{z-index:140}
+}
+
+/* Argentina-first identity */
+.home-hero-v10{position:relative;overflow:hidden;padding:clamp(25px,4vw,48px);background:linear-gradient(115deg,#103e61 0%,#15557b 57%,#247da5 100%);border:1px solid #1d628b;box-shadow:0 16px 38px #123b571c}
+.home-hero-v10:after{content:"";position:absolute;right:-90px;bottom:-170px;width:420px;height:420px;border-radius:50%;border:1px solid #ffffff25;box-shadow:0 0 0 28px #ffffff0b,0 0 0 58px #ffffff08;pointer-events:none}
+.home-hero-v10 .section-index{color:#c6e9fb}
+.home-hero-v10 h2{max-width:760px;color:#fff;font-size:clamp(30px,4.2vw,52px);line-height:1.08;letter-spacing:-1.5px}
+.home-hero-v10 h2 em{color:#a8ddf5;font-style:normal}
+.home-hero-v10>p{max-width:600px;color:#e1f1f8;font-size:14px;line-height:1.7}
+.home-flag-mark{position:absolute;right:clamp(24px,5vw,70px);top:35px;width:116px;height:76px;border-radius:9px;overflow:hidden;box-shadow:0 7px 22px #001c302e;transform:rotate(5deg)}
+.home-flag-mark i{display:block;height:33.333%;background:#74c6ed}
+.home-flag-mark i:nth-child(2){background:#fff}
+.home-flag-mark b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:26px;color:#e8b94f;text-shadow:0 1px 2px #8b651e}
+.home-district-picker{position:relative;z-index:1;max-width:740px;margin:26px 0 0;padding:17px 18px;background:#ffffffed;border:1px solid #d5edf8;border-radius:11px}
+.home-district-picker>label{color:#20445e;font-size:12px;font-weight:800}
+.home-district-picker>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.home-district-picker .text-input{min-height:46px;background:#fff;color:#203e58}
+.home-district-picker .primary-button{min-height:46px;background:#1a668e;color:#fff;border-color:#1a668e}
+.home-main-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:18px 0}
+.home-main-card{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-height:168px;padding:20px;text-align:left;background:#fff;border:1px solid #dfe9ef;border-radius:10px;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.home-main-card:hover{transform:translateY(-2px);border-color:#9fcbe0;box-shadow:0 10px 24px #173f5d12}
+.home-main-card>span{font-size:9px;font-weight:800;letter-spacing:1px;color:#3988ad}
+.home-main-card>b{font:800 21px/1.2 Manrope;color:#173c5b}
+.home-main-card>p{margin:0;color:#6c8292;font-size:12px;line-height:1.6}
+.home-main-card>strong{margin-top:auto;color:#1b6e97;font-size:11px}
+.home-main-card-primary{background:linear-gradient(135deg,#eaf7fd,#fff);border-color:#b9ddec}
+.home-secondary-links{display:flex;justify-content:space-between;gap:12px;margin:12px 0 24px;padding:13px 4px;border-top:1px solid #dfe9ef}
+.home-secondary-links button{border:0;background:none;color:#2c6e91;font-size:11px;font-weight:800;cursor:pointer}
+.home-secondary-links button:hover{text-decoration:underline}
+
+/* District ballot: one clear card instead of disconnected panels */
+.district-ballot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.district-ballot-item{min-width:0;padding:16px;border:1px solid #dce8ee;border-radius:9px;background:#fbfdfe}
+.district-ballot-label{display:block;margin-bottom:9px;color:#3988ad;font-size:9px;font-weight:900;letter-spacing:1px}
+.district-ballot-item>b{display:block;color:#1c3e57;font:800 15px/1.35 Manrope}
+.district-ballot-item>p{margin:7px 0;color:#62798a;font-size:11px;line-height:1.6}
+.district-ballot-item>a{color:#267aa3;font-size:10px;font-weight:700;text-decoration:none}
+.district-election-status{display:inline-block;margin-top:3px;padding:5px 8px;border-radius:4px;background:#e8f4fa;color:#236b91;font-size:9px;font-weight:800}
+
+/* Simulator controls: percentage is adjustable with one horizontal line */
+.sim-step-heading{display:flex;align-items:center;gap:13px;margin:24px 0 12px}
+.sim-step-heading>span{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:#dff1fa;color:#155a80;font:900 17px Manrope}
+.sim-step-heading b{display:block;color:#183d58;font:800 17px Manrope}
+.sim-step-heading p{margin:3px 0 0;color:#6b8191;font-size:11px}
+.scenario-force-row{display:grid;grid-template-columns:7px minmax(110px,1fr) 74px 20px 34px;align-items:center;gap:9px;margin:11px 0;padding:10px 0;border-bottom:1px solid #edf2f5}
+.scenario-force-row .text-input{min-width:0}
+.scenario-force-row .force-range{grid-column:2/4;width:100%;margin:1px 0 0;accent-color:var(--range-color,#3188b6);cursor:ew-resize}
+.force-range{height:22px;appearance:auto;background:transparent}
+.force-range:focus-visible{outline:2px solid #5eb4df;outline-offset:3px;border-radius:10px}
+.simulator-hero h2{font-size:clamp(26px,3vw,38px);line-height:1.15}
+.simulator-hero>p{max-width:720px;font-size:13px;line-height:1.7}
+
+/* Explicit map key and selection */
+.argentina-map-legend{min-width:0}
+.argentina-map-legend>span{display:flex;align-items:center;gap:9px;color:#405d72;font-size:11px;line-height:1.4}
+.argentina-map-legend>span>i{display:inline-block;flex:0 0 15px;width:15px;height:15px;border-radius:3px}
+.argentina-map-legend>b{color:#193f5a;font-size:12px}
+.map-selected-winner{padding:11px;border:1px solid #dce8ef;border-radius:7px;background:#fff}
+.map-selected-winner>strong{display:block;line-height:1.35}
+
+/* News topics */
+.news-topic-switch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.news-topic-switch button{border:1px solid #d8e6ed;border-radius:7px;background:#fff;color:#345a73;padding:10px 14px;font-size:11px;font-weight:800;cursor:pointer}
+.news-topic-switch button.active{background:#164f72;border-color:#164f72;color:#fff}
+.news-feed-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.news-feed-empty{padding:20px;border:1px dashed #c9dce6;border-radius:8px;background:#f8fbfd;color:#5b7384;font-size:12px}
+
+/* Footer with Argentine islands signature */
+.footer-malvinas{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:20px 0 12px;border-top:1px solid #dbe7ed}
+.footer-malvinas>img{width:148px;height:auto}
+.footer-malvinas>span{font-size:10px;color:#748a99}
+.malvinas-signature{display:flex;align-items:center;gap:8px;margin-left:auto;padding:7px 10px;border:1px solid #d9e8ef;border-radius:8px;background:#f8fcfe}
+.malvinas-signature svg{width:65px;height:36px}
+.malvinas-signature strong{color:#1e5c7d;font-size:9px;letter-spacing:.55px}
+@media(max-width:760px){
+ .home-flag-mark{right:18px;top:20px;width:78px;height:52px}
+ .home-hero-v10{padding:24px 18px}
+ .home-hero-v10 h2{font-size:30px;max-width:80%}
+ .home-district-picker{margin-top:20px;padding:13px}
+ .home-district-picker>div{grid-template-columns:1fr}
+ .home-main-actions{grid-template-columns:1fr}
+ .home-main-card{min-height:140px}
+ .district-ballot-grid{grid-template-columns:1fr}
+ .scenario-force-row{grid-template-columns:7px minmax(0,1fr) 64px 16px 30px;gap:6px}
+ .footer-malvinas{align-items:flex-start}
+ .malvinas-signature{margin-left:0}
+}
