@@ -19,21 +19,26 @@ const moreGroups = [
 ];
 const provinces = jurisdictions.map(j => j.name);
 const descriptions: Record<string,string> = {
-  "Inicio":"Tu punto de partida: qué se vota en 2027, cómo simular escenarios y cómo leer los antecedentes.\n  "Panorama nacional":"Tu punto de partida para el ciclo electoral 2027.",",
-  "Noticias":"Novedades electorales y fuentes institucionales para seguir el ciclo 2027.\n  "Actualidad":"Agenda pública y seguimiento de acontecimientos institucionales.",
+  "Inicio":"Tu punto de partida: qué se vota en 2027, cómo simular escenarios y cómo leer los antecedentes.",
+  "Panorama nacional":"Tu punto de partida para el ciclo electoral 2027.",
+  "Noticias":"Novedades electorales y fuentes institucionales para seguir el ciclo 2027.",
+  "Actualidad":"Agenda pública y seguimiento de acontecimientos institucionales.",
   "Mapa político":"Información territorial de las 24 jurisdicciones argentinas.",
-  "Elecciones 2027":"Qué se vota, cuándo, dónde y qué está confirmado en cada jurisdicción.\n  "Elecciones":"Qué se vota en 2027, cuándo, dónde y qué está confirmado en cada jurisdicción.",
-  "Resultados 2023/2025":"Resultados históricos por elección, distrito y categoría.\n  "Histórico electoral":"Evolución electoral con documentación y fuentes verificables.",
-  "Simulador 2027":"Armá una hipótesis de votos y mirá con claridad qué resultado produce.\n  "Simulador electoral":"Construí escenarios hipotéticos para 2027 y observá cómo cambian los votos y la representación.",
-  "Comparar resultados":"Contrastá escenarios con antecedentes de 2025 y 2023, sin mezclar categorías.\n  "Comparador":"Compará escenarios 2027 con resultados oficiales de 2025 y 2023.",
+  "Elecciones 2027":"Qué se vota, cuándo, dónde y qué está confirmado en cada jurisdicción.",
+  "Elecciones":"Qué se vota en 2027, cuándo, dónde y qué está confirmado en cada jurisdicción.",
+  "Resultados 2023/2025":"Resultados históricos por elección, distrito y categoría.",
+  "Histórico electoral":"Evolución electoral con documentación y fuentes verificables.",
+  "Simulador 2027":"Armá una hipótesis de votos y mirá con claridad qué resultado produce.",
+  "Simulador electoral":"Construí escenarios hipotéticos para 2027 y observá cómo cambian los votos y la representación.",
+  "Comparar resultados":"Contrastá escenarios con antecedentes de 2025 y 2023, sin mezclar categorías.",
+  "Comparador":"Compará escenarios 2027 con resultados oficiales de 2025 y 2023.",
   "Congreso Nacional":"Composición, legisladores, bloques y actividad parlamentaria.",
   "Partidos y alianzas":"Directorio de fuerzas políticas y alianzas electorales.",
   "Gobiernos":"Autoridades ejecutivas y organización institucional.",
   "Economía y fiscal":"Indicadores públicos, presupuesto y series económicas.",
   "Encuestas":"Estudios de opinión con ficha técnica y trazabilidad.",
   "Análisis con IA":"Consultas asistidas con fuentes y límites explícitos.",
-  "Fuentes y metodología":"Origen, validación, versiones y metodología de los datos.",
-  "Administración":"Gestión controlada de datos, fuentes, usuarios y auditoría."
+  "Fuentes y metodología":"Origen, validación, versiones y metodología de los datos."
 };
 const fmt = (n:number) => new Intl.NumberFormat("es-AR",{maximumFractionDigits:1}).format(n);
 function Panel({title,tag,children}:{title:string;tag?:string;children:React.ReactNode}) {
@@ -124,21 +129,21 @@ function OverviewDashboard({setActive}:{setActive:(s:string)=>void}) {
       <h2>Prepará el escenario de <em>2027.</em></h2>
       <p>Consultá qué se vota, seguí el calendario por provincia, simulá resultados y comparalos con los antecedentes de 2025 y 2023.</p>
       <div className="home-hero-actions">
-        <button className="primary-button" onClick={()=>setActive("Elecciones")}>Ver elecciones 2027 →</button>
-        <button className="outline-button" onClick={()=>setActive("Simulador electoral")}>Crear una simulación</button>
+        <button className="primary-button" onClick={()=>setActive("Elecciones 2027")}>Ver elecciones 2027 →</button>
+        <button className="outline-button" onClick={()=>setActive("Simulador 2027")}>Crear una simulación</button>
       </div>
     </section>
-    <div className="section-intro"><div><span className="section-index">01 / AGENDA ELECTORAL</span><h2>El calendario 2027, primero</h2><p>Fechas y convocatorias con su estado documental.</p></div><button className="text-action" onClick={()=>setActive("Elecciones")}>Ver calendario completo →</button></div>
+    <div className="section-intro"><div><span className="section-index">01 / AGENDA ELECTORAL</span><h2>El calendario 2027, primero</h2><p>Fechas y convocatorias con su estado documental.</p></div><button className="text-action" onClick={()=>setActive("Elecciones 2027")}>Ver calendario completo →</button></div>
     <div className="home-calendar-list">
       {nextEvents.map(e=><article key={e.jurisdiction+e.date} className="home-calendar-item"><div className="home-calendar-date"><b>{new Date(e.date+"T12:00:00").toLocaleDateString("es-AR",{day:"2-digit"})}</b><span>{new Date(e.date+"T12:00:00").toLocaleDateString("es-AR",{month:"short"}).replace(".","").toUpperCase()}</span></div><div className="home-calendar-copy"><b>{e.jurisdiction} · {e.event}</b><p>{e.detail}</p></div><span className={"calendar-status "+e.status}>{e.status==="decreto-publicado"?"Decreto publicado":e.status==="anunciado-pendiente-decreto"?"Anunciado":"Fecha legal prevista"}</span></article>)}
     </div>
     <div className="home-action-grid">
-      <button className="home-action-card featured" onClick={()=>setActive("Simulador electoral")}><span>02 / LABORATORIO</span><b>Simulá 2027</b><p>Probá escenarios de voto y explorá sus posibles efectos en la representación.</p><strong>Ir al simulador →</strong></button>
-      <button className="home-action-card" onClick={()=>setActive("Comparador")}><span>03 / COMPARACIÓN</span><b>Compará ciclos</b><p>La referencia histórica: resultados 2025 y 2023 frente a tus escenarios.</p><strong>Ir al comparador →</strong></button>
-      <button className="home-action-card" onClick={()=>setActive("Actualidad")}><span>04 / SEGUIMIENTO</span><b>Noticias y agenda</b><p>Seguimiento de novedades electorales, decisiones oficiales y alianzas.</p><strong>Ver actualidad →</strong></button>
+      <button className="home-action-card featured" onClick={()=>setActive("Simulador 2027")}><span>02 / LABORATORIO</span><b>Simulá 2027</b><p>Probá escenarios de voto y explorá sus posibles efectos en la representación.</p><strong>Ir al simulador →</strong></button>
+      <button className="home-action-card" onClick={()=>setActive("Comparar resultados")}><span>03 / COMPARACIÓN</span><b>Compará ciclos</b><p>La referencia histórica: resultados 2025 y 2023 frente a tus escenarios.</p><strong>Ir al comparador →</strong></button>
+      <button className="home-action-card" onClick={()=>setActive("Noticias")}><span>04 / SEGUIMIENTO</span><b>Noticias y agenda</b><p>Seguimiento de novedades electorales, decisiones oficiales y alianzas.</p><strong>Ver actualidad →</strong></button>
     </div>
     <div className="section-intro"><div><span className="section-index">05 / BASE HISTÓRICA</span><h2>Los antecedentes para entender 2027</h2><p>Datos históricos separados de las simulaciones.</p></div></div>
-    <div className="history-strip"><button onClick={()=>setActive("Histórico electoral")}><b>2025</b><span>Legislativas nacionales · actas por distrito</span><strong>Explorar resultados →</strong></button><button onClick={()=>setActive("Histórico electoral")}><b>2023</b><span>Presidencial · primera vuelta y balotaje</span><strong>Explorar resultados →</strong></button></div>
+    <div className="history-strip"><button onClick={()=>setActive("Resultados 2023/2025")}><b>2025</b><span>Legislativas nacionales · actas por distrito</span><strong>Explorar resultados →</strong></button><button onClick={()=>setActive("Resultados 2023/2025")}><b>2023</b><span>Presidencial · primera vuelta y balotaje</span><strong>Explorar resultados →</strong></button></div>
     <div className="coverage-compact"><div><b>Calidad de la base 2025</b><span>{validated} conciliadas · {review} en revisión · {pending} pendientes</span></div><div className="coverage-track"><i className="coverage-validated" style={{width:(validated/legislative2025Districts.length*100)+"%"}}/><i className="coverage-review" style={{width:(review/legislative2025Districts.length*100)+"%"}}/><i className="coverage-pending" style={{width:(pending/legislative2025Districts.length*100)+"%"}}/></div><small>La cobertura histórica se presenta como referencia y nunca se mezcla con los escenarios hipotéticos.</small></div>
   </>;
 }
@@ -149,7 +154,7 @@ function Election2027Module({setActive}:{setActive:(s:string)=>void}) {
   const filtered=election2027Calendar.filter(e=>(e.jurisdiction+" "+e.event+" "+e.detail).toLocaleLowerCase("es-AR").includes(filter.toLocaleLowerCase("es-AR"))&&(status==="Todas"||e.status===status));
   const rows=filtered.map(e=>[new Date(e.date+"T12:00:00").toLocaleDateString("es-AR"),e.jurisdiction,e.event,e.status==="decreto-publicado"?"Decreto publicado":e.status==="anunciado-pendiente-decreto"?"Anunciado · falta decreto":"Fecha legal prevista"]);
   return <>
-    <section className="methodology-hero election-module-hero"><span className="section-index">AGENDA ELECTORAL · 2027</span><h2>Qué se vota, dónde y cuándo.</h2><p>El calendario distingue convocatorias formalizadas, anuncios pendientes de decreto y fechas previstas por ley. Se actualizará a medida que se publiquen normas oficiales.</p><div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Simulador electoral")}>Simular un escenario →</button><button className="outline-button" onClick={()=>setActive("Comparador")}>Comparar con 2025/2023</button></div></section>
+    <section className="methodology-hero election-module-hero"><span className="section-index">AGENDA ELECTORAL · 2027</span><h2>Qué se vota, dónde y cuándo.</h2><p>El calendario distingue convocatorias formalizadas, anuncios pendientes de decreto y fechas previstas por ley. Se actualizará a medida que se publiquen normas oficiales.</p><div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Simulador 2027")}>Simular un escenario →</button><button className="outline-button" onClick={()=>setActive("Comparar resultados")}>Comparar con 2025/2023</button></div></section>
     <div className="metric-grid"><Metric value={String(election2027Calendar.length)} label="Hitos cargados"/><Metric value={String(election2027Calendar.filter(e=>e.status==="decreto-publicado").length)} label="Con decreto publicado"/><Metric value={String(election2027Calendar.filter(e=>e.status==="anunciado-pendiente-decreto").length)} label="Anunciados · pendientes"/><Metric value="24/10/2027" label="Fecha nacional prevista"/></div>
     <Panel title="Calendario de elecciones 2027" tag="BUSCÁ Y FILTRÁ POR ESTADO">
       <div className="calendar-filters"><input className="text-input" aria-label="Buscar en el calendario" placeholder="Buscar jurisdicción o tipo de elección…" value={filter} onChange={e=>setFilter(e.target.value)}/><select className="text-input" aria-label="Filtrar por estado de convocatoria" value={status} onChange={e=>setStatus(e.target.value)}><option value="Todas">Todos los estados</option><option value="decreto-publicado">Decreto publicado</option><option value="anunciado-pendiente-decreto">Anunciado · falta decreto</option><option value="fecha-legal-prevista">Fecha legal prevista</option></select></div>
@@ -187,7 +192,7 @@ function ElectionSimulator2027() {
   const estimatedVotes=Number(affirmativeVotes)||0;
   const padron=Number(registeredVoters)||0;
   const estimatedTurnout=padron>0?Math.round(padron*participation/100):null;
-  const turnoutConflict=estimatedTurnout!==null && estimatedVotes>estimatedTurnout;
+  const turnoutConflict=estimatedTurnout!==null && estimatedVotes>estimatedTurnout;\n  const canCalculate=validPct && estimatedVotes>0 && !turnoutConflict;
   const voteRows=forces.map(f=>({...f,votes:Math.round(estimatedVotes*f.pct/100)})).sort((a,b)=>b.votes-a.votes);
   const senateSeats=category==="Senadores nacionales" && senateIn2027 ? voteRows.slice(0,2).map((f,i)=>({...f,seats:i===0?2:1})) : [];
   const deputyThreshold=padron>0?padron*0.03:null;
@@ -291,8 +296,8 @@ function HistoricalComparisonModule({setActive}:{setActive:(s:string)=>void}) {
   const validated=legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-validated").length;
   return <>
     <section className="methodology-hero"><span className="section-index">COMPARADOR · 2023 / 2025 / 2027</span><h2>Medí tu escenario contra una referencia real.</h2><p>El comparador toma escenarios guardados en este dispositivo y busca antecedentes de la misma categoría y jurisdicción. Las diferencias solo se calculan cuando el nombre de la agrupación coincide exactamente.</p></section>
-    <Panel title="Elegí un escenario guardado" tag="ALMACENAMIENTO LOCAL"><div className="comparison-picker"><div><label className="field-label" htmlFor="saved-scenario">Escenario 2027</label><select id="saved-scenario" className="text-input" value={selectedId} onChange={e=>setSelectedId(e.target.value)}><option value="">Seleccionar escenario…</option>{scenarios.map(item=><option key={item.id} value={item.id}>{item.name} · {item.category} · {item.jurisdiction}</option>)}</select></div><button className="outline-button" onClick={()=>setActive("Simulador electoral")}>Crear escenario →</button></div>
-      {scenarios.length===0&&<div className="news-empty-state"><b>Todavía no hay escenarios guardados en este dispositivo.</b><p>Creá uno en el simulador y guardalo. Después vas a poder compararlo con la base histórica que corresponda.</p><button className="primary-button" onClick={()=>setActive("Simulador electoral")}>Abrir simulador 2027 →</button></div>}
+    <Panel title="Elegí un escenario guardado" tag="ALMACENAMIENTO LOCAL"><div className="comparison-picker"><div><label className="field-label" htmlFor="saved-scenario">Escenario 2027</label><select id="saved-scenario" className="text-input" value={selectedId} onChange={e=>setSelectedId(e.target.value)}><option value="">Seleccionar escenario…</option>{scenarios.map(item=><option key={item.id} value={item.id}>{item.name} · {item.category} · {item.jurisdiction}</option>)}</select></div><button className="outline-button" onClick={()=>setActive("Simulador 2027")}>Crear escenario →</button></div>
+      {scenarios.length===0&&<div className="news-empty-state"><b>Todavía no hay escenarios guardados en este dispositivo.</b><p>Creá uno en el simulador y guardalo. Después vas a poder compararlo con la base histórica que corresponda.</p><button className="primary-button" onClick={()=>setActive("Simulador 2027")}>Abrir simulador 2027 →</button></div>}
       {selected&&<><div className="metric-grid"><Metric value={selected.jurisdiction} label="Jurisdicción"/><Metric value={selected.category} label="Categoría"/><Metric value={fmt(selected.affirmativeVotes)} label="Votos afirmativos supuestos"/><Metric value={selected.forces.length.toString()} label="Fuerzas cargadas"/></div>
       {isPresidential?<><div className="sim-info">Referencia: elección presidencial nacional de primera vuelta 2023, escrutinio definitivo. No se compara con el balotaje ni con elecciones legislativas.</div><DataTable heads={["Agrupación / fórmula","2023 · % afirmativos","Escenario 2027 · %","Diferencia"]} rows={rows}/><a className="source-link" href={presidential2023.sourceUrl} target="_blank" rel="noreferrer">Fuente oficial CNE · 2023 ↗</a></>:historicCategory&&historicDistrict?.status==="transcribed-primary-source-validated"?<><div className="sim-info">Referencia: acta definitiva 2025 de {selected.jurisdiction}, categoría {selected.category}. Los porcentajes se calculan sobre votos afirmativos del acta conciliada.</div><DataTable heads={["Agrupación","2025 · % afirmativos","Escenario 2027 · %","Diferencia"]} rows={rows}/><a className="source-link" href={historicDistrict.sourceUrl} target="_blank" rel="noreferrer">Abrir acta oficial 2025 ↗</a></>:<div className="sim-warning"><b>No hay una referencia histórica conciliada para esta combinación.</b><p>{selected.category==="Senadores nacionales"?"Los distritos que renuevan Senado en 2027 no son los mismos que lo renovaron en 2025. No se carga automáticamente una base de otra jurisdicción ni se inventa una comparación.":"El resultado de 2025 de este distrito está pendiente de transcripción o revisión; no se usa como referencia cuantitativa hasta conciliarlo con el acta."}</p></div>}
       <p className="method-note">Las diferencias en puntos porcentuales solo aparecen para etiquetas de agrupación idénticas. Una alianza puede cambiar de nombre o composición entre elecciones: en ese caso se muestran ambas etiquetas sin atribuir continuidad política automática.</p>
@@ -409,7 +414,7 @@ function PoliticalMapExplorer({setActive}:{setActive:(s:string)=>void}) {
           <div><b>{acta?.senators ?? "—"}</b><span>Bancas de Senado renovadas en 2025</span></div>
         </div>
         {acta ? <a className="source-link" href={acta.sourceUrl} target="_blank" rel="noreferrer">Consultar acta oficial 2025 ↗</a> : <p className="method-note">No hay una ficha de acta 2025 enlazada en este módulo.</p>}
-        {result && <button className="primary-button political-results-button" onClick={()=>setActive("Histórico electoral")}>Ver resultados legislativos 2025 →</button>}
+        {result && <button className="primary-button political-results-button" onClick={()=>setActive("Resultados 2023/2025")}>Ver resultados legislativos 2025 →</button>}
         <p className="method-note">Las bancas indican cargos sometidos a renovación en 2025, no la composición actual de las cámaras ni los escaños obtenidos por una fuerza.</p>
       </section>
     </div>
