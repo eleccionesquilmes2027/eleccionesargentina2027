@@ -1,8 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 190" role="img" aria-labelledby="title desc">
-<title id="title">Elecciones Argentina 2027</title><desc id="desc">Bandera argentina celeste y blanca con el sol nacional y silueta territorial.</desc>
-<g transform="translate(12 13)"><rect x="2" y="2" width="164" height="164" rx="27" fill="#fff" stroke="#cfe5f1" stroke-width="3"/><path d="M5 31h158v44H5z" fill="#74c6ed"/><path d="M5 75h158v44H5z" fill="#fff"/><path d="M5 119h158v44H5z" fill="#74c6ed"/><circle cx="84" cy="97" r="21" fill="#e9b64c"/><g stroke="#d79c32" stroke-width="3" stroke-linecap="round"><path d="M84 67v-8M84 135v-8M54 97h-8M122 97h-8M63 76l-6-6M111 124l-6-6M105 76l6-6M57 124l6-6"/></g><path d="M96 143c-12 9-20 12-30 12l-8 8-8-5-3-13 9-8-1-12 11-10 8-20 13-9 10-19 12 6-1 18 9 13-5 17 10 11-11 13-15-2Z" fill="#15577d" stroke="#fff" stroke-width="3"/><path d="M129 150l10-4 8 4-9 5-9-5Z" fill="#15577d"/></g>
-<text x="202" y="79" fill="#15577d" font-family="Arial,sans-serif" font-size="46" font-weight="800" letter-spacing="1.1">ELECCIONES</text>
-<text x="202" y="129" fill="#277eaa" font-family="Arial,sans-serif" font-size="43" font-weight="800" letter-spacing="1.1">ARGENTINA</text>
-<text x="690" y="129" fill="#15577d" font-family="Arial,sans-serif" font-size="36" font-weight="800">2027</text>
-<path d="M204 151h620" stroke="#74c6ed" stroke-width="6" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" role="img" aria-labelledby="title desc">
+<title id="title">Elecciones 2027</title>
+<desc id="desc">Un sobre celeste y blanco entrando en una urna electoral.</desc>
+<g transform="translate(8 8)">
+  <path d="M22 49h112l-8 80H30z" fill="#ffffff" stroke="#1b638d" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M18 45h120l-8 20H26z" fill="#8bd0f0" stroke="#1b638d" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M58 48h40" stroke="#164f75" stroke-width="7" stroke-linecap="round"/>
+  <path d="M31 77l46 31 47-31" fill="none" stroke="#c4e8f8" stroke-width="4" opacity=".8"/>
+  <g transform="translate(44 5) rotate(-23 43 47)">
+    <rect x="0" y="0" width="86" height="58" rx="5" fill="#ffffff" stroke="#267eae" stroke-width="4"/>
+    <path d="M2 5l41 31L84 5" fill="none" stroke="#70c4e9" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M2 54l28-23M84 54L56 31" fill="none" stroke="#b6e2f5" stroke-width="4"/>
+  </g>
+  <path d="M31 132h94" stroke="#1b638d" stroke-width="5" stroke-linecap="round"/>
+</g>
+<text x="174" y="67" fill="#15577d" font-family="Arial,sans-serif" font-size="48" font-weight="800" letter-spacing="1.2">ELECCIONES</text>
+<text x="174" y="119" fill="#277eaa" font-family="Arial,sans-serif" font-size="48" font-weight="800" letter-spacing="1.2">2027</text>
+<path d="M177 133h370" stroke="#74c6ed" stroke-width="5" stroke-linecap="round"/>
 </svg>

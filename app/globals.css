@@ -832,7 +832,6 @@ body{background:#f4f6f5;color:#172d3d}
 .footer-malvinas>img{width:148px;height:auto}
 .footer-malvinas>span{font-size:10px;color:#748a99}
 .malvinas-signature{display:flex;align-items:center;gap:8px;margin-left:auto;padding:7px 10px;border:1px solid #d9e8ef;border-radius:8px;background:#f8fcfe}
-.malvinas-signature svg{width:65px;height:36px}
 .malvinas-signature strong{color:#1e5c7d;font-size:9px;letter-spacing:.55px}
 @media(max-width:760px){
  .home-flag-mark{right:18px;top:20px;width:78px;height:52px}
@@ -861,3 +860,31 @@ body{background:#f4f6f5;color:#172d3d}
 .news-feed-toolbar>div{display:flex;align-items:center;gap:12px}
 .news-feed-toolbar>div a{font-size:10px;color:#267aa3;font-weight:700;text-decoration:none}
 @media(max-width:760px){.district-seat-metrics{grid-template-columns:1fr 1fr}.scenario-force-row{grid-template-columns:7px minmax(0,1fr) 58px 15px 28px}}
+
+
+/* Home: current institutions are visible without opening another section */
+.home-current-institutions{margin:18px 0 22px;padding:18px 0 4px;border-top:1px solid #dfe9ef}
+.home-current-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:12px}
+.home-current-heading h3{margin:5px 0 0;color:#173c5b;font:800 18px/1.25 Manrope}
+.home-current-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.home-current-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;padding:15px;border:1px solid #dce8ee;border-radius:9px;background:#fbfdfe}
+.home-current-card>span{color:#3988ad;font-size:9px;font-weight:900;letter-spacing:1px}
+.home-current-card>b{color:#1c3e57;font:800 14px/1.35 Manrope}
+.home-current-card>small{color:#6b8190;font-size:10px;line-height:1.5}
+.home-current-card>a,.home-current-card>button{margin-top:auto;border:0;padding:0;background:none;color:#28799f;font-size:10px;font-weight:800;text-decoration:none;cursor:pointer}
+.historical-election-picker{max-width:440px;margin:0 0 16px}
+.historical-election-picker .field-label{display:block;margin-bottom:7px}
+.president-scope-switch{margin-top:-4px}
+.congress-seat-visual svg{max-height:340px}
+.malvinas-signature{padding:8px 0;border:0;background:transparent}
+.malvinas-signature strong{font-size:11px;letter-spacing:.7px}
+@media(max-width:760px){
+ .home-current-grid{grid-template-columns:1fr}
+ .home-current-heading{align-items:flex-start;flex-direction:column}
+ .home-current-heading h3{font-size:16px}
+ .historical-election-picker{max-width:none}
+}
+
+.national-force-selector{max-width:560px;margin:0 0 16px;padding:13px 15px;border:1px solid #dce8ee;border-radius:9px;background:#fbfdfe}
+.national-force-selector .field-label{display:block;margin-bottom:7px}
+.national-force-selector .text-input{width:100%}
