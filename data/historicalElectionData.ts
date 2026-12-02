@@ -75,7 +75,6 @@ export const legislative2025NationalDeputies = {
 export const legislative2025NationalSenate = {
   sourceStatus:"secondary-wikipedia" as const,
   sourceUrl:"https://es.wikipedia.org/wiki/Elecciones_legislativas_de_Argentina_de_2025",
-  affirmative:5280000,
   forces:[
     {name:"La Libertad Avanza",votes:2221163,pct:42.01,seats:13},
     {name:"Fuerza Patria y listas vinculadas",votes:1918234,pct:36.28,seats:9},
