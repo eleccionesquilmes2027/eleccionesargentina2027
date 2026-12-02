@@ -4,8 +4,8 @@
   "description": "Plataforma independiente de análisis electoral e institucional de Argentina.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#eaf7fd",
-  "theme_color": "#8bd3f4",
+  "background_color": "#f4f6f5",
+  "theme_color": "#102f46",
   "icons": [
     {
       "src": "/apple-touch-icon.png",
