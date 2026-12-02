@@ -139,3 +139,110 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .congress-facts span{display:block;color:#748496;font-size:8px;line-height:1.6}
 @media(max-width:760px){.congress-block-list{grid-template-columns:1fr}.congress-facts{grid-template-columns:1fr 1fr}}
 @media(max-width:390px){.congress-facts{grid-template-columns:1fr}.congress-block-heading{flex-direction:column;gap:2px}}
+
+
+/* UX: explorador federal de actas */
+.explorer-intro{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:16px}
+.explorer-intro h4{margin:0 0 5px;color:#29445d;font:700 13px Manrope}
+.explorer-intro p{margin:0;color:#77899a;font-size:10px;line-height:1.55}
+.map-key{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#718397;font-size:8px;white-space:nowrap}
+.map-key i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-left:4px}
+.key-validated{background:#9ac8b4}.key-review{background:#edc77b}.key-pending{background:#dce5ed}
+.explorer-layout{display:grid;grid-template-columns:minmax(290px,.92fr) minmax(0,1.08fr);gap:20px;align-items:start}
+.cartogram-wrap{background:#f7fafc;border:1px solid #e6eef4;border-radius:10px;padding:14px}
+.argentina-cartogram{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(9,43px);gap:5px;max-width:430px;margin:0 auto}
+.district-tile{min-width:0;border:1px solid #d5e0e8;border-radius:5px;background:#e8eef3;color:#4e6578;padding:3px 2px;font-size:8px;font-weight:700;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.district-tile:hover{transform:translateY(-2px);box-shadow:0 3px 9px #173c5b20}
+.district-tile.transcribed-primary-source-validated{background:#dcefe6;border-color:#a9d1bd;color:#28644d}
+.district-tile.transcribed-primary-source-review-required{background:#fff0d3;border-color:#e8cb8c;color:#8b6527}
+.district-tile.published-pending-transcription{background:#e8eef3;border-color:#d5e0e8;color:#617589}
+.district-tile.is-selected{outline:3px solid #245e88;outline-offset:1px;z-index:1}
+.cartogram-caption{font-size:8px;color:#8796a4;line-height:1.5;text-align:center;margin:10px 0 15px}
+.district-detail{min-width:0;border:1px solid #e6eef4;border-radius:10px;padding:16px;background:#fff}
+.district-detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.district-detail-head h3{margin:5px 0 0;font:800 19px Manrope;color:#233f59}
+.status-chip{display:inline-flex;align-items:center;border-radius:20px;padding:6px 9px;font-size:8px;font-weight:700;background:#edf2f6;color:#526b80}
+.status-chip.transcribed-primary-source-validated{background:#e2f2e9;color:#28644d}
+.status-chip.transcribed-primary-source-review-required{background:#fff1d8;color:#8b6527}
+.status-chip.published-pending-transcription{background:#edf2f6;color:#617589}
+.status-chip.not-verified{margin-top:12px;background:#fff1d8;color:#8b6527}
+.district-meta{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0}
+.district-meta span{padding:6px 8px;background:#f4f7f9;border-radius:5px;color:#667d90;font-size:8px}
+.district-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 10px;border-bottom:1px solid #e8eef3;padding-bottom:8px}
+.district-tabs button,.district-tabs>span{border:1px solid #e0e8ee;border-radius:6px;background:#fff;padding:8px 10px;color:#64798b;font-size:9px;font-weight:700}
+.district-tabs button{cursor:pointer}
+.district-tabs button.active{background:#214d70;color:#fff;border-color:#214d70}
+.district-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.district-metrics .metric{min-height:62px;padding:10px;border-radius:7px;background:#f7fafc}
+.district-metrics .metric strong{font-size:16px}
+.party-results{margin-top:15px}
+.party-results-heading{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;color:#39566e;font-size:10px}
+.party-results-heading span{font-size:8px;color:#8a9aa8}
+.party-result-row{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #eef2f5}
+.party-rank{color:#93a2af;font-size:8px}
+.party-result-name{min-width:0;color:#536b7e;font-size:9px;line-height:1.35}
+.party-result-row strong{color:#29465e;font:700 10px Manrope;white-space:nowrap}
+.party-result-track{grid-column:2/4;height:4px;background:#edf2f5;border-radius:8px;overflow:hidden}
+.party-result-track i{height:100%;display:block;background:#6c9fbd;border-radius:8px}
+.vote-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:14px}
+.vote-breakdown span{display:flex;justify-content:space-between;gap:5px;padding:8px;background:#f7fafc;border-radius:5px;color:#788b9a;font-size:8px}
+.vote-breakdown b{color:#3a566e}
+.district-pending{margin-top:18px;padding:15px;background:#f7fafc;border:1px dashed #d9e4ec;border-radius:7px}
+.district-pending b{font-size:10px;color:#405d74}
+.district-pending p{font-size:9px;line-height:1.6;color:#7a8c9a;margin:7px 0 0}
+.all-districts{margin-top:16px;border-top:1px solid #e8eef3;padding-top:12px}
+.all-districts summary{cursor:pointer;color:#2d6488;font-size:9px;font-weight:700}
+.district-status-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.district-status-list button{display:flex;justify-content:space-between;gap:6px;align-items:center;text-align:left;border:1px solid #e6edf2;background:#fff;border-radius:5px;padding:8px;cursor:pointer}
+.district-status-list button span{font-size:8px;color:#526a7d}
+.district-status-list button small{font-size:7px;color:#8193a1;white-space:nowrap}
+@media(max-width:900px){.explorer-layout{grid-template-columns:1fr}.cartogram-wrap{max-width:100%}.argentina-cartogram{max-width:470px}}
+@media(max-width:600px){.explorer-intro{flex-direction:column}.map-key{white-space:normal}.argentina-cartogram{grid-template-rows:repeat(9,38px);gap:4px}.district-tile{font-size:7px;padding:2px}.district-status-list{grid-template-columns:repeat(2,minmax(0,1fr))}.district-detail{padding:12px}.district-detail-head{flex-direction:column}.vote-breakdown{grid-template-columns:1fr 1fr}}
+@media(max-width:380px){.argentina-cartogram{grid-template-rows:repeat(9,32px);gap:3px}.district-tile{font-size:6px}.district-status-list{grid-template-columns:1fr}}
+
+
+/* UX global: jerarquía, navegación y portada */
+.skip-link{position:fixed;left:12px;top:-60px;z-index:1000;padding:10px 14px;background:#123b5e;color:#fff;border-radius:6px;font-size:12px}
+.skip-link:focus{top:12px}
+.sidebar{position:sticky;top:0;height:100vh}
+.nav-link{min-height:38px;font-size:12px}
+.page-heading p{font-size:13px;line-height:1.55;max-width:760px}
+.integrity-banner p{font-size:11px}
+.panel-head h3{font-size:13px}
+.home-hero{position:relative;overflow:hidden;padding:32px 34px;margin:0 0 25px;border-radius:13px;background:linear-gradient(115deg,#123b5e 0%,#1d5b87 65%,#327ca3 100%);color:#fff}
+.home-hero:after{content:"";position:absolute;width:270px;height:270px;border:1px solid #ffffff20;border-radius:50%;right:-65px;top:-110px;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff06}
+.home-hero .section-index{color:#b9dff2}
+.home-hero h2{position:relative;z-index:1;max-width:720px;margin:12px 0;font:800 clamp(27px,4vw,43px)/1.12 Manrope;letter-spacing:-1.3px}
+.home-hero h2 em{font-style:normal;color:#a8d9f2}
+.home-hero p{position:relative;z-index:1;max-width:650px;color:#d4e8f4;font-size:13px;line-height:1.7}
+.home-hero-actions{position:relative;z-index:1;display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
+.home-hero .primary-button{background:#fff;color:#123b5e;border-color:#fff;padding:12px 16px}
+.home-hero .outline-button{background:transparent;color:#fff;border-color:#ffffff70;padding:12px 16px}
+.coverage-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.coverage-summary>div{display:flex;flex-direction:column;gap:5px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:8px}
+.coverage-summary strong{font:800 24px Manrope;color:#24445f}
+.coverage-summary span{font-size:10px;color:#75899a}
+.coverage-track{display:flex;height:9px;overflow:hidden;border-radius:20px;background:#e8eef3;margin-top:11px}
+.coverage-track i{height:100%}
+.coverage-validated{background:#78b394}.coverage-review{background:#e5b85f}.coverage-pending{background:#cbd7e0}
+.home-module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.home-module-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:170px;padding:19px;border:1px solid #dfeaf1;border-radius:10px;background:#fff;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.home-module-card:hover{transform:translateY(-2px);border-color:#a9c8dc;box-shadow:0 8px 20px #173c5b10}
+.home-module-number{color:#a27f49;font:700 10px Manrope;letter-spacing:1px}
+.home-module-card>b{margin-top:13px;color:#24445f;font:800 16px Manrope}
+.home-module-card p{max-width:420px;color:#75899a;font-size:11px;line-height:1.6;margin:7px 0 12px}
+.home-module-card small{margin-top:auto;color:#9aa8b4;font-size:9px}
+.home-module-arrow{position:absolute;right:17px;bottom:17px;color:#2678a5;font-size:10px;font-weight:700}
+.home-note{margin-top:18px;padding:18px 20px;border:1px solid #dceaf2;border-radius:9px;background:#f7fbfd}
+.home-note>b{color:#294c66;font:700 12px Manrope}
+.home-note p{max-width:900px;color:#718697;font-size:10px;line-height:1.7}
+.text-action{padding:0;border:0;background:transparent;color:#2678a5;font-size:10px;font-weight:700;cursor:pointer}
+@media(max-width:760px){
+ .sidebar{position:sticky;top:0;z-index:30;height:auto;min-height:0;box-shadow:0 4px 14px #173c5b10}
+ .home-hero{padding:24px 20px}
+ .coverage-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home-module-grid{grid-template-columns:1fr}
+ .home-module-card{min-height:145px}
+ .page-heading p{font-size:11px}
+ .nav-link{min-height:40px}
+}
