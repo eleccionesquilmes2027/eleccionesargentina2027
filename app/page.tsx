@@ -113,7 +113,7 @@ export default function Home() {
   const back=()=>{
     const previous=navHistory[navHistory.length-1];
     if(previous){
-      window.history.pushState({section:previous,previous:null},"",`#${encodeURIComponent(previous)}`);
+      window.history.back();
       setNavHistory(items=>items.slice(0,-1));
       setActive(previous);setMenuOpen(false);setFilter("");
     } else home();
