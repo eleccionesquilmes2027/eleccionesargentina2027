@@ -94,11 +94,11 @@ export default function Home() {
     const syncMenu=()=>setMenuOpen(window.innerWidth>760);
     const readLocation=(event:PopStateEvent)=>{
       const section=typeof event.state?.section==="string"?event.state.section:decodeURIComponent(window.location.hash.slice(1))||"Inicio";
-      setActive(section);setMenuOpen(false);setNavHistory(items=>items.slice(0,-1));
+      setActive(section);setMenuOpen(false);setNavHistory(typeof event.state?.previous==="string"?[event.state.previous]:[]);
     };
     const initial=decodeURIComponent(window.location.hash.slice(1));
-    if(initial){setActive(initial);window.history.replaceState({section:initial},"",window.location.href);}
-    else window.history.replaceState({section:"Inicio"},"",window.location.href);
+    if(initial){setActive(initial);window.history.replaceState({section:initial,previous:null},"",window.location.href);}
+    else window.history.replaceState({section:"Inicio",previous:null},"",window.location.href);
     onScroll();syncMenu();
     window.addEventListener("scroll",onScroll,{passive:true});
     window.addEventListener("resize",syncMenu);
@@ -108,10 +108,10 @@ export default function Home() {
   useEffect(()=>{window.scrollTo({top:0,left:0,behavior:"auto"});document.getElementById("main-content")?.focus({preventScroll:true});},[active]);
   const go=(item:string)=>{
     if(item===active){setMenuOpen(false);window.scrollTo({top:0,left:0,behavior:"auto"});return;}
-    window.history.pushState({section:item},"",`#${encodeURIComponent(item)}`);
+    window.history.pushState({section:item,previous:active},"",`#${encodeURIComponent(item)}`);
     setNavHistory(items=>[...items,active]);setActive(item);setFilter("");setMenuOpen(false);
   };
-  const home=()=>{if(active!=="Inicio"){window.history.pushState({section:"Inicio"},"","#Inicio");setNavHistory(items=>[...items,active]);}setActive("Inicio");setMenuOpen(false);};
+  const home=()=>{if(active!=="Inicio"){window.history.pushState({section:"Inicio",previous:active},"","#Inicio");setNavHistory([active]);}setActive("Inicio");setMenuOpen(false);};
   const back=()=>{if(navHistory.length>0)window.history.back();else home();};
   return <main className="app-shell">
     <a className="skip-link" href="#main-content">Saltar al contenido</a>
@@ -569,7 +569,7 @@ function forceColor(group:string) {
   return "hsl("+hash%360+" 42% 55%)";
 }
 
-function ArgentinaResultsMap({year,stage,selected,setSelected,category="Diputados nacionales",scenario}:{year:"2023"|"2025";stage:"runoff"|"firstRound"|"paso";selected:string;setSelected:(s:string)=>void;category?:"Diputados nacionales"|"Senadores nacionales";scenario?:Array<{jurisdiction:string;forces:Array<{name:string;pct:number}>;affirmative?:number|null;baseVotes?:number;complete?:boolean}>}) {
+function ArgentinaResultsMap({year,stage,selected,setSelected,category="Diputados nacionales",scenario}:{year:"2023"|"2025";stage:"runoff"|"firstRound"|"paso";selected:string;setSelected:(s:string)=>void;category?:"Diputados nacionales"|"Senadores nacionales";scenario?:Array<{jurisdiction:string;forces:Array<{name:string;pct:number}>;affirmative?:number|null;baseVotes?:number;complete?:boolean;sourceStatus?:"secondary"|"simulated"}>}) {
   const winnerFor=(jurisdiction:string)=>{
     if(scenario){
       const district=scenario.find(item=>item.jurisdiction===jurisdiction);
@@ -577,7 +577,7 @@ function ArgentinaResultsMap({year,stage,selected,setSelected,category="Diputado
       const winner=district.forces.slice().sort((a,b)=>b.pct-a.pct)[0];
       if(!winner)return null;
       const total=district.affirmative??district.baseVotes??0;
-      return {name:winner.name,group:forceGroup(winner.name),votes:Math.round(total*winner.pct/100),pct:winner.pct,status:"simulated"};
+      return {name:winner.name,group:forceGroup(winner.name),votes:Math.round(total*winner.pct/100),pct:winner.pct,status:district.sourceStatus||"simulated"};
     }
     if(year==="2023"){
       if(stage==="paso")return null;
@@ -694,7 +694,7 @@ function WikipediaLegislative2023Explorer({category}:{category:"deputies"|"senat
   const current=rows.find(row=>row.jurisdiction===selected&&row.category===category);
   const mapScenario=rows.filter(row=>row.category===category).map(row=>{
     const total=row.parties.reduce((sum,party)=>sum+party.votes,0);
-    return {jurisdiction:row.jurisdiction,complete:true,affirmative:total,forces:row.parties.map((party,index)=>({name:party.name,pct:party.pct??(total?party.votes/total*100:0),color:["#315b8a","#9b7a56","#478477","#bd9250","#8993a2"][index%5]}))};
+    return {jurisdiction:row.jurisdiction,complete:true,sourceStatus:"secondary" as const,affirmative:total,forces:row.parties.map((party,index)=>({name:party.name,pct:party.pct??(total?party.votes/total*100:0),color:["#315b8a","#9b7a56","#478477","#bd9250","#8993a2"][index%5]}))};
   });
   const winner=current?.parties.slice().sort((a,b)=>b.votes-a.votes)[0];
   return <Panel title="Legislativas 2023 · resultados por distrito" tag="WIKIPEDIA · FUENTE SECUNDARIA">
