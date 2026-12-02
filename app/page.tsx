@@ -741,6 +741,12 @@ function PoliticalMapExplorer({setActive}:{setActive:(s:string)=>void}) {
   </>;
 }
 
+function calculateDistrictSeats(partyVotes:{name:string;votes:number}[],seats:number,threshold:number) {
+  if(!partyVotes.length||seats<=0)return [];
+  const eligible=partyVotes.filter(p=>p.votes>=threshold);
+  const quotients=eligible.flatMap(p=>Array.from({length:seats},(_,index)=>({name:p.name,value:p.votes/(index+1)}))).sort((a,b)=>b.value-a.value).slice(0,seats);
+  return eligible.map(p=>({name:p.name,seats:quotients.filter(q=>q.name===p.name).length})).filter(p=>p.seats>0).sort((a,b)=>b.seats-a.seats);
+}
 function LegislativeResultsExplorer({initialCategory="Diputados nacionales",selected,setSelected}:{initialCategory?:"Diputados nacionales"|"Senadores nacionales";selected:string;setSelected:(s:string)=>void}) {
   const [category,setCategory]=useState(initialCategory);
   const district=legislative2025Districts.find(d=>d.jurisdiction===selected);
