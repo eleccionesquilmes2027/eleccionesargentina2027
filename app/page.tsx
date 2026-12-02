@@ -905,62 +905,75 @@ function HistoricalComparisonModule({setActive}:{setActive:(s:string)=>void}) {
 
 
 
-type GoogleNewsItem={title:string;link:string;source:string;published:string};
+type GoogleNewsItem={title:string;link:string;source:string;published:string;category:string};
 function ElectionNewsModule() {
   const [items,setItems]=useState<GoogleNewsItem[]>([]);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
-  const [topic,setTopic]=useState<"Política nacional"|"Elecciones 2027"|"Congreso">("Política nacional");
   const [refreshKey,setRefreshKey]=useState(0);
-  const queries={
-    "Política nacional":"política Argentina Gobierno nacional Casa Rosada",
-    "Elecciones 2027":"elecciones Argentina 2027 elecciones provinciales",
-    "Congreso":"Congreso Argentina Diputados Senado"
-  };
-  const feedUrl="https://www.bing.com/news/search?q="+encodeURIComponent(queries[topic])+"&format=rss&setmkt=es-AR";
+  const feeds=[
+    {category:"Argentina",query:"Argentina noticias nacionales"},
+    {category:"Política",query:"Argentina política gobierno Congreso"},
+    {category:"Economía",query:"Argentina economía inflación actividad empleo mercados"}
+  ];
+  const feedUrls=feeds.map(feed=>({category:feed.category,url:"https://www.bing.com/news/search?q="+encodeURIComponent(feed.query)+"&format=rss&setmkt=es-AR"}));
   useEffect(()=>{
     const controller=new AbortController();
+    const readFeed=async(feed:{category:string;url:string})=>{
+      let response:Response|null=null;
+      try{response=await fetch("https://proxy.cors.dev/"+feed.url,{signal:controller.signal,cache:"no-store"});}catch{response=null;}
+      if(!response||!response.ok)response=await fetch("https://corsproxy.io/?url="+encodeURIComponent(feed.url),{signal:controller.signal,cache:"no-store"});
+      if(!response.ok)throw new Error("No respondió el feed de "+feed.category+".");
+      const xmlText=await response.text();
+      const xml=new DOMParser().parseFromString(xmlText,"application/xml");
+      if(xml.querySelector("parsererror"))throw new Error("No se pudo interpretar el feed de "+feed.category+".");
+      return Array.from(xml.querySelectorAll("item")).map(node=>{
+        const rawLink=node.querySelector("link")?.textContent?.trim()||"";
+        let articleLink=rawLink;
+        try{const parsedLink=new URL(rawLink);articleLink=parsedLink.searchParams.get("url")||rawLink;}catch{}
+        const sourceNode=node.getElementsByTagNameNS("*","Source")[0];
+        return {
+          title:node.querySelector("title")?.textContent?.trim()||"",
+          link:articleLink,
+          source:sourceNode?.textContent?.trim()||"Medio de comunicación",
+          published:node.querySelector("pubDate")?.textContent?.trim()||"",
+          category:feed.category
+        };
+      }).filter(item=>item.title&&item.link).slice(0,8);
+    };
     const load=async()=>{
       try{
         setLoading(true);setError("");
-        let response:Response|null=null;
-        try{response=await fetch("https://proxy.cors.dev/"+feedUrl,{signal:controller.signal,cache:"no-store"});}catch{response=null;}
-        if(!response||!response.ok)response=await fetch("https://corsproxy.io/?url="+encodeURIComponent(feedUrl),{signal:controller.signal,cache:"no-store"});
-        if(!response.ok)throw new Error("Bing News y los servicios de lectura no respondieron correctamente.");
-        const xmlText=await response.text();
-        const xml=new DOMParser().parseFromString(xmlText,"application/xml");
-        if(xml.querySelector("parsererror"))throw new Error("El feed recibido no se pudo interpretar.");
-        const parsed=Array.from(xml.querySelectorAll("item")).map(node=>{
-          const rawLink=node.querySelector("link")?.textContent?.trim()||"";
-          let articleLink=rawLink;
-          try{const parsedLink=new URL(rawLink);articleLink=parsedLink.searchParams.get("url")||rawLink;}catch{}
-          const sourceNode=node.getElementsByTagNameNS("*","Source")[0];
-          return {
-            title:node.querySelector("title")?.textContent?.trim()||"",
-            link:articleLink,
-            source:sourceNode?.textContent?.trim()||"Medio de comunicación",
-            published:node.querySelector("pubDate")?.textContent?.trim()||""
-          };
-        }).filter(item=>item.title&&item.link).slice(0,15);
-        setItems(parsed);
-        if(!parsed.length)setError("No hay publicaciones disponibles para esta búsqueda.");
+        const results=await Promise.allSettled(feedUrls.map(readFeed));
+        const loaded=results.flatMap(result=>result.status==="fulfilled"?result.value:[]);
+        const failures=results.filter(result=>result.status==="rejected").length;
+        const unique=new Map<string,GoogleNewsItem>();
+        loaded.forEach(item=>{if(!unique.has(item.link))unique.set(item.link,item);});
+        setItems(Array.from(unique.values()).sort((a,b)=>{
+          const da=new Date(a.published).getTime(),db=new Date(b.published).getTime();
+          return (Number.isNaN(db)?0:db)-(Number.isNaN(da)?0:da);
+        }));
+        if(!loaded.length)setError("No se pudieron cargar los feeds de noticias.");
+        else if(failures)setError("Algunas categorías no respondieron; se muestran las noticias de las fuentes disponibles.");
       }catch(err){
-        if(!controller.signal.aborted){setItems([]);setError(err instanceof Error?err.message:"No se pudo cargar el feed.");}
+        if(!controller.signal.aborted){setItems([]);setError(err instanceof Error?err.message:"No se pudieron cargar las noticias.");}
       }finally{if(!controller.signal.aborted)setLoading(false);}
     };
     void load();
     return ()=>controller.abort();
-  },[topic,refreshKey]);
+  },[refreshKey]);
   const formatDate=(value:string)=>{const date=new Date(value);return Number.isNaN(date.getTime())?"Fecha no informada":date.toLocaleDateString("es-AR",{day:"2-digit",month:"short",year:"numeric"});};
   return <>
-    <section className="methodology-hero"><span className="section-index">ACTUALIDAD · ARGENTINA</span><h2>Política, elecciones y Congreso.</h2><p>Noticias recientes de medios argentinos, agrupadas por tema. Cada titular enlaza a su publicación original.</p></section>
-    <Panel title="Noticias nacionales" tag="BING NEWS · RSS">
-      <div className="news-topic-switch" role="group" aria-label="Tema de noticias">{(["Política nacional","Elecciones 2027","Congreso"] as const).map(item=><button type="button" key={item} className={topic===item?"active":""} aria-pressed={topic===item} onClick={()=>setTopic(item)}>{item}</button>)}</div>
-      <div className="news-feed-toolbar"><span>{loading?"Buscando publicaciones…":items.length?items.length+" publicaciones":"Sin publicaciones cargadas"}</span><div><button type="button" className="text-action" onClick={()=>setRefreshKey(value=>value+1)} disabled={loading}>Actualizar ↻</button> <a href={feedUrl} target="_blank" rel="noreferrer">Abrir búsqueda en Bing News ↗</a></div></div>
-      {loading&&<div className="news-feed-empty">Cargando noticias de {topic.toLocaleLowerCase("es-AR")}…</div>}
-      {!loading&&items.length>0&&<div className="news-feed-list">{items.map((item,index)=><article className="news-feed-item" key={item.link+index}><div><span className="news-feed-source">{item.source}</span><span className="news-feed-date">{formatDate(item.published)}</span></div><a href={item.link} target="_blank" rel="noreferrer">{item.title} ↗</a></article>)}</div>}
-      {!loading&&error&&<div className="news-feed-empty"><b>No se pudieron cargar las noticias automáticamente.</b><p>{error} También podés consultar la búsqueda de Bing News directamente.</p><a className="source-link" href={feedUrl} target="_blank" rel="noreferrer">Abrir noticias de {topic.toLocaleLowerCase("es-AR")} en Bing News ↗</a></div>}
-      <p className="method-note">Las noticias se consultan desde Bing News RSS. La carga automática depende de Bing y de un servicio externo de lectura; si falla, la búsqueda de Bing News sigue disponible como enlace directo. Los enlaces de cada nota llevan a la publicación original cuando el feed informa su destino.</p>
+    <section className="methodology-hero"><span className="section-index">ACTUALIDAD · ARGENTINA</span><h2>Argentina, política y economía.</h2><p>Las tres coberturas aparecen juntas, con titulares recientes de medios argentinos y enlaces a las publicaciones originales.</p></section>
+    <Panel title="Noticias de Argentina" tag="ACTUALIDAD NACIONAL · RSS">
+      <div className="news-feed-toolbar"><span>{loading?"Buscando publicaciones…":items.length?items.length+" publicaciones":"Sin publicaciones cargadas"}</span><div><button type="button" className="text-action" onClick={()=>setRefreshKey(value=>value+1)} disabled={loading}>Actualizar ↻</button>{feedUrls.map(feed=><a key={feed.category} href={feed.url} target="_blank" rel="noreferrer"> {feed.category} ↗</a>)}</div></div>
+      {loading&&<div className="news-feed-empty">Cargando noticias de Argentina, política y economía…</div>}
+      {!loading&&items.length>0&&<div className="news-feed-list">{feeds.map(feed=>{
+        const categoryItems=items.filter(item=>item.category===feed.category);
+        return <section className="news-category-section" key={feed.category}><h3>{feed.category}</h3>{categoryItems.length?categoryItems.map((item,index)=><article className="news-feed-item" key={item.link+index}><div><span className="news-feed-source">{item.source}</span><span className="news-feed-date">{formatDate(item.published)}</span></div><a href={item.link} target="_blank" rel="noreferrer">{item.title} ↗</a></article>):<p className="news-feed-empty">No se recibieron titulares en esta categoría.</p>}</section>;
+      })}</div>}
+      {!loading&&error&&<div className="news-feed-empty"><b>{items.length?"Carga parcial de noticias.":"No se pudieron cargar las noticias automáticamente."}</b><p>{error} También podés abrir cada búsqueda directamente en Bing News.</p></div>}
+      <p className="method-note">Las noticias se consultan desde tres búsquedas RSS de Bing News: actualidad argentina, política y economía. Se muestran en una sola pantalla y se ordenan dentro de cada categoría; la carga automática depende de Bing y de servicios externos de lectura. Si falla una categoría, las demás pueden seguir apareciendo.</p>
     </Panel>
     <Panel title="Fuentes institucionales" tag="DOCUMENTACIÓN PRIMARIA">
       <div className="source-row"><div><b>Cámara Nacional Electoral</b><small>Convocatorias, escrutinios, normativa y comunicados institucionales.</small></div><a href="https://www.electoral.gov.ar/" target="_blank" rel="noreferrer">Abrir sitio ↗</a></div>
