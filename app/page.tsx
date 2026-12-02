@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { election2027Calendar, election2027Status, electionRecords, jurisdictions, officialSources, presidential2023, presidentialRunoff2023, deputies2027ByDistrict, senate2027Districts, executiveElections2027 } from "../data/electoral";
+import { election2027Calendar, election2027Status, electionRecords, jurisdictions, officialSources, presidential2023, presidentialRunoff2023, deputies2027ByDistrict, deputiesTotalByDistrict, senate2027Districts, executiveElections2027 } from "../data/electoral";
 import { legislative2025DataStatus, legislative2025Districts, legislative2025Totals } from "../data/legislative2025";
 import { legislative2025DistrictResults, legislative2025UnverifiedFigures } from "../data/legislative2025Results";
 import { congressSnapshot } from "../data/congress";
@@ -146,10 +146,7 @@ export default function Home() {
           <footer className="footer footer-malvinas">
             <img src="/argentina-2027-logo.svg" alt="Elecciones Argentina 2027"/>
             <span>Plataforma independiente · Información pública</span>
-            <div className="malvinas-signature">
-              <svg viewBox="0 0 170 76" role="img" aria-label="Ilustración de las Islas Malvinas"><path d="M25 25c7-8 16-10 24-5 5 3 6 8 2 12-5 5-12 5-18 2-4-2-8-4-8-9Zm77 13c6-8 13-11 20-8 5 2 8 7 5 11-4 5-12 7-18 4-5-2-8-3-7-7Zm-21 17 6-3 4 2-4 4-6-3Z" fill="#74b9dd" stroke="#24658a" strokeWidth="1.5"/><path d="M11 61h148" stroke="#d7e8f1" strokeWidth="2"/></svg>
-              <strong>LAS MALVINAS SON ARGENTINAS</strong>
-            </div>
+            <div className="malvinas-signature"><strong>LAS MALVINAS SON ARGENTINAS</strong></div>
             <span>Versión 1.0</span>
           </footer>
         </div>
@@ -216,7 +213,15 @@ function OverviewDashboard({setActive,jurisdiction,setJurisdiction}:{setActive:(
       <button className="home-main-card" onClick={()=>setActive("Resultados 2023/2025")}><span>03 · RESULTADOS HISTÓRICOS</span><b>Consultá 2023 y 2025</b><p>Mapas, resultados por provincia y composición por fuerza.</p><strong>Ver resultados →</strong></button>
       <button className="home-main-card" onClick={()=>setActive("Noticias")}><span>04 · ACTUALIDAD</span><b>Noticias y política</b><p>Seguí la agenda electoral, nacional y parlamentaria.</p><strong>Leer noticias →</strong></button>
     </section>
-    <div className="home-secondary-links"><button onClick={()=>setActive("Instituciones")}>Congreso y autoridades actuales →</button><button onClick={()=>setActive("Elecciones 2027")}>Calendario electoral 2027 →</button></div>
+    <section className="home-current-institutions" aria-label="Instituciones nacionales actuales">
+      <div className="home-current-heading"><div><span className="section-index">INSTITUCIONES ACTUALES</span><h3>Quién gobierna y cómo está integrado el Congreso.</h3></div><button className="text-action" onClick={()=>setActive("Instituciones")}>Ver instituciones →</button></div>
+      <div className="home-current-grid">
+        <article className="home-current-card"><span>PRESIDENCIA</span><b>{executiveAuthorities.find(person=>person.role==="Presidente de la Nación")?.name||"Consultar autoridades"}</b><small>Presidente de la Nación</small><a href={executiveAuthorities.find(person=>person.role==="Presidente de la Nación")?.sourceUrl||"https://www.argentina.gob.ar/presidencia"} target="_blank" rel="noreferrer">Fuente oficial ↗</a></article>
+        <article className="home-current-card"><span>GABINETE NACIONAL</span><b>{executiveAuthorities.filter(person=>person.role.includes("Ministro")||person.role.includes("Ministra")||person.role.includes("Jefe de Gabinete")).length} autoridades registradas</b><small>{executiveAuthorities.filter(person=>person.role.includes("Ministro")||person.role.includes("Ministra")).slice(0,3).map(person=>person.name).join(" · ")}</small><button onClick={()=>setActive("Presidente y ministros")}>Ver presidente y ministros →</button></article>
+        <article className="home-current-card"><span>CONGRESO NACIONAL</span><b>257 Diputados · 72 Senadores</b><small>{congressSnapshot.deputies.blocks.slice(0,2).map(block=>block.name+" "+block.seats).join(" · ")}</small><button onClick={()=>setActive("Congreso Nacional")}>Ver composición y directorio →</button></article>
+      </div>
+    </section>
+    <div className="home-secondary-links"><button onClick={()=>setActive("Elecciones 2027")}>Calendario electoral 2027 →</button><button onClick={()=>setActive("Fuentes y metodología")}>Fuentes y metodología →</button></div>
   </>;
 }
 
@@ -251,47 +256,33 @@ function Election2027Module({setActive}:{setActive:(s:string)=>void}) {
 }
 function District2027Module({jurisdiction,setJurisdiction,setActive}:{jurisdiction:string;setJurisdiction:(s:string)=>void;setActive:(s:string)=>void}) {
   const selected=jurisdiction==="Todas las jurisdicciones"?"Buenos Aires":jurisdiction;
-  const events=election2027Calendar.filter(e=>e.jurisdiction===selected);
-  const executive=executiveElections2027.find(e=>e.jurisdiction===selected);
-  const deputySeats=deputies2027ByDistrict.find(d=>d.jurisdiction===selected)?.seats;
-  const senateSeats=senate2027Districts.includes(selected)?3:0;
+  const events=election2027Calendar.filter(event=>event.jurisdiction===selected);
+  const executive=executiveElections2027.find(event=>event.jurisdiction===selected);
+  const deputyRenew=deputies2027ByDistrict.find(item=>item.jurisdiction===selected)?.seats;
+  const deputyTotal=deputiesTotalByDistrict.find(item=>item.jurisdiction===selected)?.totalSeats;
+  const senateRenew=senate2027Districts.includes(selected);
   const formatDate=(date:string)=>new Date(date+"T12:00:00").toLocaleDateString("es-AR",{day:"numeric",month:"long",year:"numeric"});
-  const executiveEvent=executive?.date?events.find(e=>e.date===executive.date):undefined;
+  const executiveEvent=executive?.date?events.find(event=>event.date===executive.date):undefined;
   return <>
-    <section className="methodology-hero election-module-hero">
-      <span className="section-index">TU DISTRITO · ELECCIONES 2027</span>
-      <h2>¿Qué se vota donde vivís?</h2>
-      <p>Elegí tu provincia o CABA y consultá en una sola vista qué cargos se eligen, qué día y cuántas bancas se renuevan.</p>
-    </section>
-    <Panel title="Elegí tu distrito" tag="PUNTO DE PARTIDA">
+    <section className="methodology-hero election-module-hero"><span className="section-index">TU DISTRITO · ELECCIONES 2027</span><h2>¿Qué se vota donde vivís?</h2><p>Elegí tu provincia o CABA. En una sola vista tenés los cargos, las bancas y las fechas que corresponden a tu distrito.</p></section>
+    <Panel title="Tu boleta 2027" tag="PUNTO DE PARTIDA">
       <label className="field-label" htmlFor="my-district">Provincia o Ciudad Autónoma de Buenos Aires</label>
-      <select id="my-district" className="text-input" value={selected} onChange={e=>setJurisdiction(e.target.value)}>
-        {jurisdictions.map(j=><option key={j.name} value={j.name}>{j.name}</option>)}
-      </select>
+      <select id="my-district" className="text-input" value={selected} onChange={event=>setJurisdiction(event.target.value)}>{jurisdictions.map(item=><option key={item.name} value={item.name}>{item.name}</option>)}</select>
       <div className="metric-grid district-seat-metrics">
-        <Metric value={String(deputySeats??"s/d")} label="Bancas de Diputados que se renuevan en 2027"/>
-        <Metric value={senateSeats?String(senateSeats):"No renueva"} label="Senadores nacionales en 2027"/>
+        <Metric value={deputyTotal===undefined?"s/d":String(deputyTotal)} label="Diputados nacionales · total del distrito"/>
+        <Metric value={deputyRenew===undefined?"s/d":String(deputyRenew)} label="Diputados que renuevan en 2027"/>
+        <Metric value="3" label="Senadores nacionales · total por distrito"/>
+        <Metric value={senateRenew?"3":"0"} label="Senadores que renuevan en 2027"/>
       </div>
-      <p className="method-note">La distribución de bancas se muestra como prevista y queda sujeta al detalle de la convocatoria oficial. Los resultados y el padrón 2025 se consultan exclusivamente dentro del simulador.</p>
-      <a className="source-link" href="https://www.clarin.com/informacion-general/vota-argentina-2027-cargos-juego-fechas-clave-elecciones_0_zbZlAL8re6.html" target="_blank" rel="noreferrer">Fuente de la distribución prevista de bancas 2027 ↗</a>
-    </Panel>
-    <Panel title={"Qué se vota en 2027 · "+selected} tag="TU DISTRITO">
       <div className="district-ballot-grid">
-        <article className="district-ballot-item">
-          <span className="district-ballot-label">ELECCIÓN PROVINCIAL</span>
-          {executive ? <><b>{executive.office}</b><p>{executive.date?"Fecha prevista: "+formatDate(executive.date):"El mandato vence en 2027. La fecha provincial todavía no fue publicada."}</p>{executiveEvent&&<small className="district-election-status">{executiveEvent.status==="decreto-publicado"?"Convocatoria publicada":executiveEvent.status==="anunciado-pendiente-decreto"?"Fecha anunciada · falta decreto":"Fecha prevista por ley"}</small>}</> : <><b>No se elige gobernador en 2027</b><p>Corrientes y Santiago del Estero son las excepciones en el ciclo ejecutivo provincial.</p></>}
-        </article>
-        <article className="district-ballot-item">
-          <span className="district-ballot-label">ELECCIÓN NACIONAL</span><b>Presidente y vicepresidente</b><p>Elección general nacional prevista para el 24 de octubre de 2027. Convocatoria formal pendiente.</p>
-        </article>
-        <article className="district-ballot-item">
-          <span className="district-ballot-label">CONGRESO NACIONAL</span><b>{deputySeats??"s/d"} bancas de Diputados en renovación</b><p>{senateSeats?"También se eligen 3 senadores nacionales en este distrito.":"Este distrito no renueva senadores nacionales en 2027."}</p>
-        </article>
-        {events.map(e=><article className="district-ballot-item" key={e.jurisdiction+e.date}><span className="district-ballot-label">CALENDARIO PROVINCIAL</span><b>{formatDate(e.date)} · {e.event}</b><p>{e.detail}</p><a href={e.sourceUrl} target="_blank" rel="noreferrer">Ver convocatoria / fuente ↗</a></article>)}
+        <article className="district-ballot-item"><span className="district-ballot-label">GOBIERNO PROVINCIAL</span>{executive?<><b>{executive.office}</b><p>{executive.date?"Fecha prevista: "+formatDate(executive.date):"El mandato vence en 2027; la fecha provincial todavía no fue publicada."}</p>{executiveEvent&&<small className="district-election-status">{executiveEvent.status==="decreto-publicado"?"Convocatoria publicada":executiveEvent.status==="anunciado-pendiente-decreto"?"Fecha anunciada · falta decreto":"Fecha prevista por ley"}</small>}</>:<><b>No se elige gobernador en 2027</b><p>Corrientes y Santiago del Estero son las excepciones del ciclo ejecutivo provincial.</p></>}</article>
+        <article className="district-ballot-item"><span className="district-ballot-label">PRESIDENCIA DE LA NACIÓN</span><b>Presidente y vicepresidente</b><p>Elección general nacional prevista para el 24 de octubre de 2027. Convocatoria formal pendiente.</p></article>
+        <article className="district-ballot-item"><span className="district-ballot-label">CONGRESO NACIONAL</span><b>{deputyRenew??"s/d"} diputados y {senateRenew?"3 senadores":"ningún senador"} en renovación</b><p>Las bancas totales del distrito y las que se renuevan se muestran por separado para no confundir representación con cargos en juego.</p></article>
+        {events.map(event=><article className="district-ballot-item" key={event.jurisdiction+event.date}><span className="district-ballot-label">CALENDARIO PROVINCIAL</span><b>{formatDate(event.date)} · {event.event}</b><p>{event.detail}</p><a href={event.sourceUrl} target="_blank" rel="noreferrer">Ver convocatoria / fuente ↗</a></article>)}
       </div>
-      <p className="method-note">Las elecciones provinciales pueden incluir legislatura, intendencias y concejos deliberantes. El detalle se completa con cada convocatoria. La fecha nacional y las provinciales se muestran por separado.</p>
-      <div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Simulador 2027")}>Simular este distrito →</button><button className="outline-button" onClick={()=>setActive("Resultados 2023/2025")}>Consultar antecedentes →</button></div>
-      <a className="source-link" href={executive?.sourceUrl||"https://www.argentina.gob.ar/interior"} target="_blank" rel="noreferrer">Fuente del calendario ejecutivo provincial ↗</a>
+      <p className="method-note">Las bancas totales de Diputados reflejan la distribución vigente de la Cámara (257 miembros); la renovación 2027 se basa en la cohorte prevista y queda sujeta a la convocatoria oficial. En Senado cada distrito tiene 3 bancas y la renovación 2027 alcanza a 8 distritos.</p>
+      <a className="source-link" href="https://www.argentina.gob.ar/sites/default/files/2024/08/libro_sistema_electoral_argentino.pdf" target="_blank" rel="noreferrer">Fuente institucional · Sistema Electoral Argentino ↗</a>
+      <div className="home-hero-actions"><button className="primary-button" onClick={()=>setActive("Simulador 2027")}>Simular este distrito →</button><button className="outline-button" onClick={()=>setActive("Resultados 2023/2025")}>Consultar resultados históricos →</button></div>
     </Panel>
   </>;
 }
