@@ -539,13 +539,11 @@ function HistoricalResultsNationalOverview() {
   </>;
 }
 
+
 function HistoricalComparisonModule({setActive}:{setActive:(s:string)=>void}) {
   const [scenarios,setScenarios]=useState<SavedScenario[]>([]);
   const [selectedId,setSelectedId]=useState("");
-  useEffect(()=>{
-    try{const parsed=JSON.parse(localStorage.getItem("a27-scenarios-2027")||"[]");if(Array.isArray(parsed)){setScenarios(parsed);if(parsed[0]?.id)setSelectedId(parsed[0].id);}}
-    catch{setScenarios([]);}
-  },[]);
+  useEffect(()=>{try{const parsed=JSON.parse(localStorage.getItem("a27-scenarios-2027")||"[]");if(Array.isArray(parsed)){setScenarios(parsed);if(parsed[0]?.id)setSelectedId(parsed[0].id);}}catch{setScenarios([]);}},[]);
   const selected=scenarios.find(item=>item.id===selectedId);
   const isPresidential=selected?.category==="Presidente y vicepresidente";
   const historicDistrict=selected&&!isPresidential?legislative2025DistrictResults.find(d=>d.jurisdiction===selected.jurisdiction):undefined;
@@ -553,89 +551,28 @@ function HistoricalComparisonModule({setActive}:{setActive:(s:string)=>void}) {
   const historicalVotes=isPresidential?presidential2023.votes.map(v=>({name:v.name,votes:v.votes,pct:v.affirmativePct})):historicCategory?historicCategory.partyVotes.map(p=>({name:p.name,votes:p.votes,pct:historicCategory.affirmative?p.votes/historicCategory.affirmative*100:0})):[];
   const scenarioRows=selected?.forces||[];
   const historyByName=new Map(historicalVotes.map(v=>[v.name,v]));
-  const scenarioNames=new Set(scenarioRows.map(f=>f.name));
-  const rows=Array.from(new Set([...historicalVotes.map(v=>v.name),...scenarioRows.map(f=>f.name)])).map(name=>{
-    const old=historyByName.get(name);const current=scenarioRows.find(f=>f.name===name);
-    return [name,old?fmt(old.pct)+"%":"—",current?fmt(current.pct)+"%":"—",old&&current?((current.pct-old.pct)>=0?"+":"")+fmt(current.pct-old.pct)+" pp":"No comparable exact label"];
-  });
-  const validated=legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-validated").length;
+  const rows=Array.from(new Set([...historicalVotes.map(v=>v.name),...scenarioRows.map(f=>f.name)])).map(name=>{const old=historyByName.get(name);const current=scenarioRows.find(f=>f.name===name);return [name,old?fmt(old.votes)+" votos · "+fmt(old.pct)+"%":"—",current?fmt(current.pct)+"%":"—",old&&current?((current.pct-old.pct)>=0?"+":"")+fmt(current.pct-old.pct)+" puntos":"Sin equivalencia exacta"];});
+  const validReference=isPresidential||historicCategory&&historicDistrict?.status==="transcribed-primary-source-validated";
   return <>
-    <section className="methodology-hero"><span className="section-index">COMPARADOR · 2023 / 2025 / 2027</span><h2>Medí tu escenario contra una referencia real.</h2><p>El comparador toma escenarios guardados en este dispositivo y busca antecedentes de la misma categoría y jurisdicción. Las diferencias solo se calculan cuando el nombre de la agrupación coincide exactamente.</p></section>
-    <Panel title="Elegí un escenario guardado" tag="ALMACENAMIENTO LOCAL"><div className="comparison-picker"><div><label className="field-label" htmlFor="saved-scenario">Escenario 2027</label><select id="saved-scenario" className="text-input" value={selectedId} onChange={e=>setSelectedId(e.target.value)}><option value="">Seleccionar escenario…</option>{scenarios.map(item=><option key={item.id} value={item.id}>{item.name} · {item.category} · {item.jurisdiction}</option>)}</select></div><button className="outline-button" onClick={()=>setActive("Simulador 2027")}>Crear escenario →</button></div>
-      {scenarios.length===0&&<div className="news-empty-state"><b>Todavía no hay escenarios guardados en este dispositivo.</b><p>Creá uno en el simulador y guardalo. Después vas a poder compararlo con la base histórica que corresponda.</p><button className="primary-button" onClick={()=>setActive("Simulador 2027")}>Abrir simulador 2027 →</button></div>}
-      {selected&&<><div className="metric-grid"><Metric value={selected.jurisdiction} label="Jurisdicción"/><Metric value={selected.category} label="Categoría"/><Metric value={fmt(selected.affirmativeVotes)} label="Votos afirmativos supuestos"/><Metric value={selected.forces.length.toString()} label="Fuerzas cargadas"/></div>
-      {isPresidential?<><div className="sim-info">Referencia: elección presidencial nacional de primera vuelta 2023, escrutinio definitivo. No se compara con el balotaje ni con elecciones legislativas.</div><DataTable heads={["Agrupación / fórmula","2023 · % afirmativos","Escenario 2027 · %","Diferencia"]} rows={rows}/><a className="source-link" href={presidential2023.sourceUrl} target="_blank" rel="noreferrer">Fuente oficial CNE · 2023 ↗</a></>:historicCategory&&historicDistrict?.status==="transcribed-primary-source-validated"?<><div className="sim-info">Referencia: acta definitiva 2025 de {selected.jurisdiction}, categoría {selected.category}. Los porcentajes se calculan sobre votos afirmativos del acta conciliada.</div><DataTable heads={["Agrupación","2025 · % afirmativos","Escenario 2027 · %","Diferencia"]} rows={rows}/><a className="source-link" href={historicDistrict.sourceUrl} target="_blank" rel="noreferrer">Abrir acta oficial 2025 ↗</a></>:<div className="sim-warning"><b>No hay una referencia histórica conciliada para esta combinación.</b><p>{selected.category==="Senadores nacionales"?"Los distritos que renuevan Senado en 2027 no son los mismos que lo renovaron en 2025. No se carga automáticamente una base de otra jurisdicción ni se inventa una comparación.":"El resultado de 2025 de este distrito está pendiente de transcripción o revisión; no se usa como referencia cuantitativa hasta conciliarlo con el acta."}</p></div>}
-      <p className="method-note">Las diferencias en puntos porcentuales solo aparecen para etiquetas de agrupación idénticas. Una alianza puede cambiar de nombre o composición entre elecciones: en ese caso se muestran ambas etiquetas sin atribuir continuidad política automática.</p>
-      </>}
+    <section className="methodology-hero"><span className="section-index">COMPARADOR · 2023 / 2025 / 2027</span><h2>Una comparación clara, sin mezclar elecciones distintas.</h2><p>Elegí una simulación guardada. La plataforma busca el antecedente de la misma categoría y distrito; solo calcula diferencias cuando la agrupación coincide exactamente.</p></section>
+    <Panel title="1. Elegí tu escenario 2027" tag="GUARDADO EN ESTE DISPOSITIVO">
+      <div className="comparison-picker"><div><label className="field-label" htmlFor="saved-scenario">Escenario</label><select id="saved-scenario" className="text-input" value={selectedId} onChange={event=>setSelectedId(event.target.value)}><option value="">Seleccionar escenario…</option>{scenarios.map(item=><option key={item.id} value={item.id}>{item.name} · {item.category} · {item.jurisdiction}</option>)}</select></div><button className="outline-button" onClick={()=>setActive("Simulador 2027")}>Crear escenario →</button></div>
+      {scenarios.length===0&&<div className="news-empty-state"><b>Todavía no hay escenarios guardados.</b><p>Primero creá y guardá una simulación. Después vas a poder compararla con el antecedente que corresponda.</p><button className="primary-button" onClick={()=>setActive("Simulador 2027")}>Abrir simulador →</button></div>}
     </Panel>
-    <Panel title="Referencia presidencial nacional · 2023" tag="ESCRUTINIO DEFINITIVO"><div className="metric-grid"><Metric value={presidential2023.participation.toLocaleString("es-AR")+"%"} label="Participación"/><Metric value={presidential2023.totals.affirmative.toLocaleString("es-AR")} label="Votos afirmativos"/><Metric value={String(validated)} label="Distritos 2025 conciliados"/></div><DataTable heads={["Agrupación","Votos","% afirmativos"]} rows={presidential2023.votes.map(v=>[v.name,fmt(v.votes),fmt(v.affirmativePct)+"%"])}/><a className="source-link" href={presidential2023.sourceUrl} target="_blank" rel="noreferrer">Consultar escrutinio definitivo ↗</a></Panel>
-    <Panel title="Qué falta para ampliar las comparaciones" tag="COBERTURA HISTÓRICA"><div className="validation-rules"><div><b>2023 por distrito y categoría</b><p>Incorporar transcripciones oficiales de Diputados y Senado por cada distrito para permitir comparaciones legislativas equivalentes.</p></div><div><b>2025 en revisión</b><p>Conciliar las actas de los distritos marcados en revisión antes de habilitar comparaciones cuantitativas automáticas.</p></div><div><b>Alianzas y continuidad</b><p>Agregar una tabla documentada de equivalencias entre fuerzas solo cuando existan fundamentos para vincularlas; no inferirlas por similitud de nombres.</p></div></div></Panel>
-  </>;
-}
-
-function ElectionNewsModule() {
-  const topics=[
-    {name:"Elecciones nacionales 2027",description:"Novedades sobre la elección presidencial, Diputados, Senado y convocatoria nacional.",query:"elecciones nacionales Argentina 2027"},
-    {name:"Calendario provincial",description:"Fechas, decretos, desdoblamientos y cronogramas de las provincias.",query:"calendario elecciones provinciales Argentina 2027"},
-    {name:"Reforma y reglas electorales",description:"PASO, boleta, financiamiento, normativa y decisiones judiciales.",query:"reforma electoral Argentina PASO 2027"},
-    {name:"Encuestas y opinión pública",description:"Estudios de intención de voto y escenarios de opinión publicados por consultoras.",query:"encuestas presidenciales Argentina 2027"}
-  ];
-  return <>
-    <section className="methodology-hero"><span className="section-index">ACTUALIDAD · CICLO 2027</span><h2>Las novedades que pueden cambiar el calendario.</h2><p>Un centro de seguimiento de noticias electorales. Abrí búsquedas actualizadas por tema y verificá cada información importante en la publicación original y en las fuentes institucionales.</p></section>
-    <Panel title="Noticias por tema" tag="BÚSQUEDAS ACTUALIZADAS"><div className="news-topic-grid">{topics.map(topic=><article className="news-topic-card" key={topic.name}><span>SEGUIMIENTO 2027</span><h4>{topic.name}</h4><p>{topic.description}</p><a href={"https://news.google.com/search?q="+encodeURIComponent(topic.query)+"&hl=es-419&gl=AR&ceid=AR:es-419"} target="_blank" rel="noreferrer">Ver noticias recientes ↗</a></article>)}</div><p className="method-note">Las búsquedas se abren en Google News. Los titulares, la fecha, la relevancia y la orientación editorial pertenecen a los medios que publican cada nota; no son información oficial ni están validados automáticamente por esta plataforma.</p></Panel>
-    <Panel title="Fuentes institucionales" tag="VERIFICACIÓN PRIMARIA"><div className="method-source-list">
-      <article><div><h4>Cámara Nacional Electoral</h4><p>Convocatorias, cronogramas, padrones y documentación electoral.</p></div><a href="https://www.electoral.gov.ar/" target="_blank" rel="noreferrer">Abrir sitio ↗</a></article>
-      <article><div><h4>Dirección Nacional Electoral</h4><p>Información institucional, normativa y resultados electorales.</p></div><a href="https://www.argentina.gob.ar/interior/dine" target="_blank" rel="noreferrer">Abrir sitio ↗</a></article>
-      <article><div><h4>Boletín Oficial</h4><p>Decretos, resoluciones y normativa nacional.</p></div><a href="https://www.boletinoficial.gob.ar/" target="_blank" rel="noreferrer">Abrir sitio ↗</a></article>
-      <article><div><h4>Portal oficial de noticias del Gobierno nacional</h4><p>Comunicados y anuncios institucionales, a contrastar con la norma correspondiente.</p></div><a href="https://www.argentina.gob.ar/noticias" target="_blank" rel="noreferrer">Abrir sitio ↗</a></article>
-    </div></Panel>
-  </>;
-}
-
-function SourcesMethodologyModule() {
-  const primary=officialSources.filter(s=>s.status.toLowerCase().includes("primaria"));
-  const other=officialSources.filter(s=>!s.status.toLowerCase().includes("primaria"));
-  return <>
-    <section className="methodology-hero">
-      <span className="section-index">TRANSPARENCIA Y TRAZABILIDAD</span>
-      <h2>Cada dato tiene que poder rastrearse.</h2>
-      <p>Consultá de dónde sale la información, qué alcance tiene cada fuente y cómo se tratan las diferencias entre documentos y transcripciones.</p>
-    </section>
-    <div className="methodology-principles">
-      <article><span>01</span><b>Fuente identificada</b><p>Institución, documento, fecha y alcance disponibles junto a cada conjunto de datos.</p></article>
-      <article><span>02</span><b>Estado explícito</b><p>Los datos conciliados, en revisión y pendientes no se presentan como equivalentes.</p></article>
-      <article><span>03</span><b>Sin correcciones ocultas</b><p>Las discrepancias se conservan documentadas; los valores desconocidos no se reemplazan por cero.</p></article>
-    </div>
-    <Panel title="Fuentes primarias" tag={String(primary.length)+" DOCUMENTOS"}>
-      <div className="method-source-list">{primary.map(source=><article key={source.id}>
-        <div><span className="source-status primary">{source.status}</span><h4>{source.name}</h4><p>{source.institution} · {source.scope}</p></div>
-        <a href={source.url} target="_blank" rel="noreferrer">Abrir fuente ↗</a>
-      </article>)}</div>
-    </Panel>
-    <Panel title="Fuentes oficiales complementarias" tag={String(other.length)+" REFERENCIAS"}>
-      <div className="method-source-list">{other.map(source=><article key={source.id}>
-        <div><span className="source-status secondary">{source.status}</span><h4>{source.name}</h4><p>{source.institution} · {source.scope}</p></div>
-        <a href={source.url} target="_blank" rel="noreferrer">Abrir fuente ↗</a>
-      </article>)}</div>
-    </Panel>
-    <Panel title="Cómo se validan los resultados" tag="CRITERIOS DE CONTROL">
-      <div className="validation-rules">
-        <div><b>Votos afirmativos</b><p>Se contrasta la suma de votos por agrupación con el total afirmativo informado. Si no coincide, se registra la diferencia y se mantiene el estado de revisión.</p></div>
-        <div><b>Votos emitidos</b><p>Se controla la consistencia entre afirmativos, blancos y nulos y el total de votos emitidos, respetando las categorías y notas del acta.</p></div>
-        <div><b>Datos faltantes</b><p>Un valor no informado se representa como “s/d” en la interfaz y como dato nulo en el dataset. Nunca se interpreta como cero.</p></div>
-        <div><b>Fuentes secundarias</b><p>Las cifras recuperadas de publicaciones o consultas auxiliares se muestran separadas hasta cotejarlas con el acta definitiva.</p></div>
-      </div>
-      <p className="method-note">La consulta estadística del padrón sirve como referencia auxiliar. El acta suscripta por la Junta Electoral Nacional es el documento legal definitivo del escrutinio.</p>
-    </Panel>
-    <Panel title="Cobertura de actas legislativas 2025" tag="24 DISTRITOS">
-      <div className="metric-grid">
-        <Metric value={String(legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-validated").length)} label="Conciliadas"/>
-        <Metric value={String(legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-review-required").length)} label="En revisión"/>
-        <Metric value={String(legislative2025Districts.filter(d=>d.actaStatus==="published-pending-transcription").length)} label="Pendientes"/>
-        <Metric value={String(legislative2025Districts.length)} label="Actas publicadas"/>
-      </div>
-      <p className="method-note">{legislative2025DataStatus.note}</p>
-      <a className="source-link" href={legislative2025DataStatus.sourceUrl} target="_blank" rel="noreferrer">Consultar repositorio de actas de la CNE ↗</a>
+    {selected&&<>
+      <Panel title="2. Referencia histórica correspondiente" tag={isPresidential?"PRESIDENCIAL 2023":"LEGISLATIVAS 2025"}>
+        <div className="metric-grid"><Metric value={selected.jurisdiction} label="Distrito del escenario"/><Metric value={selected.category} label="Categoría"/><Metric value={fmt(selected.affirmativeVotes)} label="Votos afirmativos supuestos"/><Metric value={String(selected.forces.length)} label="Fuerzas simuladas"/></div>
+        {isPresidential?<p className="sim-info">La referencia presidencial disponible es la primera vuelta nacional de 2023. No se usa el balotaje ni se mezcla con resultados legislativos.</p>:historicCategory&&historicDistrict?.status==="transcribed-primary-source-validated"?<p className="sim-info">Referencia: acta definitiva 2025 de {selected.jurisdiction}, categoría {selected.category}. Los porcentajes se calculan sobre votos afirmativos.</p>:<div className="sim-warning"><b>No hay una referencia histórica conciliada para esta combinación.</b><p>{selected.category==="Senadores nacionales"?"El distrito puede no haber elegido senadores en 2025. No se sustituye por resultados de otra categoría o provincia.":"El acta de 2025 está pendiente de transcripción o revisión; no se usa como referencia cuantitativa hasta conciliarla."}</p></div>}
+        {validReference&&<a className="source-link" href={isPresidential?presidential2023.sourceUrl:historicDistrict?.sourceUrl} target="_blank" rel="noreferrer">Abrir fuente de referencia ↗</a>}
+      </Panel>
+      {validReference&&<Panel title="3. Diferencia entre el resultado histórico y tu escenario" tag="PUNTOS PORCENTUALES">
+        <div className="comparison-legend"><span><i className="comparison-dot historical"/> Resultado histórico</span><span><i className="comparison-dot simulated"/> Tu escenario 2027</span></div>
+        <div className="comparison-result-table"><DataTable heads={["Fuerza","Antecedente","Escenario 2027","Variación"]} rows={rows}/></div>
+        <p className="results-footnote">La variación se calcula como escenario menos antecedente, en puntos porcentuales. Si una alianza cambió de nombre o composición, se muestra sin equivalencia automática; no se presume continuidad política por similitud de nombres.</p>
+      </Panel>}
+    </>}
+    <Panel title="Qué significa cada comparación" tag="REGLAS">
+      <div className="validation-rules"><div><b>Presidencial</b><p>Se compara con la primera vuelta presidencial 2023, no con las legislativas 2025.</p></div><div><b>Diputados y Senado</b><p>Se compara con la misma categoría y el mismo distrito cuando hay un acta 2025 transcripta y conciliada.</p></div><div><b>Fuerzas y alianzas</b><p>Solo se calcula la variación si el nombre de la agrupación coincide exactamente. Las equivalencias políticas requieren una tabla documentada.</p></div></div>
     </Panel>
   </>;
 }
