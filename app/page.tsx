@@ -69,7 +69,7 @@ export default function Home() {
     </section>
   </main>;
 }
-function Module({active,jurisdiction,setJurisdiction,filter,setFilter,comparison,setComparison,setActive}:{active:string;jurisdiction:string;setJurisdiction:(s:string)=>void;filter:string;setFilter:(s:string)=>void;comparison:string[];setComparison:(s:string[])=>void;setActive:(s:string)=>void}) {
+function Module({active,jurisdiction,setJurisdiction,filter,setFilter,setActive}:{active:string;jurisdiction:string;setJurisdiction:(s:string)=>void;filter:string;setFilter:(s:string)=>void;setActive:(s:string)=>void}) {
   const electionRows=electionRecords.map(e=>[String(e.year),e.name,e.stage,e.resultStatus]);
   if(active==="Congreso Nacional") return <CongressModule/>;
   if(active==="Fuentes y metodología") return <SourcesMethodologyModule/>;
