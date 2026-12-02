@@ -636,7 +636,7 @@ function parseWikiNumber(value:string){
 }
 function WikipediaLegislativeArchiveExplorer({year,category}:{year:"2023"|"2025";category:"deputies"|"senate"}){
   const [rows,setRows]=useState<WikiLegislativeDistrict[]>([]);
-  const [selected,setSelected]=useState("Buenos Aires");
+  const [selected,setSelected]=useState(year==="2025"&&category==="senate"?"Chaco":"Buenos Aires");
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
   useEffect(()=>{
@@ -701,6 +701,12 @@ function WikipediaLegislativeArchiveExplorer({year,category}:{year:"2023"|"2025"
     load();
     return ()=>controller.abort();
   },[year]);
+  useEffect(()=>{
+    if(rows.length&&!rows.some(row=>row.jurisdiction===selected&&row.category===category)){
+      const first=rows.find(row=>row.category===category);
+      if(first)setSelected(first.jurisdiction);
+    }
+  },[category,rows,selected]);
   const current=rows.find(row=>row.jurisdiction===selected&&row.category===category);
   const mapScenario=rows.filter(row=>row.category===category).map(row=>{
     const total=row.parties.reduce((sum,party)=>sum+party.votes,0);
