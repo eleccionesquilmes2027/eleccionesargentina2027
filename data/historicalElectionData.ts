@@ -41,6 +41,8 @@ export const paso2023National = {
     {name:"La Libertad Avanza",votes:7352244,pct:29.86},
     {name:"Juntos por el Cambio",votes:6895941,pct:28.00},
     {name:"Unión por la Patria",votes:6719042,pct:27.28},
+    {name:"Hacemos por Nuestro País",votes:914812,pct:3.71},
+    {name:"Frente de Izquierda y de Trabajadores - Unidad",votes:642773,pct:2.61},
   ],
 };
 
