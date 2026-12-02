@@ -316,13 +316,16 @@ function LegislativeResultsExplorer() {
               <span>Emitidos <b>{selectedCategory.emitted.toLocaleString("es-AR")}</b></span>
             </div>
             <p className="method-note">Acta N.º {result.actaNumber} · {result.actaDate}. {result.note}</p>
+            {selectedCategory.sourceReportedAffirmative!==undefined && selectedCategory.sourceReportedAffirmative!==selectedCategory.affirmative && <p className="method-note">El acta informa {selectedCategory.sourceReportedAffirmative.toLocaleString("es-AR")} votos afirmativos, mientras que la suma de agrupaciones transcritas es {selectedCategory.affirmative.toLocaleString("es-AR")}. La diferencia se conserva documentada y requiere revisión.</p>}
             <p className="method-note">Controles: agrupaciones vs. afirmativos {result.validation.deputyPartyVotesMatchAffirmative?"OK":"REVISAR"} · categorías vs. emitidos {result.validation.categoryTotalsMatchEmitted?"OK":"REVISAR"}.</p>
           </>}
         </> : unverified ? <>
           <span className="status-chip not-verified">Cifras secundarias no cotejadas con CNE</span>
           <p className="body-copy">{unverified.sourceNote}</p>
+          <div className="district-tabs" role="group" aria-label="Categoría electoral">
+            {unverified.categories.map(item=><button type="button" key={item.category} className={category===item.category?"active":""} onClick={()=>setCategory(item.category)}>{item.category}</button>)}
+          </div>
           {unverifiedCategory && <>
-            <div className="district-tabs"><span>{unverifiedCategory.category}</span></div>
             <div className="district-metrics">
               <Metric value={unverified.voters===null?"s/d":unverified.voters.toLocaleString("es-AR")} label="Votantes (fuente secundaria)"/>
               <Metric value={unverifiedCategory.affirmative===null?"s/d":unverifiedCategory.affirmative.toLocaleString("es-AR")} label="Afirmativos informados"/>
@@ -331,6 +334,12 @@ function LegislativeResultsExplorer() {
               <div className="party-results-heading"><b>Agrupaciones publicadas</b><span>{unverifiedCategory.partyVotesComplete?"Desglose completo":"Desglose parcial"}</span></div>
               {unverifiedCategory.partyVotes.slice().sort((a,b)=>b.votes-a.votes).map(p=><div className="party-result-row" key={p.name}><span className="party-result-name">{p.name}</span><strong>{p.votes.toLocaleString("es-AR")}</strong></div>)}
             </div>}
+            <div className="vote-breakdown">
+              <span>Afirmativos <b>{unverifiedCategory.affirmative===null?"s/d":unverifiedCategory.affirmative.toLocaleString("es-AR")}</b></span>
+              <span>Blancos <b>{unverifiedCategory.blank===null?"s/d":unverifiedCategory.blank.toLocaleString("es-AR")}</b></span>
+              <span>Nulos <b>{unverifiedCategory.nullVotes===null?"s/d":unverifiedCategory.nullVotes.toLocaleString("es-AR")}</b></span>
+              <span>Emitidos <b>{unverifiedCategory.emitted===null?"s/d":unverifiedCategory.emitted.toLocaleString("es-AR")}</b></span>
+            </div>
             <p className="method-note">Estas cifras se muestran separadas de las transcripciones oficiales validadas y no deben interpretarse como resultados cotejados.</p>
           </>}
         </> : <div className="district-pending">
