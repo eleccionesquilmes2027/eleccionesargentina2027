@@ -70,7 +70,7 @@ export const legislative2025NationalDeputies = {
     {name:"Provincias Unidas y listas vinculadas",votes:1792675,pct:7.73,seats:8},
     {name:"Frente de Izquierda y de Trabajadores - Unidad",votes:904434,pct:3.90,seats:3},
   ],
-  otherSeats:8,
+  otherSeats:5,
   seatsRenewed:127,
 };
 
