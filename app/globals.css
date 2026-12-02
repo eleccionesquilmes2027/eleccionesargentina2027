@@ -526,11 +526,11 @@ td,th{padding:13px 11px}
 @media(max-width:900px){.authority-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
   .app-body{display:block;min-height:calc(100vh - 50px)}
-  .topbar{height:58px;padding:0 14px}
+  .topbar{height:50px;padding:0 14px}
   .topbar.compact{height:50px;padding:0 14px}
   .topbar-title{font-size:11px}
   .menu-toggle{padding:8px 11px}
-  .app-body>.sidebar{position:fixed;left:0;top:50px;bottom:0;width:min(310px,88vw);height:auto;min-height:0;z-index:90;overflow:auto;transform:translateX(-105%);transition:transform .2s ease;box-shadow:5px 0 24px #102f481c}
+  .app-body>.sidebar{position:fixed;left:0;top:50px;bottom:0;width:min(310px,88vw);flex:0 0 min(310px,88vw);height:auto;min-height:0;z-index:90;overflow:auto;transform:translateX(-105%);transition:transform .2s ease;box-shadow:5px 0 24px #102f481c}
   .app-body.menu-open>.sidebar{display:flex;transform:translateX(0)}
   .authority-card-grid{grid-template-columns:1fr 1fr}
   .results-national-grid{grid-template-columns:1fr}
