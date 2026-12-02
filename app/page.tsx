@@ -100,8 +100,8 @@ export default function Home() {
     window.addEventListener("resize",syncMenu);
     return ()=>{window.removeEventListener("scroll",onScroll);window.removeEventListener("resize",syncMenu);};
   },[]);
-  useEffect(()=>{window.scrollTo({top:0,left:0,behavior:"instant"});document.getElementById("main-content")?.focus({preventScroll:true});},[active]);
-  const go=(item:string)=>{if(item===active){setMenuOpen(false);window.scrollTo({top:0,left:0,behavior:"instant"});return;}setHistory(items=>[...items,active]);setActive(item);setFilter("");setMenuOpen(false);};
+  useEffect(()=>{window.scrollTo({top:0,left:0,behavior:"auto"});document.getElementById("main-content")?.focus({preventScroll:true});},[active]);
+  const go=(item:string)=>{if(item===active){setMenuOpen(false);window.scrollTo({top:0,left:0,behavior:"auto"});return;}setHistory(items=>[...items,active]);setActive(item);setFilter("");setMenuOpen(false);};
   const back=()=>{if(!history.length)return;const previous=history[history.length-1];setHistory(items=>items.slice(0,-1));setActive(previous);setMenuOpen(false);};
   const home=()=>{setHistory([]);setActive("Inicio");setMenuOpen(false);};
   return <main className="app-shell">
