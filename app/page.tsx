@@ -218,9 +218,9 @@ function ElectionSimulator2027() {
   const quotients=deputyEligible.flatMap(f=>Array.from({length:Math.max(0,seats)},(_,i)=>({name:f.name,value:f.votes/(i+1)}))).sort((a,b)=>b.value-a.value).slice(0,seats);
   const deputyAllocation=deputyEligible.map(f=>({...f,seats:quotients.filter(q=>q.name===f.name).length}));
   const leading=voteRows[0], runnerUp=voteRows[1];
-  const presidentialWinner=leading && (leading.pct>=45 || (leading.pct>=40 && runnerUp && leading.pct-runnerUp.pct>=10));
+  const presidentialWinner=leading && (leading.pct>45 || (leading.pct>=40 && runnerUp && leading.pct-runnerUp.pct>10));
   const colors=["#315b8a","#9b7a56","#478477","#bd9250","#8993a2","#8b6a9c","#4f83a1","#b56d60"];
-  const updateForce=(name:string,value:number)=>setForces(current=>current.map(f=>f.name===name?{...f,pct:Math.max(0,Math.min(100,Number.isFinite(value)?value:0))}:f));
+  const updateForce=(index:number,value:number)=>setForces(current=>current.map((f,i)=>i===index?{...f,pct:Math.max(0,Math.min(100,Number.isFinite(value)?value:0))}:f));
   const loadHistorical=()=>{
     if(!historicalCategory || !historical) return;
     const source=historicalCategory.partyVotes;
@@ -269,7 +269,7 @@ function ElectionSimulator2027() {
       </Panel>
       <Panel title="3. Distribución hipotética del voto" tag="PORCENTAJE DE AFIRMATIVOS">
         <label className="field-label" htmlFor="sim-force-total">Nombre y porcentaje de cada fuerza</label>
-        {forces.map((f,i)=><div className="scenario-force-row" key={f.name+"-"+i}><span className="force-color" style={{background:f.color}}/><input aria-label="Nombre de la fuerza" className="text-input" value={f.name} onChange={e=>setForces(current=>current.map((x,j)=>j===i?{...x,name:e.target.value}:x))}/><input aria-label={"Porcentaje de "+f.name} className="text-input scenario-percent" type="number" min="0" max="100" step="0.1" value={f.pct} onChange={e=>updateForce(f.name,Number(e.target.value))}/><span>%</span><button type="button" className="remove-force" aria-label={"Quitar "+f.name} disabled={forces.length<=2} onClick={()=>setForces(current=>current.filter((_,j)=>j!==i))}>×</button></div>)}
+        {forces.map((f,i)=><div className="scenario-force-row" key={f.name+"-"+i}><span className="force-color" style={{background:f.color}}/><input aria-label="Nombre de la fuerza" className="text-input" value={f.name} onChange={e=>setForces(current=>current.map((x,j)=>j===i?{...x,name:e.target.value}:x))}/><input aria-label={"Porcentaje de "+f.name} className="text-input scenario-percent" type="number" min="0" max="100" step="0.1" value={f.pct} onChange={e=>updateForce(i,Number(e.target.value))}/><span>%</span><button type="button" className="remove-force" aria-label={"Quitar "+f.name} disabled={forces.length<=2} onClick={()=>setForces(current=>current.filter((_,j)=>j!==i))}>×</button></div>)}
         <div className="total-line"><span>Total de porcentajes</span><strong className={validPct?"good":"warning"}>{fmt(totalPct)}%</strong></div>
         <div className="sim-action-row"><button className="outline-button" onClick={()=>setForces(current=>[...current,{name:"Nueva fuerza "+(current.length+1),color:colors[current.length%colors.length],pct:0}])}>+ Agregar fuerza</button>{historicalCategory&&<button className="outline-button" onClick={loadHistorical}>Cargar base 2025 conciliada</button>}</div>
         <div className="stacked-bar sim-stacked-bar">{forces.map((f,i)=><i key={f.name+i} style={{width:Math.max(0,f.pct)+"%",background:f.color}} title={f.name+" "+fmt(f.pct)+"%"}/>)}</div>
