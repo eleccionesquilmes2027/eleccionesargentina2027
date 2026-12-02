@@ -689,6 +689,19 @@ function HistoricalComparisonModule({setActive}:{setActive:(s:string)=>void}) {
 
 
 
+
+function ElectionNewsModule() {
+  return <>
+    <section className="methodology-hero"><span className="section-index">ACTUALIDAD · SEGUIMIENTO</span><h2>Noticias y panorama electoral.</h2><p>El espacio de actualidad se mantiene separado de los resultados oficiales y de las simulaciones. Las novedades se incorporarán con su fuente y fecha de publicación.</p></section>
+    <Panel title="Fuentes para seguir el ciclo electoral" tag="LECTURA Y VERIFICACIÓN">
+      <div className="source-row"><div><b>Cámara Nacional Electoral</b><small>Convocatorias, escrutinios, normativa y comunicados institucionales.</small></div><a href="https://www.electoral.gov.ar/" target="_blank" rel="noreferrer">Abrir sitio ↗</a></div>
+      <div className="source-row"><div><b>Ministerio del Interior</b><small>Información institucional sobre elecciones y calendario nacional.</small></div><a href="https://www.argentina.gob.ar/interior" target="_blank" rel="noreferrer">Abrir sitio ↗</a></div>
+      <div className="source-row"><div><b>Google News · Elecciones Argentina 2027</b><small>Búsqueda externa de cobertura periodística; todavía no está integrada como feed dentro de la plataforma.</small></div><a href="https://news.google.com/search?q=elecciones%20Argentina%202027&hl=es-419&gl=AR&ceid=AR%3Aes-419" target="_blank" rel="noreferrer">Ver noticias ↗</a></div>
+    </Panel>
+    <Panel title="Cómo se incorporarán las noticias" tag="CRITERIO EDITORIAL"><p className="body-copy">La integración automática con Google News queda para una etapa posterior. Cuando se incorpore, cada noticia deberá mostrar medio, fecha, título y enlace original; no se mezclarán titulares periodísticos con resultados oficiales ni se publicarán notas sin fuente verificable.</p></Panel>
+  </>;
+}
+
 function SourcesMethodologyModule() {
   const validated=legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-validated").length;
   const review=legislative2025Districts.filter(d=>d.actaStatus==="transcribed-primary-source-review-required").length;
