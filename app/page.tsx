@@ -366,7 +366,7 @@ function NationalSimulator2027() {
   const nationalSeatTotals=districtSummary.flatMap(d=>d.allocation||[]).reduce((acc,item)=>{acc[item.name]=(acc[item.name]||0)+item.seats;return acc;},{} as Record<string,number>);
   const senateSummary=senate2027Districts.map(jurisdiction=>{
     const d=districts.find(item=>item.jurisdiction===jurisdiction);
-    if(!d?.complete||!d.affirmative)return {jurisdiction,first:"s/d",second:"s/d",status:d?.status||"Sin base"};
+    if(!d||!d.complete||!d.affirmative)return {jurisdiction,first:"s/d",second:"s/d",status:d?.status||"Sin base"};
     const rows=d.forces.map(force=>({name:force.name,votes:Math.round(d.affirmative!*force.pct/100)})).sort((a,b)=>b.votes-a.votes);
     return {jurisdiction,first:rows[0]?.name||"s/d",second:rows[1]?.name||"s/d",status:d.status};
   });
