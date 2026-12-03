@@ -73,6 +73,38 @@ function build2025ScenarioForces(partyVotes:{name:string;votes:number}[]):Force[
   if(mapped.length)mapped[mapped.length-1].pct=Number((mapped[mapped.length-1].pct+100-sum).toFixed(3));
   return mapped;
 }
+function redistributeForcePercentages<T extends {pct:number}>(items:T[],changedIndex:number,value:number,precision=1):T[] {
+  if(!items.length||changedIndex<0||changedIndex>=items.length)return items;
+  const scale=10**precision,totalUnits=100*scale;
+  const targetUnits=Math.max(0,Math.min(totalUnits,Math.round((Number.isFinite(value)?value:0)*scale)));
+  const otherIndexes=items.map((_,index)=>index).filter(index=>index!==changedIndex);
+  if(!otherIndexes.length)return items.map((item,index)=>({...item,pct:index===changedIndex?100:0}));
+  const remaining=totalUnits-targetUnits;
+  const weights=otherIndexes.map(index=>Math.max(0,items[index].pct));
+  const weightTotal=weights.reduce((sum,weight)=>sum+weight,0);
+  const effectiveWeights=weightTotal>0?weights:weights.map(()=>1);
+  const effectiveTotal=effectiveWeights.reduce((sum,weight)=>sum+weight,0);
+  const shares=otherIndexes.map((index,position)=>({index,raw:remaining*effectiveWeights[position]/effectiveTotal}));
+  const units=shares.map(share=>Math.floor(share.raw));
+  let leftover=remaining-units.reduce((sum,unit)=>sum+unit,0);
+  shares.map((share,position)=>({position,fraction:share.raw-units[position],index:share.index})).sort((a,b)=>b.fraction-a.fraction||a.index-b.index).slice(0,leftover).forEach(item=>{units[item.position]++;});
+  const result=items.map((item,index)=>({...item,pct:index===changedIndex?targetUnits/scale:0}));
+  shares.forEach((share,position)=>{result[share.index].pct=units[position]/scale;});
+  return result;
+}
+function normalizeForcePercentages<T extends {pct:number}>(items:T[],precision=1):T[] {
+  if(!items.length)return items;
+  const scale=10**precision,totalUnits=100*scale;
+  const weights=items.map(item=>Math.max(0,item.pct));
+  const weightTotal=weights.reduce((sum,weight)=>sum+weight,0);
+  const effectiveWeights=weightTotal>0?weights:weights.map(()=>1);
+  const effectiveTotal=effectiveWeights.reduce((sum,weight)=>sum+weight,0);
+  const shares=items.map((item,index)=>({index,raw:totalUnits*effectiveWeights[index]/effectiveTotal}));
+  const units=shares.map(share=>Math.floor(share.raw));
+  const leftover=totalUnits-units.reduce((sum,unit)=>sum+unit,0);
+  shares.map((share)=>({index:share.index,fraction:share.raw-units[share.index]})).sort((a,b)=>b.fraction-a.fraction||a.index-b.index).slice(0,leftover).forEach(item=>{units[item.index]++;});
+  return items.map((item,index)=>({...item,pct:units[index]/scale}));
+}
 function roundPercentages<T extends {pct:number}>(items:T[]):T[] {
   if(!items.length)return items;
   const rounded=items.map(item=>({...item,pct:Math.round(item.pct)}));
@@ -378,9 +410,9 @@ function NationalSimulator2027() {
   const forces=tab==="president"?(presidentScope==="national"?presidentialNationalForces:presidentCurrent.forces):current.forces;
   const totalPct=forces.reduce((sum,f)=>sum+f.pct,0);
   const validPct=Math.abs(totalPct-100)<0.02;
-  const updateForce=(index:number,value:number)=>tab==="president"?(presidentScope==="national"?setPresidentialNationalForces(rows=>rows.map((f,i)=>i===index?{...f,pct:Math.max(0,Math.min(100,Math.round(Number.isFinite(value)?value:0)))}:f)):setPresidential(rows=>rows.map(d=>d.jurisdiction===selected?{...d,forces:d.forces.map((f,i)=>i===index?{...f,pct:Math.max(0,Math.min(100,Math.round(Number.isFinite(value)?value:0)))}:f)}:d))):setDistricts(rows=>rows.map(d=>d.jurisdiction===selected?{...d,forces:d.forces.map((f,i)=>i===index?{...f,pct:Math.max(0,Math.min(100,Math.round(Number.isFinite(value)?value:0)))}:f)}:d));
+  const updateForce=(index:number,value:number)=>tab==="president"?(presidentScope==="national"?setPresidentialNationalForces(rows=>redistributeForcePercentages(rows,index,value,0)):setPresidential(rows=>rows.map(d=>d.jurisdiction===selected?{...d,forces:redistributeForcePercentages(d.forces,index,value,0)}:d))):setDistricts(rows=>rows.map(d=>d.jurisdiction===selected?{...d,forces:redistributeForcePercentages(d.forces,index,value,0)}:d));
   const addForce=()=>tab==="president"?(presidentScope==="national"?setPresidentialNationalForces(rows=>[...rows,{name:"Nueva fuerza "+(rows.length+1),color:"#8993a2",pct:0}]):setPresidential(rows=>rows.map(d=>d.jurisdiction===selected?{...d,forces:[...d.forces,{name:"Nueva fuerza "+(d.forces.length+1),color:"#8993a2",votes:0,pct:0}]}:d))):setDistricts(rows=>rows.map(d=>d.jurisdiction===selected?{...d,forces:[...d.forces,{name:"Nueva fuerza "+(d.forces.length+1),color:"#8993a2",pct:0}]}:d));
-  const removeForce=(index:number)=>tab==="president"?(presidentScope==="national"?setPresidentialNationalForces(rows=>rows.filter((_,i)=>i!==index)):setPresidential(rows=>rows.map(d=>d.jurisdiction===selected?{...d,forces:d.forces.filter((_,i)=>i!==index)}:d))):setDistricts(rows=>rows.map(d=>d.jurisdiction===selected?{...d,forces:d.forces.filter((_,i)=>i!==index)}:d));
+  const removeForce=(index:number)=>tab==="president"?(presidentScope==="national"?setPresidentialNationalForces(rows=>normalizeForcePercentages(rows.filter((_,i)=>i!==index),0)):setPresidential(rows=>rows.map(d=>d.jurisdiction===selected?{...d,forces:normalizeForcePercentages(d.forces.filter((_,i)=>i!==index),0)}:d))):setDistricts(rows=>rows.map(d=>d.jurisdiction===selected?{...d,forces:normalizeForcePercentages(d.forces.filter((_,i)=>i!==index),0)}:d));
   const renameForce=(index:number,name:string)=>tab==="president"?(presidentScope==="national"?setPresidentialNationalForces(rows=>rows.map((f,i)=>i===index?{...f,name}:f)):setPresidential(rows=>rows.map(d=>d.jurisdiction===selected?{...d,forces:d.forces.map((f,i)=>i===index?{...f,name}:f)}:d))):setDistricts(rows=>rows.map(d=>d.jurisdiction===selected?{...d,forces:d.forces.map((f,i)=>i===index?{...f,name}:f)}:d));
   const nationalVotes=presidential.reduce((sum,d)=>sum+d.baseVotes,0);
   const baseVotes=tab==="president"?(presidentScope==="national"?nationalVotes:presidentCurrent.baseVotes):current.affirmative||0;
@@ -499,10 +531,10 @@ function NationalSimulator2027() {
         <div className="district-stepper"><div className="district-stepper-heading"><span>RECORRIDO POR DISTRITOS</span><b>Distrito {selectedIndex+1}: {selected}</b></div><div className="district-stepper-track"><i style={{width:((selectedIndex+1)/jurisdictions.length*100)+"%"}}/></div><div className="district-stepper-actions"><button type="button" className="outline-button" disabled={selectedIndex===0} onClick={()=>setSelected(previousDistrict)}>← Anterior</button><button type="button" className="primary-button" disabled={selectedIndex===jurisdictions.length-1} onClick={()=>setSelected(nextDistrict)}>Siguiente distrito →</button></div></div>
         <div className="district-meta"><span>{tab==="deputies"?deputySeats+" bancas de Diputados previstas 2027":tab==="senate"?(senateSeats?"3 bancas de Senado previstas 2027":"No renueva Senado en 2027"):"Escenario presidencial provincial"}</span><span>{statusText}</span></div>{tab==="senate"&&!senateSeats&&<p className="sim-warning">Este distrito no integra la cohorte de renovación del Senado 2027.</p>}{tab==="deputies"&&(!current.complete||!current.registeredVoters)&&<p className="sim-warning">La base de este distrito está incompleta o no tiene padrón transcripto. Se puede explorar la distribución de votos disponible, pero no se calcula un reparto de bancas hasta completar la información.</p>}</Panel>}
       <Panel title={tab==="president"?(presidentScope==="national"?"Editá porcentajes · total nacional":"Editá porcentajes por provincia"):"Editá los porcentajes por fuerza"} tag="ESCENARIO DEL DISTRITO">
-        <p className="body-copy">{tab==="president"?(presidentScope==="national"?"Base: primera vuelta presidencial 2023. Editá directamente el total nacional.":"Base: primera vuelta presidencial 2023. Editá cada provincia y mirá cómo se agrega el total nacional."):"Base: resultados legislativos 2025 de Diputados en este distrito. Se cargan las listas que compitieron; editá porcentajes y agregá fuerzas si lo necesitás."}</p>
+        <p className="body-copy">{tab==="president"?(presidentScope==="national"?"Base: primera vuelta presidencial 2023. Editá directamente el total nacional.":"Base: primera vuelta presidencial 2023. Editá cada provincia y mirá cómo se agrega el total nacional."):"Base: resultados legislativos 2025 de Diputados en este distrito. Al cambiar una fuerza, las demás ajustan sus porcentajes proporcionalmente para mantener el total en 100%."}</p>
         {forces.length?forces.map((force,index)=><div className="scenario-force-row" key={force.name+"-"+index}><span className="force-color" style={{background:force.color}}/><input aria-label="Nombre de la fuerza" className="text-input" value={force.name} onChange={event=>renameForce(index,event.target.value)}/><input aria-label={"Porcentaje de "+force.name} className="text-input scenario-percent" type="number" min="0" max="100" step="1" value={force.pct} onChange={event=>updateForce(index,Number(event.target.value))}/><span>%</span><input className="force-range" aria-label={"Ajustar porcentaje de "+force.name} type="range" min="0" max="100" step="1" value={force.pct} style={{"--range-color":force.color} as React.CSSProperties} onChange={event=>updateForce(index,Number(event.target.value))}/><button type="button" className="remove-force" aria-label={"Quitar "+force.name} disabled={forces.length<=2} onClick={()=>removeForce(index)}>×</button></div>):<p className="sim-warning">No hay una base de votos estructurada para este distrito.</p>}
         <div className="total-line"><span>Total de porcentajes</span><strong className={validPct?"good":"warning"}>{fmt(totalPct)}%</strong></div><div className="sim-action-row"><button className="outline-button" onClick={addForce}>+ Agregar fuerza</button></div>
-        {!validPct&&<p className="sim-warning">Los porcentajes deben sumar 100% para calcular resultados y bancas.</p>}
+        {!validPct&&<p className="sim-warning">El total se mantiene automáticamente en 100% al ajustar o quitar una fuerza.</p>}
       </Panel>
       <Panel title={tab==="president"?(presidentScope==="national"?"Resultado presidencial nacional":"Resultado presidencial en este distrito"):"Bancas proyectadas en este distrito"} tag="CÁLCULO AUTOMÁTICO">
         {tab==="president"?<><div className="metric-grid"><Metric value={fmt(baseVotes)} label="Votos afirmativos base 2023"/><Metric value={voteRows[0]?fmt(voteRows[0].pct)+"%":"—"} label="Fuerza más votada"/><Metric value={fmt(voteRows[0]?.votes||0)} label="Votos simulados"/></div><DataTable heads={["Fuerza","Votos simulados","%"]} rows={voteRows.map(f=>[f.name,fmt(f.votes),fmt(f.pct)+"%"])}/></>:<>{tab==="deputies"&&<p className="sim-muted">Umbral legal de referencia: 3% del padrón 2025 ({current.registeredVoters?fmt(current.registeredVoters*.03):"sin padrón"} votos).</p>}{validPct&&current.complete&&current.registeredVoters&&seatsInDistrict>0?<DataTable heads={["Fuerza","Bancas"]} rows={allocation.map(item=>[item.name,String(item.seats)])}/>:<p className="sim-warning">{tab==="senate"&&!senateSeats?"Este distrito no renueva senadores en 2027.":"No se puede calcular el reparto con la información disponible o los porcentajes no suman 100%."}</p>}</>}
@@ -548,7 +580,7 @@ function ElectionSimulator2027() {
   const leading=voteRows[0], runnerUp=voteRows[1];
   const presidentialWinner=!!leading && (leading.pct>45 || (leading.pct>=40 && !!runnerUp && leading.pct-runnerUp.pct>10));
   const colors=["#315b8a","#9b7a56","#478477","#bd9250","#8993a2","#8b6a9c","#4f83a1","#b56d60"];
-  const updateForce=(index:number,value:number)=>setForces(current=>current.map((f,i)=>i===index?{...f,pct:Math.max(0,Math.min(100,Number.isFinite(value)?value:0))}:f));
+  const updateForce=(index:number,value:number)=>setForces(current=>redistributeForcePercentages(current,index,value,1));
   const loadHistorical=()=>{
     if(!historicalCategory || !historical) return;
     setForces(build2025ScenarioForces(historicalCategory.partyVotes));
@@ -593,7 +625,7 @@ function ElectionSimulator2027() {
     loadHistorical();
   },[jurisdiction,category]);
   const save=()=>{
-    if(!validPct){setNotice("Los porcentajes de las listas deben sumar 100%.");return;}
+    if(!validPct){setNotice("Revisá la distribución automática de porcentajes antes de guardar.");return;}
     if(estimatedVotes<=0){setNotice("Ingresá una cantidad positiva de votos afirmativos estimados.");return;}
     if(turnoutConflict){setNotice("Los votos afirmativos no pueden superar los votantes estimados con el padrón y la participación ingresados.");return;}
     if(category==="Diputados nacionales" && (!padron || seats<1)){setNotice("Para distribuir Diputados necesitás ingresar el padrón estimado y las bancas a renovar según la convocatoria.");return;}
@@ -628,12 +660,12 @@ function ElectionSimulator2027() {
         <div className="sim-action-row"><button className="primary-button" onClick={save}>Guardar escenario</button><button className="outline-button" onClick={exportScenario}>Exportar datos ↓</button></div>{notice&&<p className="inline-notice" role="status">{notice}</p>}
       </Panel>
       <Panel title="Porcentaje por lista" tag="PASO 2B">
-        <p className="sim-muted">Escribí el nombre de cada lista y el porcentaje que suponés que obtendría. La suma tiene que dar 100%.</p>
-        {forces.map((f,i)=><div className="scenario-force-row" key={f.name+"-"+i}><span className="force-color" style={{background:f.color}}/><input aria-label="Nombre de la fuerza" className="text-input" value={f.name} onChange={e=>setForces(current=>current.map((x,j)=>j===i?{...x,name:e.target.value}:x))}/><input aria-label={"Porcentaje de "+f.name} className="text-input scenario-percent" type="number" min="0" max="100" step="0.1" value={f.pct} onChange={e=>updateForce(i,Number(e.target.value))}/><span>%</span><input className="force-range" aria-label={"Ajustar porcentaje de "+f.name} type="range" min="0" max="100" step="0.1" value={f.pct} style={{"--range-color":f.color} as React.CSSProperties} onChange={e=>updateForce(i,Number(e.target.value))}/><button type="button" className="remove-force" aria-label={"Quitar "+f.name} disabled={forces.length<=2} onClick={()=>setForces(current=>current.filter((_,j)=>j!==i))}>×</button></div>)}
+        <p className="sim-muted">Editá el porcentaje de una fuerza: las demás se ajustan automáticamente en proporción para mantener el total en 100%.</p>
+        {forces.map((f,i)=><div className="scenario-force-row" key={f.name+"-"+i}><span className="force-color" style={{background:f.color}}/><input aria-label="Nombre de la fuerza" className="text-input" value={f.name} onChange={e=>setForces(current=>current.map((x,j)=>j===i?{...x,name:e.target.value}:x))}/><input aria-label={"Porcentaje de "+f.name} className="text-input scenario-percent" type="number" min="0" max="100" step="0.1" value={f.pct} onChange={e=>updateForce(i,Number(e.target.value))}/><span>%</span><input className="force-range" aria-label={"Ajustar porcentaje de "+f.name} type="range" min="0" max="100" step="0.1" value={f.pct} style={{"--range-color":f.color} as React.CSSProperties} onChange={e=>updateForce(i,Number(e.target.value))}/><button type="button" className="remove-force" aria-label={"Quitar "+f.name} disabled={forces.length<=2} onClick={()=>setForces(current=>normalizeForcePercentages(current.filter((_,j)=>j!==i),1))}>×</button></div>)}
         <div className="total-line"><span>Total de porcentajes</span><strong className={validPct?"good":"warning"}>{fmt(totalPct)}%</strong></div>
         <div className="sim-action-row"><button className="outline-button" onClick={()=>setForces(current=>[...current,{name:"Nueva fuerza "+(current.length+1),color:colors[current.length%colors.length],pct:0}])}>+ Agregar fuerza</button>{historicalCategory&&<button className="outline-button" onClick={loadHistorical}>Volver a cargar base 2025</button>}</div>
         <div className="stacked-bar sim-stacked-bar">{forces.map((f,i)=><i key={f.name+i} style={{width:Math.max(0,f.pct)+"%",background:f.color}} title={f.name+" "+fmt(f.pct)+"%"}/>)}</div>
-        {!validPct&&hasPercentages&&<p className="sim-warning">Los porcentajes deben sumar 100%. Te falta distribuir {fmt(Math.max(0,100-totalPct))}%.</p>}
+        {!validPct&&hasPercentages&&<p className="sim-warning">Los porcentajes se redistribuyen automáticamente y el total se mantiene en 100%.</p>}
       </Panel>
     </div>
     <div className="sim-step-heading"><span>3</span><div><b>Tu resultado</b><p>El cálculo se actualiza con tus datos. No es un pronóstico.</p></div></div><Panel title="Resultado de la simulación" tag="PASO 3">
