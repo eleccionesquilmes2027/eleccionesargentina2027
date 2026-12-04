@@ -729,7 +729,7 @@ function forceColor(group:string) {
   return "#718596";
 }
 
-function ArgentinaResultsMap({year,stage,selected,setSelected,category="Diputados nacionales",scenario}:{year:"2023"|"2025";stage:"runoff"|"firstRound"|"paso";selected:string;setSelected:(s:string)=>void;category?:"Diputados nacionales"|"Senadores nacionales";scenario?:Array<{jurisdiction:string;forces:Array<{name:string;pct:number}>;affirmative?:number|null;baseVotes?:number;complete?:boolean;sourceStatus?:"secondary"|"simulated"}>}) {
+function ArgentinaResultsMap({year,stage,selected,setSelected,category="Diputados nacionales",scenario}:{year:"2023"|"2025";stage:"runoff"|"firstRound"|"paso";selected:string;setSelected:(s:string)=>void;category?:"Diputados nacionales"|"Senadores nacionales";scenario?:Array<{jurisdiction:string;forces:Array<{name:string;pct:number}>;affirmative?:number|null;baseVotes?:number;complete?:boolean;projectable?:boolean;sourceStatus?:"secondary"|"simulated"}>}) {
   const winnerFor=(jurisdiction:string)=>{
     if(scenario){
       const district=scenario.find(item=>item.jurisdiction===jurisdiction);
