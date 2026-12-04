@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { election2027Calendar, election2027Status, electionRecords, jurisdictions, officialSources, presidential2023, presidentialRunoff2023, deputies2027ByDistrict, deputiesTotalByDistrict, senate2027Districts, executiveElections2027 } from "../data/electoral";
 import { legislative2025DataStatus, legislative2025Districts, legislative2025Totals } from "../data/legislative2025";
 import { legislative2025DistrictResults, legislative2025UnverifiedFigures } from "../data/legislative2025Results";
+import { legislative2025WikipediaElectorate } from "../data/legislative2025WikipediaFallback";
 import { congressSnapshot } from "../data/congress";
 import { authoritiesAsOf, executiveAuthorities, bcraAuthorities } from "../data/authorities";
 import argentinaProvincesGeo from "../data/argentinaProvincesGeo";
@@ -355,7 +356,7 @@ function ExecutiveAuthoritiesModule() {
   </>;
 }
 
-type NationalDistrictScenario={jurisdiction:string;forces:Force[];affirmative:number|null;registeredVoters:number|null;complete:boolean;status:string;sourceUrl?:string};
+type NationalDistrictScenario={jurisdiction:string;forces:Force[];affirmative:number|null;registeredVoters:number|null;complete:boolean;projectable:boolean;electorateSource?:string;status:string;sourceUrl?:string};
 function buildNationalDistrictScenarios():NationalDistrictScenario[] {
   return jurisdictions.map(j=>{
     const official=legislative2025DistrictResults.find(d=>d.jurisdiction===j.name);
@@ -364,11 +365,15 @@ function buildNationalDistrictScenarios():NationalDistrictScenario[] {
     const partyVotes=category?.partyVotes||[];
     const total=category?.affirmative??partyVotes.reduce((sum,p)=>sum+p.votes,0);
     const complete=!!official||secondary?.categories.find(c=>c.category==="Diputados nacionales")?.partyVotesComplete===true;
+    const electorateFallback=legislative2025WikipediaElectorate[j.name];
+    const registeredVoters=official?.registeredVoters??electorateFallback?.registeredVoters??null;
+    const electorateSource=official?.registeredVoters?undefined:electorateFallback?.sourceLabel;
     const forces=partyVotes.map((p,index)=>({name:p.name,color:["#315b8a","#9b7a56","#478477","#bd9250","#8993a2","#8b6a9c","#4f83a1","#b56d60"][index%8],pct:total?Number((p.votes/total*100).toFixed(4)):0}));
     if(!complete&&total>partyVotes.reduce((sum,p)=>sum+p.votes,0))forces.push({name:"Votos de otras listas no desglosadas",color:"#c8d0d7",pct:Number(((total-partyVotes.reduce((sum,p)=>sum+p.votes,0))/total*100).toFixed(4))});
     const sum=forces.reduce((acc,p)=>acc+p.pct,0);
     if(forces.length)forces[forces.length-1].pct=Number((forces[forces.length-1].pct+100-sum).toFixed(4));
-    return {jurisdiction:j.name,forces:roundPercentages(forces),affirmative:total||null,registeredVoters:official?.registeredVoters??null,complete,status:official?.status==="transcribed-primary-source-validated"?"Acta validada":official?.status==="transcribed-primary-source-review-required"?"Acta en revisión":secondary?"Datos secundarios no cotejados":"Sin transcripción estructurada",sourceUrl:official?.sourceUrl||legislative2025Districts.find(d=>d.jurisdiction===j.name)?.sourceUrl};
+    const projectable=forces.length>0&&!!total&&!!registeredVoters;
+    return {jurisdiction:j.name,forces:roundPercentages(forces),affirmative:total||null,registeredVoters,complete,projectable,electorateSource,status:official?.status==="transcribed-primary-source-validated"?"Acta validada":official?.status==="transcribed-primary-source-review-required"?"Acta en revisión":secondary?"Datos secundarios no cotejados":"Sin transcripción estructurada",sourceUrl:official?.sourceUrl||electorateFallback?.sourceUrl||legislative2025Districts.find(d=>d.jurisdiction===j.name)?.sourceUrl};
   });
 }
 function NationalSimulator2027() {
@@ -429,7 +434,7 @@ function NationalSimulator2027() {
   const presidentFirstRound=!!presidentTop&&(presidentTop.pct>45||(presidentTop.pct>=40&&!!presidentSecond&&presidentTop.pct-presidentSecond.pct>10));
   const districtSummary=districts.map(d=>{
     const seats=deputies2027ByDistrict.find(x=>x.jurisdiction===d.jurisdiction)?.seats||0;
-    if(!d.complete||!d.affirmative||!d.registeredVoters||!seats)return {jurisdiction:d.jurisdiction,seats:0,status:d.status,allocation:[] as {name:string;seats:number}[]};
+    if(!d.projectable||!d.affirmative||!d.registeredVoters||!seats)return {jurisdiction:d.jurisdiction,seats:0,status:d.status,allocation:[] as {name:string;seats:number}[]};
     const rows=d.forces.map(f=>({name:f.name,votes:Math.round(d.affirmative!*f.pct/100)}));
     const eligibleRows=rows.filter(f=>f.votes>=d.registeredVoters!*.03);
     const q=eligibleRows.flatMap(f=>Array.from({length:seats},(_,index)=>({name:f.name,value:f.votes/(index+1)}))).sort((a,b)=>b.value-a.value).slice(0,seats);
@@ -439,7 +444,7 @@ function NationalSimulator2027() {
   const baseline2023=legislative2023National.forces.map(force=>({name:force.name,seats:force.deputies,projected:nationalSeatTotals[force.name]??null,change:nationalSeatTotals[force.name]===undefined?null:nationalSeatTotals[force.name]-force.deputies})).filter(force=>force.projected!==null);
   const senateSummary=senate2027Districts.map(jurisdiction=>{
     const d=districts.find(item=>item.jurisdiction===jurisdiction);
-    if(!d||!d.complete||!d.affirmative)return {jurisdiction,first:"s/d",second:"s/d",status:d?.status||"Sin base"};
+    if(!d||!d.projectable||!d.affirmative)return {jurisdiction,first:"s/d",second:"s/d",status:d?.status||"Sin base"};
     const rows=d.forces.map(force=>({name:force.name,votes:Math.round(d.affirmative!*force.pct/100)})).sort((a,b)=>b.votes-a.votes);
     return {jurisdiction,first:rows[0]?.name||"s/d",second:rows[1]?.name||"s/d",status:d.status};
   });
@@ -529,7 +534,7 @@ function NationalSimulator2027() {
     <div className="national-sim-workspace">
       {(tab!=="president"||presidentScope==="province")&&<Panel title="Elegí un distrito" tag="24 JURISDICCIONES"><label className="field-label" htmlFor="national-sim-district">Provincia o CABA</label><select id="national-sim-district" className="text-input" value={selected} onChange={event=>setSelected(event.target.value)}>{jurisdictions.map(j=><option key={j.name}>{j.name}</option>)}</select>
         <div className="district-stepper"><div className="district-stepper-heading"><span>RECORRIDO POR DISTRITOS</span><b>Distrito {selectedIndex+1}: {selected}</b></div><div className="district-stepper-track"><i style={{width:((selectedIndex+1)/jurisdictions.length*100)+"%"}}/></div><div className="district-stepper-actions"><button type="button" className="outline-button" disabled={selectedIndex===0} onClick={()=>setSelected(previousDistrict)}>← Anterior</button><button type="button" className="primary-button" disabled={selectedIndex===jurisdictions.length-1} onClick={()=>setSelected(nextDistrict)}>Siguiente distrito →</button></div></div>
-        <div className="district-meta"><span>{tab==="deputies"?deputySeats+" bancas de Diputados previstas 2027":tab==="senate"?(senateSeats?"3 bancas de Senado previstas 2027":"No renueva Senado en 2027"):"Escenario presidencial provincial"}</span><span>{statusText}</span></div>{tab==="senate"&&!senateSeats&&<p className="sim-warning">Este distrito no integra la cohorte de renovación del Senado 2027.</p>}{tab==="deputies"&&(!current.complete||!current.registeredVoters)&&<p className="sim-warning">La base de este distrito está incompleta o no tiene padrón transcripto. Se puede explorar la distribución de votos disponible, pero no se calcula un reparto de bancas hasta completar la información.</p>}</Panel>}
+        <div className="district-meta"><span>{tab==="deputies"?deputySeats+" bancas de Diputados previstas 2027":tab==="senate"?(senateSeats?"3 bancas de Senado previstas 2027":"No renueva Senado en 2027"):"Escenario presidencial provincial"}</span><span>{statusText}</span></div>{tab==="senate"&&!senateSeats&&<p className="sim-warning">Este distrito no integra la cohorte de renovación del Senado 2027.</p>}{tab==="deputies"&&!current.projectable&&<p className="sim-warning">Falta una base de votos o el padrón para calcular las bancas de este distrito.</p>}{tab==="deputies"&&current.electorateSource&&<p className="method-note">Padrón electoral 2025 complementado con {current.electorateSource}. Los votos de las fuerzas se identifican según el estado de su fuente.</p>}</Panel>}
       <Panel title={tab==="president"?(presidentScope==="national"?"Editá porcentajes · total nacional":"Editá porcentajes por provincia"):"Editá los porcentajes por fuerza"} tag="ESCENARIO DEL DISTRITO">
         <p className="body-copy">{tab==="president"?(presidentScope==="national"?"Base: primera vuelta presidencial 2023. Editá directamente el total nacional.":"Base: primera vuelta presidencial 2023. Editá cada provincia y mirá cómo se agrega el total nacional."):"Base: resultados legislativos 2025 de Diputados en este distrito. Al cambiar una fuerza, las demás ajustan sus porcentajes proporcionalmente para mantener el total en 100%."}</p>
         {forces.length?forces.map((force,index)=><div className="scenario-force-row" key={force.name+"-"+index}><span className="force-color" style={{background:force.color}}/><input aria-label="Nombre de la fuerza" className="text-input" value={force.name} onChange={event=>renameForce(index,event.target.value)}/><input aria-label={"Porcentaje de "+force.name} className="text-input scenario-percent" type="number" min="0" max="100" step="1" value={force.pct} onChange={event=>updateForce(index,Number(event.target.value))}/><span>%</span><input className="force-range" aria-label={"Ajustar porcentaje de "+force.name} type="range" min="0" max="100" step="1" value={force.pct} style={{"--range-color":force.color} as React.CSSProperties} onChange={event=>updateForce(index,Number(event.target.value))}/><button type="button" className="remove-force" aria-label={"Quitar "+force.name} disabled={forces.length<=2} onClick={()=>removeForce(index)}>×</button></div>):<p className="sim-warning">No hay una base de votos estructurada para este distrito.</p>}
@@ -537,7 +542,7 @@ function NationalSimulator2027() {
         {!validPct&&<p className="sim-warning">El total se mantiene automáticamente en 100% al ajustar o quitar una fuerza.</p>}
       </Panel>
       <Panel title={tab==="president"?(presidentScope==="national"?"Resultado presidencial nacional":"Resultado presidencial en este distrito"):"Bancas proyectadas en este distrito"} tag="CÁLCULO AUTOMÁTICO">
-        {tab==="president"?<><div className="metric-grid"><Metric value={fmt(baseVotes)} label="Votos afirmativos base 2023"/><Metric value={voteRows[0]?fmt(voteRows[0].pct)+"%":"—"} label="Fuerza más votada"/><Metric value={fmt(voteRows[0]?.votes||0)} label="Votos simulados"/></div><DataTable heads={["Fuerza","Votos simulados","%"]} rows={voteRows.map(f=>[f.name,fmt(f.votes),fmt(f.pct)+"%"])}/></>:<>{tab==="deputies"&&<p className="sim-muted">Umbral legal de referencia: 3% del padrón 2025 ({current.registeredVoters?fmt(current.registeredVoters*.03):"sin padrón"} votos).</p>}{validPct&&current.complete&&current.registeredVoters&&seatsInDistrict>0?<DataTable heads={["Fuerza","Bancas"]} rows={allocation.map(item=>[item.name,String(item.seats)])}/>:<p className="sim-warning">{tab==="senate"&&!senateSeats?"Este distrito no renueva senadores en 2027.":"No se puede calcular el reparto con la información disponible o los porcentajes no suman 100%."}</p>}</>}
+        {tab==="president"?<><div className="metric-grid"><Metric value={fmt(baseVotes)} label="Votos afirmativos base 2023"/><Metric value={voteRows[0]?fmt(voteRows[0].pct)+"%":"—"} label="Fuerza más votada"/><Metric value={fmt(voteRows[0]?.votes||0)} label="Votos simulados"/></div><DataTable heads={["Fuerza","Votos simulados","%"]} rows={voteRows.map(f=>[f.name,fmt(f.votes),fmt(f.pct)+"%"])}/></>:<>{tab==="deputies"&&<p className="sim-muted">Umbral legal de referencia: 3% del padrón 2025 ({current.registeredVoters?fmt(current.registeredVoters*.03):"sin padrón"} votos).</p>}{validPct&&current.projectable&&current.registeredVoters&&seatsInDistrict>0?<DataTable heads={["Fuerza","Bancas"]} rows={allocation.map(item=>[item.name,String(item.seats)])}/>:<p className="sim-warning">{tab==="senate"&&!senateSeats?"Este distrito no renueva senadores en 2027.":"No se puede calcular el reparto con la información disponible o los porcentajes no suman 100%."}</p>}</>}
       </Panel>
     </div>
     {tab==="deputies"&&<Panel title="Bancas de Diputados por distrito" tag="RESUMEN DE LOS 24 DISTRITOS"><DataTable heads={["Distrito","Bancas 2027","Reparto simulado","Estado de base"]} rows={districtSummary.map(d=>[d.jurisdiction,String(deputies2027ByDistrict.find(x=>x.jurisdiction===d.jurisdiction)?.seats||0),d.allocation?.map(item=>item.name+" · "+item.seats).join(" / ")||"Sin cálculo",d.seats?d.status:"Sin cálculo"])}/></Panel>}
@@ -728,7 +733,7 @@ function ArgentinaResultsMap({year,stage,selected,setSelected,category="Diputado
   const winnerFor=(jurisdiction:string)=>{
     if(scenario){
       const district=scenario.find(item=>item.jurisdiction===jurisdiction);
-      if(!district||district.complete===false)return null;
+      if(!district||district.projectable===false)return null;
       const winner=district.forces.slice().sort((a,b)=>b.pct-a.pct)[0];
       if(!winner)return null;
       const total=district.affirmative??district.baseVotes??0;
